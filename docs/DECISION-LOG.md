@@ -2,6 +2,39 @@
 
 Record material decisions here. Newest decisions go at the top. Only decisions explicitly approved by the product owner are marked APPROVED.
 
+## D-009 — SongKeyFinder access-token lifetime: 2 hours
+- Date: 2026-11-16
+- Status: APPROVED
+- Decision: SongKeyFinder-managed access tokens for job status and results expire two hours after issue. Expired tokens grant no access to job information or results. Expiry is checked on every protected request.
+- Scope: This is SongKeyFinder's own token lifetime. It is not Magic Chords' job or result retention, which is undocumented. Do not state that Magic Chords keeps a job for two hours.
+- Rationale: Bounds how long a client can reach a provider job after submission, without adding user accounts or a session system.
+- Consequence: The repository has no existing token mechanism, and D-002 excludes authentication. The planned token is a stateless capability token issued by the Express backend. It does not identify a user. Stateless tokens cannot be revoked before expiry. Implementation requires Phase 4 authorization.
+- Approver: Product owner (instruction dated 2026-11-16).
+
+## D-008 — Best-effort rate-limit safeguards without shared storage
+- Date: 2026-11-16
+- Status: APPROVED
+- Decision: Limit submissions and concurrent jobs with best-effort, per-instance in-memory safeguards where practical. Respect Magic Chords' documented rate-limit headers and `Retry-After`. Show a clear, user-friendly message when the provider limit is reached. Avoid unnecessary polling and repeated job submissions. Do not add a database, Redis, or queue to enforce these limits.
+- Limitation: In-memory counters are per process or instance. They reset on restart and are not shared across serverless instances. SongKeyFinder cannot guarantee exact enforcement of provider-wide limits and must not claim it does.
+- Provider limits (documented 2026-11-16, re-verify before implementation): 12 job submissions per hour per client; 2 concurrent running jobs per client; 30 status, result, or export reads per minute per client. Anonymous clients are identified by IP address. Responses over the limit return HTTP 429 with `Retry-After`.
+- Shared quota: Because the SongKeyFinder backend is the provider client, these limits apply to all SongKeyFinder users together if the backend's requests share one outgoing IP address. The behavior across several outgoing IP addresses is unverified.
+- Rationale: Accepts shared upstream quota for the MVP without adding shared infrastructure.
+- Approver: Product owner (instruction dated 2026-11-16).
+
+## D-007 — Magic Chords as the initial analysis provider; in-house engine removed from Phase 4
+- Date: 2026-11-16
+- Status: APPROVED
+- Decision: Magic Chords (https://magic-chords.dev/api) is SongKeyFinder's initial analysis provider. The Express backend communicates with it through a provider adapter. The browser never calls Magic Chords directly.
+- Architecture: Frontend → SongKeyFinder Express backend → analysis provider adapter → Magic Chords API. Provider-specific requests, responses, and errors stay inside the adapter, so another provider can be added later through a new approved decision without redesigning the frontend.
+- In-house engine: The in-house audio engine deliverables are removed from active Phase 4 scope. These are chroma feature extraction, a key-profile baseline, an in-house held-out evaluation dataset, and any exit gate that requires building or evaluating an in-house chord or key engine. An in-house engine may be recorded as a possible future alternative or research project only.
+- Supersedes: The in-house engine deliverables and exit gate in the previous Phase 4 of `docs/MASTER-ROADMAP.md`; the "Audio engine" responsibilities in `docs/SYSTEM-ARCHITECTURE.md`; and the in-house engine rules in `AGENTS.md`.
+- Does not change: D-003. Magic Chords documents YouTube URLs as an example input. That is a technical capability, not permission to use YouTube content. YouTube URL submission stays disabled until a compliant, authorized access method is confirmed and approved.
+- Licensing condition: Terms summarized on 2026-11-16 describe personal, educational, and non-commercial creative work. They do not expressly permit commercial use, do not address third-party application integration, do not name YouTube, and do not state whether processing a URL downloads media. Before commercial deployment, verify the terms on commercial use, third-party application integration, YouTube URL processing, and other restrictions. A public API does not by itself establish permission. Whether a publicly accessible SongKeyFinder deployment falls within the terms is unresolved.
+- Output scope: The provider documents chords, tempo, key, and structure. It does not document mode, confidence, or alternative candidates. Chord detection and BPM detection are excluded from MVP, so chords, tempo, and structure must not be displayed unless the product owner approves a scope change.
+- Accuracy: SongKeyFinder has not measured provider accuracy. No accuracy claim may be published until a measurement method is approved by the product owner.
+- Rationale: The product owner approved this direction to validate the product path before building and evaluating an in-house engine.
+- Approver: Product owner (instruction dated 2026-11-16).
+
 ## D-006 — Candidate hosting platforms: Vercel and Netlify
 - Date: 2026-11-16
 - Status: APPROVED (candidate shortlist only; no hosting platform is selected or deployed)
@@ -24,7 +57,7 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 - Decision: Build the frontend experience and prototype first, then implement the Python engine and API, integrate, test, and deploy.
 - Rationale: Establish the product experience early while keeping integration governed by shared requirements and an agreed API contract.
 - Consequence: Frontend mock data must be clearly identified and later replaced with real engine output.
-- Note: The Python engine and API references in this decision are superseded by D-005.
+- Note: The Python engine and API references in this decision are superseded by D-005. The in-house engine referenced in the Phase 4 work is superseded by D-007.
 
 ## D-002 — MVP excludes accounts and song library
 - Status: APPROVED
@@ -37,6 +70,7 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 - Decision: Do not implement YouTube downloading/extraction unless an authorized, compliant audio-access method is confirmed.
 - Rationale: A URL does not itself grant rights or technical permission to retrieve audio.
 - Consequence: Audio upload is the primary MVP input.
+- Reaffirmed by D-007: The Magic Chords provider does not change this decision. Its documented URL input is not permission to submit YouTube URLs.
 
 ## D-004 — Initial technology baseline
 - Status: SUPERSEDED by D-005. The Python, FastAPI, librosa, and `apps/` parts were not adopted.

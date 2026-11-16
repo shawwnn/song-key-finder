@@ -21,24 +21,25 @@ Build and validate the user experience before completing the audio engine, while
 **Deliverables:** landing, analyze, processing, result, error/not-found states, working navigation, upload interaction, responsive layouts, clearly identified mocked analysis.
 **Exit gate:** full user journey works with mock data; no control falsely claims to perform real analysis.
 
-### Phase 4 — Audio engine
-**Deliverables:** audio loading, preprocessing, chroma features, key-profile baseline, uncertainty/alternatives, unit tests, evaluation dataset and report.
-**Exit gate:** reproducible evaluation on a held-out set with documented limitations. Product owner approves the performance target based on measured baseline.
+### Phase 4 — Magic Chords analysis integration
+**Status:** NOT STARTED. Magic Chords is the approved initial analysis provider (D-007). The in-house engine deliverables from the earlier Phase 4 are removed from active scope.
+**Deliverables:** provider adapter in the Express backend; asynchronous submit, poll, and result workflow; mapping of documented Magic Chords errors (400, 404, 409, 413, 415, 429, 503) to stable application errors; best-effort per-instance rate-limit safeguards that respect `Retry-After` (D-008); SongKeyFinder access tokens with a 2-hour lifetime (D-009) and no provider job IDs exposed to the browser; validation of returned analysis data; tests with a mocked provider; documentation of provider limits, licensing conditions, and undocumented fields. Upload and URL submission are in scope only as the provider documents them and as approved in `docs/ACCEPTANCE-CRITERIA.md`. Export and transcription are not in scope unless the product owner approves them.
+**Exit gate:** the integration works reliably within the documented provider capabilities and the approved architecture. Mocked-provider tests cover success and every documented error. Expired and tampered tokens are rejected. Provider job IDs never reach the browser. An approved live smoke test confirms the response fields the product depends on. Licensing conditions are documented. No in-house engine comparison or in-house held-out dataset is required.
 
 ### Phase 5 — Express API
-**Deliverables:** health endpoint, analyze endpoint, schemas, validation, temporary-file cleanup, stable errors, tests, CORS configuration.
-**Exit gate:** API can process supported audio and return a documented response safely.
+**Deliverables:** health endpoint, finalized analyze endpoint schemas built on the Phase 4 adapter, validation, temporary-file cleanup for any upload path, stable documented error codes, tests, CORS restricted to approved origins.
+**Exit gate:** API returns documented responses safely for the full Phase 4 workflow.
 
 ### Phase 6 — Frontend/backend integration
 **Deliverables:** API client, real upload flow, processing state, result rendering, retry/error handling, removal of prototype-only mock path from production.
-**Exit gate:** real audio upload through browser returns actual engine output.
+**Exit gate:** a real audio submission through the browser returns actual Magic Chords output, displayed without fields the provider did not return.
 
 ### Phase 7 — Quality and security
-**Deliverables:** frontend/backend/e2e tests, upload hardening, rate limiting, logging, accessibility, performance review, dependency review.
+**Deliverables:** frontend/backend/e2e tests, upload hardening, best-effort rate-limit safeguards and upstream 429 handling (D-008), logging without provider job IDs or audio, accessibility, performance review, dependency review.
 **Exit gate:** no unresolved critical/high release-blocking defects; test evidence documented.
 
 ### Phase 8 — Deployment
-**Deliverables:** production frontend and API on the selected host (candidates: Vercel or Netlify, see D-006), environment configuration, health monitoring, CORS, resource limits, operational notes.
+**Deliverables:** production frontend and API on the selected host (candidates: Vercel or Netlify, see D-006), environment configuration, health monitoring, CORS, resource limits, verified polling and request-timeout behavior, shared Magic Chords quota accepted by the product owner, operational notes.
 **Exit gate:** production end-to-end test succeeds using real audio.
 
 ### Phase 9 — MVP release
