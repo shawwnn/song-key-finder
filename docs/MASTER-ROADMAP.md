@@ -9,7 +9,7 @@ Build and validate the user experience before completing the audio engine, while
 **Exit gate:** product owner approves the MVP boundary, technology baseline, and working rules.
 
 ### Phase 1 — Project foundation
-**Status:** COMPLETE — approved by the product owner. Open items carried forward: Codex access, skills placement in `.agents/skills/`, and review of the tracked `.env` file.
+**Status:** COMPLETE — approved by the product owner. Open items carried forward: Codex access and skills placement in `.agents/skills/`.
 **Deliverables:** GitHub repository, target folder structure, React/Vite app, Node.js + Express server, Builder connection, Codex access, skills placement.
 **Exit gate:** local frontend and Express server start; tools access the same repository; no secrets are committed.
 

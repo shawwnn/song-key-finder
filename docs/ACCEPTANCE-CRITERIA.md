@@ -15,7 +15,7 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 ## Phase 1 — Foundation
 
-**Status:** COMPLETE — approved by the product owner. Open items carried forward: Codex access, skills placement, and review of the tracked `.env` file.
+**Status:** COMPLETE — approved by the product owner. Open items carried forward: Codex access and skills placement.
 
 - [x] GitHub repository exists and is canonical.
 - [x] Target folder structure exists (`client/`, `server/`, `shared/`).
@@ -23,7 +23,7 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 - [x] Node.js + Express server and API skeleton run locally.
 - [ ] Builder and Codex access the same repository. Builder is verified; Codex is not yet configured.
 - [ ] Skills are placed in the correct repository location and explicitly invoked where needed. `.agents/skills/` is the intended location and does not exist yet.
-- [ ] No secrets or real credentials are committed. The tracked `.env` holds a Builder key and a ping message; review pending.
+- [ ] No secrets or real credentials are committed. Deferred by the product owner: the tracked `.env` holds a Builder key and a ping message and has not been reviewed.
 
 ## Phase 2 — Design system
 
