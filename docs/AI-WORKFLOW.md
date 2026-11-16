@@ -9,19 +9,20 @@ Primary use:
 - Frontend pages and components.
 - Responsive visual implementation.
 - Frontend prototype with clearly marked mock results.
+- Express API-facing work only where AGENTS.md permits.
 
 Builder instructions:
 - Connect to the canonical GitHub repository.
 - Work in the existing frontend project.
 - Read `AGENTS.md`, `docs/PRODUCT-SCOPE.md`, `docs/USER-FLOW.md`, and `docs/DESIGN-SYSTEM.md`.
 - Do not create a separate disconnected app.
-- Do not implement backend behavior, authentication, library features, or YouTube downloading unless separately approved.
+- Add API endpoints only when strictly necessary, per AGENTS.md. Do not implement authentication, library features, or YouTube downloading unless separately approved.
 - Report files changed and any assumptions.
 
 ## Codex
 Primary use:
 - Repository inspection and setup support.
-- Backend and audio engine.
+- Express server and audio engine.
 - Code review, debugging, tests, integration, and deployment preparation.
 
 Codex instructions:
@@ -31,6 +32,8 @@ Codex instructions:
 - Do not overwrite unrelated work.
 - Run appropriate checks and report actual results.
 - Flag material decisions for product-owner approval.
+
+Status: Codex access is not yet configured (Phase 1 carry-forward).
 
 ## ChatGPT
 Primary use:

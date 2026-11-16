@@ -1,6 +1,14 @@
-# KeyFinder Decision Log
+# SongKeyFinder Decision Log
 
 Record material decisions here. Newest decisions go at the top. Only decisions explicitly approved by the product owner are marked APPROVED.
+
+## D-006 — Candidate hosting platforms: Vercel and Netlify
+- Date: 2026-11-16
+- Status: APPROVED (candidate shortlist only; no hosting platform is selected or deployed)
+- Decision: Vercel and Netlify are the candidate platforms for production hosting in Phase 8. Selecting a platform and deploying to production each require a separate product-owner approval.
+- Rationale: The product owner stated that both platforms can be used in the future because of Builder.io. Builder's deploy rule (`.builder/rules/deploy-app.mdc`) describes deployment through Netlify or Vercel.
+- Consequence: Each candidate must be verified against the integrated Express server, upload-size limits, request timeouts, temporary-file handling, environment variables, and cost before selection. The repository already contains starter Netlify files (`netlify.toml` and `netlify/functions/api.ts`, which wraps the Express app with `serverless-http`); these have not been verified for this application. No Vercel configuration exists. Render, listed in D-004, is not a current candidate.
+- Approver: Product owner (instruction dated 2026-11-16).
 
 ## D-005 — Express-based application architecture
 - Date: 2026-11-16

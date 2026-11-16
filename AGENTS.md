@@ -1,4 +1,4 @@
-# Song Key Finder — AGENTS.md
+# SongKeyFinder — AGENTS.md
 
 A production-ready full-stack web application for analyzing user-provided audio and estimating its musical key and mode. The application uses the existing React and TypeScript frontend with the integrated Express server. The Express server is the application's server/API foundation; create API endpoints only when strictly necessary, such as for server-side validation, secure file handling, private keys, or other operations that must remain on the server.
 
@@ -41,7 +41,7 @@ Do not create `apps/web`, `apps/api`, a separate FastAPI application, or a disco
 
 ### Product Identity
 
-Song Key Finder analyzes user-provided audio and reports:
+SongKeyFinder analyzes user-provided audio and reports:
 
 - Estimated musical key.
 - Estimated mode (major or minor).
@@ -160,7 +160,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 - **UI components**: Reuse the pre-built library in `client/components/ui/`.
 - **Utility**: Use the existing `cn()` function, which combines `clsx` and `tailwind-merge`, for conditional classes.
 - **Icons**: Use Lucide React icons, consistent with the existing project.
-- **Design direction**: Maintain the Song Key Finder Dark Studio visual direction across pages and states.
+- **Design direction**: Maintain the SongKeyFinder Dark Studio visual direction across pages and states.
 
 Example `cn()` usage:
 
@@ -233,7 +233,7 @@ The starter may include example routes such as:
 - `GET /api/ping` — Simple ping API.
 - `GET /api/demo` — Demo endpoint.
 
-These are examples, not required Song Key Finder product features. Do not add or retain demo endpoints as production functionality unless they serve an approved purpose.
+These are examples, not required SongKeyFinder product features. Do not add or retain demo endpoints as production functionality unless they serve an approved purpose.
 
 ### Shared Types
 
@@ -338,7 +338,7 @@ Example:
 
 - **Standard build**: Run `pnpm build` and verify the production output.
 - **Production start**: Use `pnpm start` if that script is defined in the repository.
-- **Cloud deployment**: Vercel or Netlify may be considered, subject to compatibility with the integrated Express server and any future audio-processing requirements.
+- **Candidate hosts**: Vercel and Netlify (decision D-006), subject to compatibility with the integrated Express server and any future audio-processing requirements. The final platform requires product-owner approval.
 - Do not assume a frontend-only deployment configuration can host all server or audio-processing behavior.
 - Verify runtime compatibility, upload-size limits, request timeouts, temporary-storage behavior, environment variables, and processing constraints before selecting or changing production infrastructure.
 - Obtain explicit product-owner approval before production deployment or infrastructure changes.

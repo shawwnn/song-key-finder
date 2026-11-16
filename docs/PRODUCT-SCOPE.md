@@ -1,4 +1,4 @@
-# Product Scope — KeyFinder MVP
+# Product Scope — SongKeyFinder MVP
 
 ## Product promise
 A user supplies a supported audio file and receives an estimated musical key, major/minor mode, an uncertainty/confidence indication, and alternative candidates where useful.
@@ -34,6 +34,8 @@ A user supplies a supported audio file and receives an estimated musical key, ma
 
 ## Conditional feature: YouTube
 A YouTube URL field may only be enabled after a compliant, authorized method for accessing the audio has been established and reviewed. Until then it must be absent, disabled, or clearly marked unavailable. Do not build an unauthorized downloader or extractor.
+
+The current frontend prototype checks the format of a YouTube URL and shows labeled mock results only. It does not fetch, download, or process audio from the link.
 
 ## Product principles
 - Accuracy and honesty over impressive-looking claims.

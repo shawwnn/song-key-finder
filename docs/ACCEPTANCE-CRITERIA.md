@@ -20,7 +20,7 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 - [x] GitHub repository exists and is canonical.
 - [x] Target folder structure exists (`client/`, `server/`, `shared/`).
 - [x] React/Vite frontend runs locally.
-- [x] Node or Express virtual environment and API skeleton run locally.
+- [x] Node.js + Express server and API skeleton run locally.
 - [ ] Builder and Codex access the same repository. Builder is verified; Codex is not yet configured.
 - [ ] Skills are placed in the correct repository location and explicitly invoked where needed. `.agents/skills/` is the intended location and does not exist yet.
 - [ ] No secrets or real credentials are committed. The tracked `.env` holds a Builder key and a ping message; review pending.
@@ -79,6 +79,7 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 ## Phase 8 — Deployment
 
+- [ ] Host selected from the candidates (Vercel or Netlify, D-006) and verified for Express server compatibility.
 - [ ] Frontend and API are deployed.
 - [ ] Production environment variables are correct.
 - [ ] Production CORS and health checks work.

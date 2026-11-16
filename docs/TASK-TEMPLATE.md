@@ -20,7 +20,8 @@ Read `AGENTS.md` and the following project documents:
 - [Observable criteria]
 
 ## Checks
-- [Tests, lint, typecheck, build, manual verification]
+- `pnpm typecheck`, `pnpm test`, and `pnpm build` where relevant
+- Manual browser verification for UI changes
 
 ## Completion report
 Report summary, changed files, commands run, actual results, assumptions, limitations, and risks.

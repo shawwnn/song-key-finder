@@ -6,8 +6,9 @@
 - Shared code: `shared/` for types used by both client and server.
 - Repository: one Git repository with `client/`, `server/`, and `shared/`. Do not create `apps/web` or `apps/api`.
 - Audio analysis: implementation approach to be decided during the audio-engine phase, per `AGENTS.md`.
+- Hosting: candidates are Vercel and Netlify (D-006). Final selection is a Phase 8 product-owner decision.
 
-The earlier Python, FastAPI, librosa, `apps/` structure, and Vercel/Render candidates in D-004 are superseded. Hosting capacity, pricing, and compatibility with the Express server have not been verified. Confirm them before production.
+The Python, FastAPI, librosa, and `apps/` structure in D-004 are superseded. Hosting capacity, pricing, and compatibility with the Express server have not been verified for Vercel or Netlify. Confirm them before production.
 
 ## Logical architecture
 Browser UI → Express analyze endpoint → validation/orchestration → audio engine → structured result → browser UI.

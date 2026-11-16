@@ -1,4 +1,4 @@
-# KeyFinder — Master Roadmap
+# SongKeyFinder — Master Roadmap
 
 ## Approved strategy: Product-first
 Build and validate the user experience before completing the audio engine, while agreeing on interfaces and constraints early enough to avoid rework.
@@ -38,7 +38,7 @@ Build and validate the user experience before completing the audio engine, while
 **Exit gate:** no unresolved critical/high release-blocking defects; test evidence documented.
 
 ### Phase 8 — Deployment
-**Deliverables:** production frontend and API, environment configuration, health monitoring, CORS, resource limits, operational notes.
+**Deliverables:** production frontend and API on the selected host (candidates: Vercel or Netlify, see D-006), environment configuration, health monitoring, CORS, resource limits, operational notes.
 **Exit gate:** production end-to-end test succeeds using real audio.
 
 ### Phase 9 — MVP release

@@ -10,6 +10,7 @@ Landing → Analyze → Select file → Validate → Processing → Result → A
 
 ## Analyze
 - Accept only formats currently supported by the backend.
+- Prototype: a YouTube URL is format-checked and shows labeled mock results; no audio is fetched.
 - Display filename and file size after selection.
 - Allow replace/remove before submission.
 - Validate on client for usability and again on server for security.
