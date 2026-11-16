@@ -13,9 +13,9 @@ const STEPS = [
       "Copy the address of a single YouTube video and paste it into the analyzer.",
   },
   {
-    title: "Analyze the song",
+    title: "Check the link",
     description:
-      "SongKeyFinder checks the link format and starts an analysis of the song.",
+      "SongKeyFinder checks the link format, then shows a sample result.",
   },
   {
     title: "Discover its musical key",
@@ -42,6 +42,9 @@ export default function Index() {
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             Paste a link to a supported YouTube video to see its key and mode, a
             clear starting point for transposing, practicing, or playing along.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Prototype: results are sample data until audio analysis is built.
           </p>
           <div>
             <Link
