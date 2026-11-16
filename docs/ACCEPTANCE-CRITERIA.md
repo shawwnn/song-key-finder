@@ -4,22 +4,26 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 ## Phase 0 — Governance
 
-- [ ] MVP scope and exclusions approved.
-- [ ] User journey approved.
-- [ ] Technology baseline confirmed or revised in decision log.
-- [ ] AI tool responsibilities and workflow approved.
-- [ ] Decision gates understood.
-- [ ] Repository instructions and docs committed.
+**Status:** COMPLETE — approved by the product owner.
+
+- [x] MVP scope and exclusions approved.
+- [x] User journey approved.
+- [x] Technology baseline confirmed or revised in decision log (D-005).
+- [x] AI tool responsibilities and workflow approved.
+- [x] Decision gates understood.
+- [x] Repository instructions and docs committed.
 
 ## Phase 1 — Foundation
 
-- [ ] GitHub repository exists and is canonical.
-- [ ] Target folder structure exists.
-- [ ] React/Vite frontend runs locally.
-- [ ] Node or Express virtual environment and API skeleton run locally.
-- [ ] Builder and Codex access the same repository.
-- [ ] Skills are placed in the correct repository location and explicitly invoked where needed.
-- [ ] No secrets or real credentials are committed.
+**Status:** COMPLETE — approved by the product owner. Open items carried forward: Codex access, skills placement, and review of the tracked `.env` file.
+
+- [x] GitHub repository exists and is canonical.
+- [x] Target folder structure exists (`client/`, `server/`, `shared/`).
+- [x] React/Vite frontend runs locally.
+- [x] Node or Express virtual environment and API skeleton run locally.
+- [ ] Builder and Codex access the same repository. Builder is verified; Codex is not yet configured.
+- [ ] Skills are placed in the correct repository location and explicitly invoked where needed. `.agents/skills/` is the intended location and does not exist yet.
+- [ ] No secrets or real credentials are committed. The tracked `.env` holds a Builder key and a ping message; review pending.
 
 ## Phase 2 — Design system
 

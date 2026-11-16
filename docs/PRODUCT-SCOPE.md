@@ -17,7 +17,7 @@ A user supplies a supported audio file and receives an estimated musical key, ma
 - Dark Studio responsive web experience.
 - Landing, analyze, processing, result, error, and not-found states.
 - Initial WAV and MP3 support, subject to decoder and hosting verification.
-- Python key-detection engine.
+- Key-detection engine (implementation approach decided in the audio-engine phase).
 - Major/minor mode estimate.
 - Honest uncertainty communication.
 - Alternative candidates when useful.

@@ -17,19 +17,16 @@ The first release focuses on user-provided WAV/MP3 audio, key and mode estimatio
 
 YouTube analysis is conditional on a compliant and authorized audio-access method. No unauthorized downloading or extraction is permitted.
 
-## Repository layout (target)
+## Repository layout
 ```text
-keyfinder/
-├── AGENTS.md
-├── README.md
-├── .env.example
-├── docs/
-├── .agents/
-│   └── skills/
-└── apps/
-    ├── web/
-    └── api/
+client/           # React SPA: pages, components, hooks, lib
+server/           # Express server integrated with Vite (index.ts, routes/)
+shared/           # Types shared by client and server
+docs/             # Product, architecture, decision, and acceptance documents
+.agents/skills/   # Intended project skills directory (not yet created)
+.builder/         # Builder.io rules
 ```
+Do not create `apps/web`, `apps/api`, or a separate FastAPI service. See decision D-005 in `docs/DECISION-LOG.md`.
 
 ## Source of truth
 GitHub is the canonical source repository. Builder.io and Codex must work against the same repository and follow `AGENTS.md` plus the relevant documents in `docs/`.
@@ -62,4 +59,4 @@ Read:
 - **Affiliation:** SongKeyFinder is not affiliated with or endorsed by Magic Chords.
 
 ## Status
-This package establishes Phase 0 governance documents. It does not create or configure the GitHub repository, connect Builder.io, install dependencies, or implement application code.
+Phases 0 (governance) and 1 (foundation) are complete. The repository contains a React + Vite frontend, an integrated Express server, and a frontend prototype whose results are clearly labeled mock data. The audio-analysis engine, the real analysis endpoint, and frontend/backend integration are not implemented. Phases 2 through 9 are not marked complete. See `docs/MASTER-ROADMAP.md` and `docs/ACCEPTANCE-CRITERIA.md`.

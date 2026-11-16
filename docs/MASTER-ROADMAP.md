@@ -4,12 +4,14 @@
 Build and validate the user experience before completing the audio engine, while agreeing on interfaces and constraints early enough to avoid rework.
 
 ### Phase 0 — Product governance
+**Status:** COMPLETE — approved by the product owner.
 **Deliverables:** product scope, user flow, architecture baseline, design system, AI workflow, decision log, acceptance criteria, repository instructions.
 **Exit gate:** product owner approves the MVP boundary, technology baseline, and working rules.
 
 ### Phase 1 — Project foundation
-**Deliverables:** GitHub repository, target folder structure, React/Vite app, Python environment, Builder connection, Codex access, skills placement.
-**Exit gate:** local frontend starts; Python environment runs; tools access the same repository; no secrets are committed.
+**Status:** COMPLETE — approved by the product owner. Open items carried forward: Codex access, skills placement in `.agents/skills/`, and review of the tracked `.env` file.
+**Deliverables:** GitHub repository, target folder structure, React/Vite app, Node.js + Express server, Builder connection, Codex access, skills placement.
+**Exit gate:** local frontend and Express server start; tools access the same repository; no secrets are committed.
 
 ### Phase 2 — Frontend design system
 **Deliverables:** tokens, typography, color system, layout rules, responsive behavior, buttons, cards, form controls, feedback states, reusable components.
@@ -19,11 +21,11 @@ Build and validate the user experience before completing the audio engine, while
 **Deliverables:** landing, analyze, processing, result, error/not-found states, working navigation, upload interaction, responsive layouts, clearly identified mocked analysis.
 **Exit gate:** full user journey works with mock data; no control falsely claims to perform real analysis.
 
-### Phase 4 — Python audio engine
+### Phase 4 — Audio engine
 **Deliverables:** audio loading, preprocessing, chroma features, key-profile baseline, uncertainty/alternatives, unit tests, evaluation dataset and report.
 **Exit gate:** reproducible evaluation on a held-out set with documented limitations. Product owner approves the performance target based on measured baseline.
 
-### Phase 5 — FastAPI backend
+### Phase 5 — Express API
 **Deliverables:** health endpoint, analyze endpoint, schemas, validation, temporary-file cleanup, stable errors, tests, CORS configuration.
 **Exit gate:** API can process supported audio and return a documented response safely.
 

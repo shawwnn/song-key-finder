@@ -1,17 +1,16 @@
 # System Architecture — Baseline
 
-## Approved baseline
-- Frontend: React + TypeScript + Vite.
-- Backend: Python + FastAPI.
-- Audio analysis: librosa, NumPy, SciPy as initial candidates.
-- Repository: one Git repository with `apps/web` and `apps/api`.
-- Frontend hosting candidate: Vercel.
-- Backend hosting candidate: Render.
+## Approved baseline (D-005)
+- Frontend: React 18 + TypeScript + Vite, with React Router 6 and TailwindCSS 4.
+- Backend: Node.js + Express 5, integrated with the Vite development server (`server/index.ts`).
+- Shared code: `shared/` for types used by both client and server.
+- Repository: one Git repository with `client/`, `server/`, and `shared/`. Do not create `apps/web` or `apps/api`.
+- Audio analysis: implementation approach to be decided during the audio-engine phase, per `AGENTS.md`.
 
-These are the roadmap's selected baseline choices, not a claim that hosting capacity, pricing, or compatibility has already been verified. Confirm them before production.
+The earlier Python, FastAPI, librosa, `apps/` structure, and Vercel/Render candidates in D-004 are superseded. Hosting capacity, pricing, and compatibility with the Express server have not been verified. Confirm them before production.
 
 ## Logical architecture
-Browser UI → FastAPI analyze endpoint → validation/orchestration → audio engine → structured result → browser UI.
+Browser UI → Express analyze endpoint → validation/orchestration → audio engine → structured result → browser UI.
 
 ## Responsibilities
 ### Frontend

@@ -7,11 +7,11 @@ The product is developed in phases. Build and validate the user experience first
 ## Tech Stack
 
 - **Package Manager**: Prefer PNPM.
-- **Frontend**: React 18 + React Router 6 (SPA) + TypeScript + Vite + TailwindCSS 3.
+- **Frontend**: React 18 + React Router 6 (SPA) + TypeScript + Vite + TailwindCSS 4.
 - **Backend**: Existing Express server integrated with the Vite development server. Use this Express server for necessary application API endpoints.
 - **Testing**: Vitest.
 - **Validation**: Zod, following the existing project conventions.
-- **UI**: Radix UI + TailwindCSS 3 + Lucide React icons.
+- **UI**: Radix UI + TailwindCSS 4 + Lucide React icons.
 - **Audio Analysis**: A suitable audio-analysis implementation for estimating musical key and mode. Do not introduce FastAPI or a separate backend framework. Decide the engine's implementation and integration approach during the audio-engine phase, based on measured requirements and deployment compatibility.
 
 Do not replace the established stack, add another application framework, or introduce a separate backend service without explicit product-owner approval.
@@ -23,7 +23,7 @@ client/                   # React SPA frontend
 ├── pages/                # Route components (Index.tsx = home)
 ├── components/ui/        # Pre-built UI component library
 ├── App.tsx               # App entry point and SPA routing setup
-└── global.css            # TailwindCSS 3 theming and global styles
+└── global.css            # TailwindCSS 4 theming and global styles
 
 server/                   # Integrated Express server / API backend
 ├── index.ts              # Main server setup (Express config + routes)
@@ -155,7 +155,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 ## Styling System
 
-- **Primary**: TailwindCSS 3 utility classes.
+- **Primary**: TailwindCSS 4 utility classes.
 - **Theme and design tokens**: Configure in `client/global.css` and the existing Tailwind configuration.
 - **UI components**: Reuse the pre-built library in `client/components/ui/`.
 - **Utility**: Use the existing `cn()` function, which combines `clsx` and `tailwind-merge`, for conditional classes.
@@ -175,7 +175,7 @@ className={cn(
 ### Frontend Implementation Rules
 
 - Prioritize the frontend stack and conventions already established in the repository.
-- Use React 18, TypeScript, Vite, React Router 6, TailwindCSS 3, Radix UI, and Lucide React.
+- Use React 18, TypeScript, Vite, React Router 6, TailwindCSS 4, Radix UI, and Lucide React.
 - Keep page components focused and extract reusable UI into appropriate component directories.
 - Separate API communication and data-handling logic from presentation components.
 - Use mock data only during prototype development. Clearly identify mock data in code and anywhere in the interface where it could be mistaken for real analysis.
