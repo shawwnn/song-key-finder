@@ -2,6 +2,13 @@
 
 KeyFinder is an audio-analysis web app that estimates a song's musical key and mode.
 
+## Project ownership
+- **Project name:** KeyFinder
+- **Developer:** ShawnDev
+- **GitHub:** https://github.com/shawwnn
+- **Purpose:** Provide a clear, honest way to estimate the key and mode of user-provided audio, with confidence and limitations communicated to the user.
+- **Current state:** The repository contains a frontend prototype that shows clearly labeled mock results. The audio-analysis engine is not implemented yet.
+
 ## Current strategy
 **Product-first development:** establish governance and the frontend experience first, then implement the audio engine and API, integrate, test, and deploy.
 
@@ -34,6 +41,25 @@ Read:
 3. `docs/PRODUCT-SCOPE.md`
 4. `docs/AI-WORKFLOW.md`
 5. The document relevant to your assigned task
+
+## Third-party services and integrations
+
+### Magic Chords (not integrated)
+- **Provider:** Magic Chords, an independent third-party music analysis API provider. It is not developed or maintained by KeyFinder.
+- **Official website:** https://magic-chords.dev
+- **API documentation:** https://magic-chords.dev/api
+- **Role in KeyFinder:** A candidate external provider for chord and key analysis. It is not integrated. The current prototype uses mock data only and makes no requests to Magic Chords. Integration requires product-owner approval under the external data provider decision gate in `AGENTS.md`. Sending YouTube URLs to this provider also depends on the conditions in decision D-003 in `docs/DECISION-LOG.md`.
+- **Documented API limitations** (as published on the API documentation page; re-verify before relying on them):
+  - Analysis is asynchronous: a job is submitted, its status is polled, and the result is fetched after processing completes.
+  - Anonymous clients are rate-limited per IP address: 12 job submissions per hour, 30 status or result reads per minute, and 2 concurrent running jobs. Limit responses return HTTP 429 with a `Retry-After` header.
+  - Cross-origin browser access is disabled by default. Direct calls from the browser would be blocked unless the provider allow-lists the origin, so any integration would likely need to run through the Express server.
+  - URL inputs must point to publicly routable hosts.
+  - YouTube cookie authentication is not available through the public API.
+  - The result is documented to include chords, tempo, key, and structure. No separate mode field is documented, so mode support must be verified before use.
+  - Accepted audio file formats and maximum upload size or duration are not stated. Oversized uploads return HTTP 413, and unrecognized audio returns HTTP 415.
+  - Client IP addresses may be recorded for abuse prevention.
+- **Not verified:** Terms of use, licensing, attribution requirements, and commercial-use rights have not been verified. The provider links to a Terms page at https://magic-chords.dev/terms, which has not been reviewed. Do not assume permission to use the service, its outputs, or YouTube inputs in KeyFinder.
+- **Affiliation:** KeyFinder is not affiliated with or endorsed by Magic Chords.
 
 ## Status
 This package establishes Phase 0 governance documents. It does not create or configure the GitHub repository, connect Builder.io, install dependencies, or implement application code.

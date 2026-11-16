@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
@@ -78,7 +79,27 @@ function Footer() {
   return (
     <footer className="border-t border-border/70">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>SongKeyFinder is a personal, noncommercial project.</p>
+        <div className="flex flex-col gap-1">
+          <p>SongKeyFinder is a personal, noncommercial project.</p>
+          <p>
+            Designed &amp; Developed by{" "}
+            <a
+              href="https://github.com/shawwnn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "inline-flex items-center gap-1 rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground",
+                focusRing,
+              )}
+            >
+              ShawnDev
+              <ExternalLink className="size-3" aria-hidden="true" />
+              <span className="sr-only">
+                (opens GitHub profile in a new tab)
+              </span>
+            </a>
+          </p>
+        </div>
         <p>
           Prototype with sample data. Analyzed sources remain subject to their
           owners' terms and copyright.
