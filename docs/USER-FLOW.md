@@ -26,7 +26,7 @@ Landing → Analyze → Enter YouTube link → Validate → Processing → Resul
 - Show key and mode prominently.
 - Explain confidence/uncertainty in understandable language.
 - Show alternatives only when useful.
-- Identify the analyzed file by filename, not by exposing local paths.
+- Identify the analyzed source by a safe YouTube label, not by exposing internal provider identifiers.
 - Provide Analyze another action.
 
 ## Error states

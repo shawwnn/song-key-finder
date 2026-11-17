@@ -73,7 +73,7 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 ## Phase 6 — Integration
 
-- [ ] Frontend submits a real supported audio file.
+- [ ] Frontend submits a real supported YouTube link.
 - [ ] Processing state is truthful.
 - [ ] Actual backend result appears.
 - [ ] Errors are handled without crashing.

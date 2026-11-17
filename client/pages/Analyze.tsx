@@ -50,6 +50,7 @@ export default function Analyze() {
     validation.status === "valid"
       ? VALID_URL_MESSAGE
       : "Use the full address of one YouTube video.";
+  const isSubmitDisabled = isProcessing || validation.status !== "valid";
 
   useEffect(() => {
     if (phase.status !== "processing") return;
@@ -131,7 +132,7 @@ export default function Analyze() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={isProcessing}
+                disabled={isSubmitDisabled}
                 className="w-full sm:mt-[1.875rem] sm:w-auto sm:min-w-40"
               >
                 {isProcessing ? (
@@ -167,7 +168,7 @@ export default function Analyze() {
               <ProcessingIndicator
                 title="Running prototype analysis"
                 description="Using sample data only. No audio from your link is being analyzed."
-                sourceLabel={`YouTube link · ${phase.videoId}`}
+                sourceLabel="YouTube link · title unavailable in prototype"
               />
               <div className="flex justify-center">
                 <Button variant="ghost" onClick={returnToForm}>

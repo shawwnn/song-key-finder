@@ -11,7 +11,7 @@ export const PROCESSING_NOTE =
   "This prototype runs in your browser with sample data. Nothing you enter is sent to an analysis service.";
 
 export const DETECTION_NOTE =
-  "Key detection can be ambiguous. Treat results as a starting point, not a final answer.";
+  "This is an illustrative mock result. Key detection can be ambiguous, and no verified confidence indicator is available yet. Treat results as a starting point, not a final answer.";
 
 export function getUrlValidationMessage(
   validation: SongUrlValidation,
