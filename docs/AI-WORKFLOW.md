@@ -16,7 +16,7 @@ Builder instructions:
 - Work in the existing frontend project.
 - Read `AGENTS.md`, `docs/PRODUCT-SCOPE.md`, `docs/USER-FLOW.md`, and `docs/DESIGN-SYSTEM.md`.
 - Do not create a separate disconnected app.
-- Add API endpoints only when strictly necessary, per AGENTS.md. Do not implement authentication, library features, or YouTube downloading unless separately approved.
+- Add API endpoints only when strictly necessary, per AGENTS.md. Do not implement authentication, library features, file upload, or unauthorized YouTube downloading/extraction.
 - Report files changed and any assumptions.
 
 ## Codex

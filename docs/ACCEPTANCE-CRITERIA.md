@@ -66,8 +66,8 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 - [ ] Health endpoint works.
 - [ ] Analyze endpoints follow the finalized Phase 4 contract and validate untrusted input server-side.
 - [ ] Response and error schemas, with stable error codes, are documented.
-- [ ] Temporary files are cleaned up on success and failure, for any upload path.
-- [ ] Size, duration, and content limits are enforced server-side. Magic Chords does not document these limits, so the product owner sets them.
+- [ ] Provider-job and URL handling are safe on success and failure; file upload is deferred.
+- [ ] URL and provider-input limits are enforced server-side. Any future file-upload limits require a separate scope decision.
 - [ ] CORS is restricted to approved origins. The current starter uses wildcard CORS.
 - [ ] API tests pass.
 

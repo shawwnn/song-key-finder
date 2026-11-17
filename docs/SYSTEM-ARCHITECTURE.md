@@ -41,7 +41,7 @@ Documented behavior (official API page, reviewed 2026-11-16; re-verify before im
 - Endpoints under `/api/v1/`: `analyze` (multipart upload), `analyze/url`, `jobs/{job_id}`, `jobs/{job_id}/result`, `jobs/{job_id}/export?format=…`, and `limits`. Transcription endpoints are documented but outside approved scope.
 - Limits per client: 12 job submissions per hour, 2 concurrent running jobs, and 30 status, result, or export reads per minute. Anonymous clients are identified by IP address. Over-limit responses return HTTP 429 with `Retry-After`. Responses also carry `X-RateLimit-*` headers.
 - Documented errors: 400 (invalid request), 404 (unknown job), 409 (job unfinished or not exportable), 413 (upload too large), 415 (unrecognized audio), 429 (rate or concurrency limit), and 503 (temporarily unavailable because the quota backend is down).
-- YouTube URLs appear as an example input. This is a technical capability, not permission (D-003, D-007).
+- YouTube URLs are the approved MVP input (D-010 and confirmed D-011–D-014 context). This is a product decision, not permission to bypass platform controls; real processing still requires a compliant, authorized access method and verified provider terms.
 - Documented output includes chords, words, tempo, and key.
 
 Not documented (must not be assumed):
@@ -116,7 +116,7 @@ These cannot be verified from the repository or the provider documentation. They
 1. **Mode:** The product promise requires major/minor mode, but Magic Chords does not document a mode field. Phase 4 must verify live output or the product owner must choose an alternative.
 2. **Confidence and alternatives:** Not documented by the provider. The product owner must decide whether to show them, use another method, or omit them.
 3. **Chords, tempo, and structure:** Returned by the provider but excluded from MVP. They must not be displayed without a scope approval.
-4. **Remote URL submission:** Whether non-YouTube URL submission is in Phase 4 scope requires a decision under AGENTS.md. YouTube remains gated by D-003.
+4. **Remote URL submission:** YouTube is the only approved MVP URL input. Non-YouTube URL submission is out of scope unless separately approved. Real YouTube processing remains gated by compliant access and provider-term verification.
 5. **Uploads:** Accepted formats, maximum size, and duration are undocumented. Upload limits require approval under AGENTS.md.
 6. **Shared quota:** The product owner must accept the shared per-IP quota for the deployment.
 7. **Licensing:** Commercial use, third-party integration, and YouTube processing are unverified. Public deployment fit is unresolved.
@@ -129,7 +129,7 @@ These cannot be verified from the repository or the provider documentation. They
 - Database, persistent storage, or authentication (none in the MVP).
 - Queue or background job infrastructure.
 - Any analysis provider other than Magic Chords.
-- Remote URL ingestion, including YouTube (D-003 gate).
+- Non-YouTube remote URL ingestion and any unauthorized YouTube retrieval.
 - Hosting change or paid infrastructure.
 - Upload limits and retention changes.
 - Export, transcription, or display of chords, tempo, or structure.

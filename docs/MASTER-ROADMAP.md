@@ -23,19 +23,19 @@ Build and validate the user experience before completing the audio engine, while
 
 ### Phase 4 — Magic Chords analysis integration
 **Status:** NOT STARTED. Magic Chords is the approved initial analysis provider (D-007). The in-house engine deliverables from the earlier Phase 4 are removed from active scope.
-**Deliverables:** provider adapter in the Express backend; asynchronous submit, poll, and result workflow; mapping of documented Magic Chords errors (400, 404, 409, 413, 415, 429, 503) to stable application errors; best-effort per-instance rate-limit safeguards that respect `Retry-After` (D-008); SongKeyFinder access tokens with a 2-hour lifetime (D-009) and no provider job IDs exposed to the browser; validation of returned analysis data; tests with a mocked provider; documentation of provider limits, licensing conditions, and undocumented fields. Upload and URL submission are in scope only as the provider documents them and as approved in `docs/ACCEPTANCE-CRITERIA.md`. Export and transcription are not in scope unless the product owner approves them.
+**Deliverables:** provider adapter in the Express backend; asynchronous submit, poll, and result workflow for YouTube-link input; mapping of documented Magic Chords errors (400, 404, 409, 413, 415, 429, 503) to stable application errors; best-effort per-instance rate-limit safeguards that respect `Retry-After` (D-008); SongKeyFinder access tokens with a 2-hour lifetime (D-009) and no provider job IDs exposed to the browser; validation of returned analysis data; tests with a mocked provider; documentation of provider limits, licensing conditions, and undocumented fields. File upload is deferred. YouTube URL submission is in scope only after the compliant, authorized access method and provider terms are verified. Export and transcription are not in scope unless the product owner approves them.
 **Exit gate:** the integration works reliably within the documented provider capabilities and the approved architecture. Mocked-provider tests cover success and every documented error. Expired and tampered tokens are rejected. Provider job IDs never reach the browser. An approved live smoke test confirms the response fields the product depends on. Licensing conditions are documented. No in-house engine comparison or in-house held-out dataset is required.
 
 ### Phase 5 — Express API
-**Deliverables:** health endpoint, finalized analyze endpoint schemas built on the Phase 4 adapter, validation, temporary-file cleanup for any upload path, stable documented error codes, tests, CORS restricted to approved origins.
+**Deliverables:** health endpoint, finalized YouTube-link analyze endpoint schemas built on the Phase 4 adapter, validation, safe provider-job handling, stable documented error codes, tests, CORS restricted to approved origins.
 **Exit gate:** API returns documented responses safely for the full Phase 4 workflow.
 
 ### Phase 6 — Frontend/backend integration
-**Deliverables:** API client, real upload flow, processing state, result rendering, retry/error handling, removal of prototype-only mock path from production.
+**Deliverables:** API client, real YouTube-link flow, processing state, result rendering, retry/error handling, removal of prototype-only mock path from production.
 **Exit gate:** a real audio submission through the browser returns actual Magic Chords output, displayed without fields the provider did not return.
 
 ### Phase 7 — Quality and security
-**Deliverables:** frontend/backend/e2e tests, upload hardening, best-effort rate-limit safeguards and upstream 429 handling (D-008), logging without provider job IDs or audio, accessibility, performance review, dependency review.
+**Deliverables:** frontend/backend/e2e tests, URL/provider-input hardening, best-effort rate-limit safeguards and upstream 429 handling (D-008), logging without provider job IDs or audio, accessibility, performance review, dependency review.
 **Exit gate:** no unresolved critical/high release-blocking defects; test evidence documented.
 
 ### Phase 8 — Deployment
@@ -47,4 +47,4 @@ Build and validate the user experience before completing the audio engine, while
 **Exit gate:** product owner explicitly approves public release.
 
 ## Later releases (not MVP)
-Potential future work includes compliant YouTube-source integration, accounts, saved-song library, chord detection, BPM, transposition, and native mobile apps. Each requires a separate scope and decision approval.
+Potential future work includes file upload, accounts, saved-song library, chord detection, BPM, transposition, and native mobile apps. Each requires a separate scope and decision approval.

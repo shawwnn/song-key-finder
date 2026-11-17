@@ -5,7 +5,7 @@ A focused, professional music-production-inspired interface. It should feel prec
 
 ## Experience priorities
 1. Make the primary action obvious.
-2. Make file requirements visible before upload.
+2. Make YouTube-link requirements visible before submission.
 3. Make processing status understandable without fake progress.
 4. Make the detected key the strongest element on the result screen.
 5. Communicate uncertainty without overstating accuracy.

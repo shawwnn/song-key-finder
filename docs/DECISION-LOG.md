@@ -35,7 +35,7 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 - Architecture: Frontend → SongKeyFinder Express backend → analysis provider adapter → Magic Chords API. Provider-specific requests, responses, and errors stay inside the adapter, so another provider can be added later through a new approved decision without redesigning the frontend.
 - In-house engine: The in-house audio engine deliverables are removed from active Phase 4 scope. These are chroma feature extraction, a key-profile baseline, an in-house held-out evaluation dataset, and any exit gate that requires building or evaluating an in-house chord or key engine. An in-house engine may be recorded as a possible future alternative or research project only.
 - Supersedes: The in-house engine deliverables and exit gate in the previous Phase 4 of `docs/MASTER-ROADMAP.md`; the "Audio engine" responsibilities in `docs/SYSTEM-ARCHITECTURE.md`; and the in-house engine rules in `AGENTS.md`.
-- Does not change: D-003. Magic Chords documents YouTube URLs as an example input. That is a technical capability, not permission to use YouTube content. YouTube URL submission stays disabled until a compliant, authorized access method is confirmed and approved.
+- Does not change: D-003. Magic Chords documents YouTube URLs as an input capability, but that is not permission to use YouTube content. Real YouTube processing stays disabled until a compliant, authorized access method and provider terms are confirmed.
 - Licensing condition: Terms summarized on 2026-11-16 describe personal, educational, and non-commercial creative work. They do not expressly permit commercial use, do not address third-party application integration, do not name YouTube, and do not state whether processing a URL downloads media. Before commercial deployment, verify the terms on commercial use, third-party application integration, YouTube URL processing, and other restrictions. A public API does not by itself establish permission. Whether a publicly accessible SongKeyFinder deployment falls within the terms is unresolved.
 - Output scope: The provider documents chords, tempo, key, and structure. It does not document mode, confidence, or alternative candidates. Chord detection and BPM detection are excluded from MVP, so chords, tempo, and structure must not be displayed unless the product owner approves a scope change.
 - Accuracy: SongKeyFinder has not measured provider accuracy. No accuracy claim may be published until a measurement method is approved by the product owner.
@@ -69,7 +69,7 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 ## D-002 — MVP excludes accounts and song library
 - Status: APPROVED
 - Decision: No login, Supabase Auth/database, saved library, or song management in the MVP.
-- Rationale: Keep the first release focused on audio upload and key detection.
+- Rationale: Keep the first release focused on YouTube-link processing and key detection.
 - Consequence: No database is required for the initial MVP unless a new approved requirement emerges.
 
 ## D-003 — YouTube analysis is conditional
