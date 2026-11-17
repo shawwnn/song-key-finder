@@ -13,9 +13,9 @@ SongKeyFinder is an audio-analysis web app that estimates a song's musical key a
 **Product-first development:** establish governance and the frontend experience first, then implement the audio engine and API, integrate, test, and deploy.
 
 ## MVP boundary
-The first release focuses on user-provided WAV/MP3 audio, key and mode estimation, uncertainty communication, and a reliable upload-to-result flow. Authentication, saved libraries, chord/BPM tools, transposition, and native apps are out of scope.
+The first release focuses on YouTube-link processing through a compliant and authorized access method, key and mode estimation, uncertainty communication, and a reliable link-to-result flow. Authentication, saved libraries, chord/BPM tools, transposition, file upload, and native apps are out of scope for the current MVP.
 
-YouTube analysis is conditional on a compliant and authorized audio-access method. No unauthorized downloading or extraction is permitted.
+YouTube analysis is the approved MVP input and remains subject to a compliant and authorized audio-access method. No unauthorized downloading or extraction is permitted.
 
 ## Repository layout
 ```text
@@ -45,7 +45,7 @@ Read:
 - **Provider:** Magic Chords, an independent third-party music analysis API provider. It is not developed or maintained by SongKeyFinder.
 - **Official website:** https://magic-chords.dev
 - **API documentation:** https://magic-chords.dev/api
-- **Role in SongKeyFinder:** A candidate external provider for chord and key analysis. It is not integrated. The current prototype uses mock data only and makes no requests to Magic Chords. Integration requires product-owner approval under the external data provider decision gate in `AGENTS.md`. Sending YouTube URLs to this provider also depends on the conditions in decision D-003 in `docs/DECISION-LOG.md`.
+- **Role in SongKeyFinder:** The approved initial external provider for key analysis. It is not integrated. The current prototype uses mock data only and makes no requests to Magic Chords. Integration remains subject to provider capability, licensing, and compliant YouTube processing review.
 - **Documented API limitations** (as published on the API documentation page; re-verify before relying on them):
   - Analysis is asynchronous: a job is submitted, its status is polled, and the result is fetched after processing completes.
   - Anonymous clients are rate-limited per IP address: 12 job submissions per hour, 30 status or result reads per minute, and 2 concurrent running jobs. Limit responses return HTTP 429 with a `Retry-After` header.
@@ -59,4 +59,4 @@ Read:
 - **Affiliation:** SongKeyFinder is not affiliated with or endorsed by Magic Chords.
 
 ## Status
-Phases 0 (governance) and 1 (foundation) are complete. The repository contains a React + Vite frontend, an integrated Express server, and a frontend prototype whose results are clearly labeled mock data. The audio-analysis engine, the real analysis endpoint, and frontend/backend integration are not implemented. Phases 2 through 9 are not marked complete. See `docs/MASTER-ROADMAP.md` and `docs/ACCEPTANCE-CRITERIA.md`.
+Phases 0 (governance) and 1 (foundation) are complete. The repository contains a React + Vite frontend, an integrated Express server, and a YouTube-link prototype whose results are clearly labeled mock data. The real provider integration, analysis endpoint, and frontend/backend integration are not implemented. Phases 2 through 9 are not marked complete. See `docs/MASTER-ROADMAP.md` and `docs/ACCEPTANCE-CRITERIA.md`.

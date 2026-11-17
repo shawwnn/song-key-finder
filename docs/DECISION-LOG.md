@@ -1,5 +1,12 @@
 # SongKeyFinder Decision Log
 
+## D-010 — YouTube links are the MVP input
+
+- Status: APPROVED
+- Decision: The current MVP accepts YouTube video links only. WAV/MP3 file selection and upload are deferred and are not part of the current Phase 3 prototype or the next integration work.
+- Constraint: YouTube processing must use a compliant, authorized audio-access method. URL validation and mock results do not constitute audio access. No downloader, extractor, DRM bypass, or circumvention is permitted.
+- Consequence: Phase 3 is evaluated against link entry, client-side URL validation, truthful mock processing, result/error states, and responsive UX. Phase 4 must validate provider URL support and licensing before real processing is enabled.
+
 Record material decisions here. Newest decisions go at the top. Only decisions explicitly approved by the product owner are marked APPROVED.
 
 ## D-009 — SongKeyFinder access-token lifetime: 2 hours
@@ -69,8 +76,8 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 - Status: APPROVED
 - Decision: Do not implement YouTube downloading/extraction unless an authorized, compliant audio-access method is confirmed.
 - Rationale: A URL does not itself grant rights or technical permission to retrieve audio.
-- Consequence: Audio upload is the primary MVP input.
-- Reaffirmed by D-007: The Magic Chords provider does not change this decision. Its documented URL input is not permission to submit YouTube URLs.
+- Consequence: YouTube link processing is the primary MVP input under D-010, but no processing may be enabled until the compliant access method and provider terms are confirmed.
+- Reaffirmed by D-007 and D-010: The Magic Chords provider does not by itself grant permission to submit YouTube URLs.
 
 ## D-004 — Initial technology baseline
 - Status: SUPERSEDED by D-005. The Python, FastAPI, librosa, and `apps/` parts were not adopted.

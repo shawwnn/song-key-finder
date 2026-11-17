@@ -18,7 +18,7 @@ Build and validate the user experience before completing the audio engine, while
 **Exit gate:** design system is documented and implemented in a small representative component set.
 
 ### Phase 3 — Complete frontend prototype
-**Deliverables:** landing, analyze, processing, result, error/not-found states, working navigation, upload interaction, responsive layouts, clearly identified mocked analysis.
+**Deliverables:** landing, analyze, processing, result, error/not-found states, working navigation, YouTube-link interaction, responsive layouts, clearly identified mocked analysis.
 **Exit gate:** full user journey works with mock data; no control falsely claims to perform real analysis.
 
 ### Phase 4 — Magic Chords analysis integration

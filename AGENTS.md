@@ -70,12 +70,12 @@ Work phase by phase. Do not skip acceptance criteria or move to the next phase w
 
 - Responsive Dark Studio web interface.
 - Landing, analyze, processing, result, error, and not-found experiences/routes as appropriate.
-- WAV and MP3 upload as the initial supported formats, subject to verified decoder support and deployment testing.
+- YouTube link processing as the initial supported input, subject to a compliant and authorized audio-access method.
 - Musical key and mode estimation.
 - Confidence/uncertainty communication.
 - Alternative key candidates when useful.
 - Server-side validation, safe temporary-file handling, cleanup, rate limiting, logging, tests, and deployment.
-- YouTube URL input only if a compliant, authorized audio-access method is established. Until then, do not implement downloading, extraction, or circumvention.
+- YouTube URL input is the approved MVP input. Processing must use a compliant, authorized audio-access method; do not implement unauthorized downloading, extraction, or circumvention.
 
 **Excluded from MVP:**
 

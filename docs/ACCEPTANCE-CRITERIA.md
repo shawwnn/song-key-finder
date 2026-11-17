@@ -36,7 +36,7 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 - [ ] Landing, analyze, processing, result, and error/not-found states exist.
 - [ ] Navigation and primary interactions work.
-- [ ] File selection and client-side validation work.
+- [x] YouTube link entry and client-side URL validation work for the prototype.
 - [ ] Mock data is clearly identified.
 - [ ] Mobile layout is usable.
 - [ ] No out-of-scope feature is presented as functional.

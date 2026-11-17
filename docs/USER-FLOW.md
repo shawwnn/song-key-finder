@@ -1,7 +1,7 @@
 # User Flow
 
 ## Happy path
-Landing → Analyze → Select file → Validate → Processing → Result → Analyze another
+Landing → Analyze → Enter YouTube link → Validate → Processing → Result → Analyze another
 
 ## Landing
 - Explain the single core job.
@@ -9,10 +9,10 @@ Landing → Analyze → Select file → Validate → Processing → Result → A
 - Do not advertise out-of-scope features as available.
 
 ## Analyze
-- Accept only formats currently supported by the backend.
+- Accept only YouTube video links currently supported by the backend.
 - Prototype: a YouTube URL is format-checked and shows labeled mock results; no audio is fetched.
-- Display filename and file size after selection.
-- Allow replace/remove before submission.
+- Show a safe source label after validation; do not expose provider job IDs.
+- Allow editing the link before submission.
 - Validate on client for usability and again on server for security.
 - Disable submission while invalid or already submitting.
 
@@ -30,10 +30,8 @@ Landing → Analyze → Select file → Validate → Processing → Result → A
 - Provide Analyze another action.
 
 ## Error states
-- Unsupported format.
-- File too large/too long.
-- Corrupt or undecodable audio.
-- Insufficient audio.
+- Unsupported or malformed link.
+- Provider URL-access failure or unsupported source.
 - Analysis failure.
 - Low-confidence/ambiguous result.
 - Network/API unavailable.
