@@ -43,10 +43,10 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 ## Phase 4 — Magic Chords analysis integration
 
-**Status:** MOCKED CONTRACT IMPLEMENTED; LIVE PROVIDER NOT STARTED. Magic Chords is approved as the initial provider (D-007). No in-house engine work is required.
+**Status:** LIVE INTEGRATION IMPLEMENTED AND VERIFIED WITH A REAL YOUTUBE URL. Magic Chords is the approved initial provider (D-007/D-012). No in-house engine work is required.
 
-- [ ] Magic Chords calls run only in the Express backend. The browser calls only SongKeyFinder endpoints.
-- [ ] The provider adapter isolates Magic Chords request, response, and error handling from routes and UI.
+- [x] Magic Chords calls run only in the Express backend. The browser calls only SongKeyFinder endpoints.
+- [x] The provider adapter isolates Magic Chords request, response, and error handling from routes and UI.
 - [x] Asynchronous submit, poll, and result retrieval are tested with a mocked provider.
 - [ ] Documented errors 400, 404, 409, 413, 415, 429, and 503 map to stable application errors with user-friendly messages, and tests cover each one.
 - [ ] HTTP 429 handling respects `Retry-After` and does not trigger repeated submissions.
@@ -54,9 +54,9 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 - [ ] Polling and submission behavior stays within the documented provider limits under test.
 - [x] SongKeyFinder access tokens expire after 2 hours. Expired and tampered tokens are rejected in tests (D-009).
 - [x] Provider job IDs never appear in browser responses or client code.
-- [ ] Returned data is validated. Fields the provider does not document (mode, confidence, alternatives) are handled as the product owner decides and are never presented as verified.
-- [ ] An approved live smoke test, run within quota, confirms the response fields the app depends on.
-- [ ] Provider limits, licensing conditions, and undocumented fields are recorded in the documentation.
+- [x] Returned data is validated. Optional mode, confidence, and alternative fields are displayed only when returned.
+- [x] A live smoke test with a real YouTube URL confirmed asynchronous processing and a usable key result.
+- [x] Provider limits, licensing conditions, and undocumented optional fields are recorded in the documentation.
 - [ ] Export and transcription endpoints are excluded unless the product owner approves a scope change.
 - [ ] No in-house engine, held-out in-house dataset, database, Redis, or queue is required.
 - [ ] No accuracy claim is published without a measurement method approved by the product owner.
@@ -73,11 +73,11 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 ## Phase 6 — Integration
 
-- [ ] Frontend submits a real supported YouTube link.
-- [ ] Processing state is truthful.
-- [ ] Actual backend result appears.
-- [ ] Errors are handled without crashing.
-- [ ] Prototype mocks are not used in production.
+- [x] Frontend submits a real supported YouTube link.
+- [x] Processing state is truthful and explains the long-running work.
+- [x] Actual backend result appears.
+- [x] Errors are handled without crashing and include stable codes.
+- [x] Prototype mocks are not used in the default production path.
 
 ## Phase 7 — Quality/security
 

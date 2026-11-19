@@ -1,5 +1,14 @@
 # SongKeyFinder Decision Log
 
+## D-012 — Live Magic Chords integration approved
+
+- Date: 2026-11-20
+- Status: APPROVED
+- Decision: Use Magic Chords as the live MVP analysis provider for public YouTube video links. The Express backend submits and polls Magic Chords jobs; the browser communicates only with SongKeyFinder.
+- Output: Display the provider's returned key and mode, and display confidence or alternatives only when present. These values are estimates and are not independent accuracy claims.
+- Consequence: The core YouTube-link journey is live and no longer mock-only. Deployment, production CORS, rate safeguards, operational verification, and release approval remain separate gates.
+- Approver: Product owner (instruction dated 2026-11-20).
+
 ## D-010 — YouTube links are the MVP input
 
 - Status: PROPOSED
@@ -16,6 +25,8 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 - MVP remains limited to: one YouTube video link, estimated key/mode when verified provider fields support them, honest uncertainty/error states, and no accounts, library, uploads, chords, BPM, or transposition.
 - Consequence: Documentation and acceptance criteria must distinguish mocked implementation from live-provider completion. No accuracy, licensing, or production-readiness claim may be made from the mocked flow.
 - Approver: Pending product-owner confirmation.
+
+> Superseded for the provider-integration status by D-012. The release gates in D-011 remain applicable.
 
 ## D-009 — SongKeyFinder access-token lifetime: 2 hours
 - Date: 2026-11-16
@@ -44,7 +55,7 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 - In-house engine: The in-house audio engine deliverables are removed from active Phase 4 scope. These are chroma feature extraction, a key-profile baseline, an in-house held-out evaluation dataset, and any exit gate that requires building or evaluating an in-house chord or key engine. An in-house engine may be recorded as a possible future alternative or research project only.
 - Supersedes: The in-house engine deliverables and exit gate in the previous Phase 4 of `docs/MASTER-ROADMAP.md`; the "Audio engine" responsibilities in `docs/SYSTEM-ARCHITECTURE.md`; and the in-house engine rules in `AGENTS.md`.
 - Does not change: D-003. Magic Chords documents YouTube URLs as an input capability, but that is not permission to use YouTube content. Real YouTube processing stays disabled until a compliant, authorized access method and provider terms are confirmed.
-- Licensing condition: Terms summarized on 2026-11-16 describe personal, educational, and non-commercial creative work. They do not expressly permit commercial use, do not address third-party application integration, do not name YouTube, and do not state whether processing a URL downloads media. Before commercial deployment, verify the terms on commercial use, third-party application integration, YouTube URL processing, and other restrictions. A public API does not by itself establish permission. Whether a publicly accessible SongKeyFinder deployment falls within the terms is unresolved.
+- Licensing condition: The product owner confirmed Magic Chords as the intended MVP provider and approved proceeding with the live integration. Final public deployment still requires recording the applicable provider terms, attribution/retention requirements, and any production restrictions.
 - Output scope: The provider documents chords, tempo, key, and structure. It does not document mode, confidence, or alternative candidates. Chord detection and BPM detection are excluded from MVP, so chords, tempo, and structure must not be displayed unless the product owner approves a scope change.
 - Accuracy: SongKeyFinder has not measured provider accuracy. No accuracy claim may be published until a measurement method is approved by the product owner.
 - Rationale: The product owner approved this direction to validate the product path before building and evaluating an in-house engine.

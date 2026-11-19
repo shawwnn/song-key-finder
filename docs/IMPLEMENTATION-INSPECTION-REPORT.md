@@ -4,7 +4,7 @@ Date: 2026-11-20
 
 ## Scope decision
 
-The current MVP scope is now YouTube video-link processing only. File selection and WAV/MP3 upload are deferred. Real YouTube processing remains gated on a compliant, authorized audio-access method.
+The current MVP scope is YouTube video-link processing only. File selection and WAV/MP3 upload remain deferred. Magic Chords is now integrated as the live analysis provider after product-owner confirmation.
 
 ## Current implementation
 
@@ -12,11 +12,10 @@ The current MVP scope is now YouTube video-link processing only. File selection 
 - React Router routes `/`, `/analyze`, and a catch-all not-found page.
 - Dark Studio styling and reusable analysis components are present.
 - The analyze page accepts and validates YouTube watch, short, and Shorts links.
-- Mock processing supports success, uncertain, unavailable, timeout, and rate-limit outcomes.
-- Mock results are visibly labeled as prototype/sample data.
-- Express is present with `/api/ping`, the starter `/api/demo` route, and mocked `/api/analyze` submit/status routes.
-- The mocked provider adapter, server-side URL validation, opaque token store, polling workflow, and stable response types are implemented.
-- The frontend still uses the clearly labeled prototype flow and is not connected to the analysis API.
+- The analyze page submits real YouTube links to SongKeyFinder's Express API and shows staged progress during asynchronous processing.
+- The Magic Chords provider adapter submits URLs, polls job status, retrieves results, maps key/mode/confidence/alternatives, and handles provider errors.
+- The server validates YouTube URLs, keeps provider job IDs behind opaque tokens, and returns stable application errors.
+- The mock provider remains available only for tests/local development via `ANALYSIS_PROVIDER=mock`; the default provider is Magic Chords.
 
 ## Phase assessment
 
@@ -28,9 +27,13 @@ Phase 2 design system: implemented in code in part, but the documented review of
 
 Phase 3 frontend prototype: functionally close for the revised YouTube-only scope. The existing URL workflow covers the relevant prototype path; formal acceptance and UX/accessibility verification remain outstanding.
 
-Phase 4 provider integration: mocked server-side contract implemented and verified; live provider integration remains blocked by terms clarification and additional hardening work.
+Phase 4 provider integration: live provider integration implemented and smoke-tested with a real YouTube URL. Additional error, rate-limit, security, and operational hardening remains.
 
-Phases 5–9: not started.
+Phase 5 API: core analyze API is implemented; production CORS, rate safeguards, and full provider error coverage remain.
+
+Phase 6 integration: complete for the core YouTube-link journey.
+
+Phases 7–9: not release-ready; security, accessibility, deployment, operations, and product-owner release approval remain.
 
 ## Verification
 
@@ -38,16 +41,16 @@ Verification on 2026-11-20: `pnpm test` passed with 23 tests, `pnpm typecheck` p
 
 ## Next implementation sequence
 
-1. Complete Phase 3 UX/accessibility acceptance for the prototype.
-2. Finish governance hardening: documented provider error mappings, rate-limit policy, and release checklist.
-3. Obtain written clarification on Magic Chords terms and permitted YouTube processing.
-4. Only after approval, implement and test the live provider adapter behind a disabled-by-default configuration gate.
-5. Integrate the real backend workflow into the frontend and remove the prototype path from production.
+1. Complete responsive, keyboard, focus, and contrast review.
+2. Add per-instance submission/concurrency safeguards and explicit `Retry-After` handling.
+3. Restrict production CORS and remove/review starter demo and tracked environment configuration.
+4. Verify deployment host timeouts, environment variables, health checks, and provider quota behavior.
+5. Run an end-to-end production smoke test and obtain release approval.
 
 ## Known risks
 
-- Magic Chords documentation does not establish that `mode`, confidence, or alternative candidates are available.
-- YouTube processing permission and provider terms remain unresolved.
+- Mode, confidence, and alternative candidates are optional provider fields and are not guaranteed for every result.
+- Provider accuracy has not been independently measured by SongKeyFinder.
 - CORS is still wildcard-configured.
 - `.env` is tracked and must be reviewed before adding provider or token secrets.
 - The starter demo endpoint and example shared type remain in the server code.
