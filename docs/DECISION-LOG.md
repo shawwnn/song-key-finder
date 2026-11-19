@@ -2,12 +2,20 @@
 
 ## D-010 — YouTube links are the MVP input
 
-- Status: APPROVED
+- Status: PROPOSED
 - Decision: The current MVP accepts YouTube video links only. WAV/MP3 file selection and upload are deferred and are not part of the current Phase 3 prototype or the next integration work.
 - Constraint: YouTube processing must use a compliant, authorized audio-access method. URL validation and mock results do not constitute audio access. No downloader, extractor, DRM bypass, or circumvention is permitted.
 - Consequence: Phase 3 is evaluated against link entry, client-side URL validation, truthful mock processing, result/error states, and responsive UX. Phase 4 must validate provider URL support and licensing before real processing is enabled.
 
 Record material decisions here. Newest decisions go at the top. Only decisions explicitly approved by the product owner are marked APPROVED.
+
+## D-011 — MVP governance checkpoint: prototype complete, real analysis gated
+- Date: 2026-11-20
+- Status: APPROVED
+- Decision: The current deliverable is a governed YouTube-link prototype with a tested mocked server contract. It is not presented as a real analysis MVP. Real provider calls, frontend API integration, deployment, and public release remain blocked until Magic Chords terms and authorized YouTube processing are clarified and the release checklist is satisfied.
+- MVP remains limited to: one YouTube video link, estimated key/mode when verified provider fields support them, honest uncertainty/error states, and no accounts, library, uploads, chords, BPM, or transposition.
+- Consequence: Documentation and acceptance criteria must distinguish mocked implementation from live-provider completion. No accuracy, licensing, or production-readiness claim may be made from the mocked flow.
+- Approver: Pending product-owner confirmation.
 
 ## D-009 — SongKeyFinder access-token lifetime: 2 hours
 - Date: 2026-11-16

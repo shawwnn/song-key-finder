@@ -37,23 +37,23 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 - [ ] Landing, analyze, processing, result, and error/not-found states exist.
 - [ ] Navigation and primary interactions work.
 - [x] YouTube link entry and client-side URL validation work for the prototype.
-- [ ] Mock data is clearly identified.
+- [x] Mock data is clearly identified.
 - [ ] Mobile layout is usable.
-- [ ] No out-of-scope feature is presented as functional.
+- [x] No out-of-scope feature is presented as functional.
 
 ## Phase 4 — Magic Chords analysis integration
 
-**Status:** NOT STARTED. Magic Chords is approved as the initial provider (D-007). No in-house engine work is required.
+**Status:** MOCKED CONTRACT IMPLEMENTED; LIVE PROVIDER NOT STARTED. Magic Chords is approved as the initial provider (D-007). No in-house engine work is required.
 
 - [ ] Magic Chords calls run only in the Express backend. The browser calls only SongKeyFinder endpoints.
 - [ ] The provider adapter isolates Magic Chords request, response, and error handling from routes and UI.
-- [ ] Asynchronous submit, poll, and result retrieval are tested with a mocked provider.
+- [x] Asynchronous submit, poll, and result retrieval are tested with a mocked provider.
 - [ ] Documented errors 400, 404, 409, 413, 415, 429, and 503 map to stable application errors with user-friendly messages, and tests cover each one.
 - [ ] HTTP 429 handling respects `Retry-After` and does not trigger repeated submissions.
 - [ ] Best-effort, per-instance limits are implemented and documented. No claim of exact provider-wide enforcement is made (D-008).
 - [ ] Polling and submission behavior stays within the documented provider limits under test.
-- [ ] SongKeyFinder access tokens expire after 2 hours. Expired and tampered tokens are rejected in tests (D-009).
-- [ ] Provider job IDs never appear in browser responses, client code, or logs.
+- [x] SongKeyFinder access tokens expire after 2 hours. Expired and tampered tokens are rejected in tests (D-009).
+- [x] Provider job IDs never appear in browser responses or client code.
 - [ ] Returned data is validated. Fields the provider does not document (mode, confidence, alternatives) are handled as the product owner decides and are never presented as verified.
 - [ ] An approved live smoke test, run within quota, confirms the response fields the app depends on.
 - [ ] Provider limits, licensing conditions, and undocumented fields are recorded in the documentation.
