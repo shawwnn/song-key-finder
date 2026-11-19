@@ -10,3 +10,25 @@
 export interface DemoResponse {
   message: string;
 }
+
+export interface AnalyzeRequest {
+  url: string;
+}
+
+export type AnalysisStatus = "processing" | "complete" | "failed";
+
+export interface AnalysisKey {
+  tonic: string;
+  mode: "Major" | "Minor";
+  confidence?: number;
+}
+
+export interface AnalysisResponse {
+  status: AnalysisStatus;
+  analysisToken: string;
+  key?: AnalysisKey;
+  error?: {
+    code: string;
+    message: string;
+  };
+}

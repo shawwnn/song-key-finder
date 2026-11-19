@@ -2,9 +2,12 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
+import { createAnalyzeHandlers } from "./routes/analyze";
+import { MockAnalysisProvider } from "./providers/mock";
 
-export function createServer() {
+export function createServer(options: { analysisProvider?: import("./providers/types").AnalysisProvider } = {}) {
   const app = express();
+  const analyze = createAnalyzeHandlers(options.analysisProvider ?? new MockAnalysisProvider());
 
   // Middleware
   app.use(cors());
@@ -18,6 +21,8 @@ export function createServer() {
   });
 
   app.get("/api/demo", handleDemo);
+  app.post("/api/analyze", analyze.submit);
+  app.get("/api/analyze/:token", analyze.status);
 
   return app;
 }

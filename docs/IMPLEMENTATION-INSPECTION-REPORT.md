@@ -27,7 +27,7 @@ Phase 2 design system: implemented in code in part, but the documented review of
 
 Phase 3 frontend prototype: functionally close for the revised YouTube-only scope. The existing URL workflow covers the relevant prototype path; formal acceptance and UX/accessibility verification remain outstanding.
 
-Phase 4 provider integration: not started.
+Phase 4 provider integration: mocked server-side contract implemented and verified; live provider integration remains blocked by terms clarification and additional hardening work.
 
 Phases 5–9: not started.
 
