@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 interface ErrorStateProps {
   title: string;
   description: string;
+  code?: string;
   children?: ReactNode;
 }
 
-export function ErrorState({ title, description, children }: ErrorStateProps) {
+export function ErrorState({ title, description, code, children }: ErrorStateProps) {
   return (
     <section
       role="alert"
@@ -23,6 +24,7 @@ export function ErrorState({ title, description, children }: ErrorStateProps) {
             {title}
           </h2>
           <p className="text-muted-foreground">{description}</p>
+          {code && <p className="font-mono text-xs text-muted-foreground/70">Error code: {code}</p>}
         </div>
       </div>
       {children && <div className="flex flex-wrap gap-3">{children}</div>}

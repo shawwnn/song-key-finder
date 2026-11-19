@@ -47,8 +47,8 @@ describe("Analyze prototype flow", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("Magic Chords");
-    await waitFor(() => expect(screen.getByText("Confidence: 80%")).toBeInTheDocument(), { timeout: 4000 });
+    expect(screen.getByRole("status")).toHaveTextContent("Preparing your YouTube link");
+    await waitFor(() => expect(screen.getByText("Estimated confidence: 80%")).toBeInTheDocument(), { timeout: 4000 });
   });
 
   it("shows provider errors", async () => {

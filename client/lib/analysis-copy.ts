@@ -8,10 +8,19 @@ export const VALID_URL_MESSAGE =
   "Link format looks right. This doesn't confirm that the audio is available or cleared for analysis.";
 
 export const PROCESSING_NOTE =
-  "This prototype runs in your browser with sample data. Nothing you enter is sent to an analysis service.";
+  "Your YouTube link is sent to the authorized analysis provider. Processing usually takes about 40 seconds.";
 
 export const DETECTION_NOTE =
-  "This is an illustrative mock result. Key detection can be ambiguous, and no verified confidence indicator is available yet. Treat results as a starting point, not a final answer.";
+  "This is an estimate, not a guarantee. Songs with key changes, unusual arrangements, speech, or background noise can be harder to analyze.";
+
+export const PROCESSING_STAGES = [
+  { after: 0, title: "Preparing your YouTube link", description: "Checking that this is a valid public YouTube video." },
+  { after: 2, title: "Sending the song for analysis", description: "The video was accepted and is waiting to be processed." },
+  { after: 8, title: "Listening for the musical center", description: "Examining the notes and chords to estimate the most likely key." },
+  { after: 18, title: "Comparing possible keys", description: "Checking the strongest candidates because songs can fit more than one key." },
+  { after: 30, title: "Finishing the result", description: "Checking the analysis and preparing a clear result for you." },
+  { after: 40, title: "Taking longer than usual", description: "The provider is still working. You can keep waiting or try again later." },
+];
 
 export function getUrlValidationMessage(
   validation: SongUrlValidation,
