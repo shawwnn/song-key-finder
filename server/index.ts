@@ -4,10 +4,12 @@ import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { createAnalyzeHandlers } from "./routes/analyze";
 import { MockAnalysisProvider } from "./providers/mock";
+import { MagicChordsProvider } from "./providers/magic-chords";
 
 export function createServer(options: { analysisProvider?: import("./providers/types").AnalysisProvider } = {}) {
   const app = express();
-  const analyze = createAnalyzeHandlers(options.analysisProvider ?? new MockAnalysisProvider());
+  const defaultProvider = process.env.ANALYSIS_PROVIDER === "mock" ? new MockAnalysisProvider() : new MagicChordsProvider();
+  const analyze = createAnalyzeHandlers(options.analysisProvider ?? defaultProvider);
 
   // Middleware
   app.use(cors());

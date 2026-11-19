@@ -23,10 +23,13 @@ export interface AnalysisKey {
   confidence?: number;
 }
 
+export interface AnalysisCandidate extends AnalysisKey {}
+
 export interface AnalysisResponse {
   status: AnalysisStatus;
   analysisToken: string;
   key?: AnalysisKey;
+  alternatives?: AnalysisCandidate[];
   error?: {
     code: string;
     message: string;

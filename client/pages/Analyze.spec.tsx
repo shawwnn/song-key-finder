@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -42,46 +36,28 @@ describe("Analyze prototype flow", () => {
     expect(submit).toBeEnabled();
   });
 
-  it("shows the mock processing state and supports cancellation", () => {
+  it("shows live-provider processing and renders the returned key", async () => {
     renderAnalyze();
-    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: "processing", analysisToken: "token" }), { status: 202 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: "complete", analysisToken: "token", key: { tonic: "F", mode: "Minor", confidence: 0.8 } }))));
 
     fireEvent.change(screen.getByLabelText("YouTube link"), {
       target: { value: VALID_URL },
     });
     fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Using sample data only",
-    );
-    expect(screen.getByText(/title unavailable in prototype/)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
-
-    act(() => {
-      vi.advanceTimersByTime(2200);
-    });
-    expect(screen.queryByText("Sample result · not a real analysis")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Magic Chords");
+    await waitFor(() => expect(screen.getByText("Confidence: 80%")).toBeInTheDocument(), { timeout: 4000 });
   });
 
-  it("renders the selected uncertain mock outcome with recovery actions", () => {
+  it("shows provider errors", async () => {
     renderAnalyze();
-    vi.useFakeTimers();
-
-    fireEvent.click(screen.getByRole("button", { name: "Uncertain key" }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ status: "failed", analysisToken: "", error: { code: "RATE_LIMITED", message: "Try again later" } }), { status: 429 })));
     fireEvent.change(screen.getByLabelText("YouTube link"), {
       target: { value: VALID_URL },
     });
     fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
-    act(() => {
-      vi.advanceTimersByTime(2200);
-    });
-
-    expect(screen.getByText("The key is inconclusive")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Edit link" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Analyze another song" }),
-    ).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Try again later")).toBeInTheDocument());
   });
 });

@@ -1,4 +1,4 @@
-import type { AnalysisKey } from "@shared/api";
+import type { AnalysisCandidate, AnalysisKey } from "@shared/api";
 
 export type ProviderStatus = "processing" | "complete" | "failed";
 
@@ -18,6 +18,7 @@ export interface ProviderStatusResult {
 
 export interface ProviderResult {
   key: AnalysisKey;
+  alternatives?: AnalysisCandidate[];
 }
 
 export interface AnalysisProvider {
