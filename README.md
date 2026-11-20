@@ -1,62 +1,187 @@
 # SongKeyFinder
 
-SongKeyFinder is an audio-analysis web app that estimates a song's musical key and mode.
+SongKeyFinder is a React and Express web app that estimates the musical key and mode of a song from a public YouTube video link.
 
-## Project ownership
-- **Project name:** SongKeyFinder
-- **Developer:** ShawnDev
-- **GitHub:** https://github.com/shawwnn
-- **Purpose:** Provide a clear, honest way to estimate the key and mode of user-provided audio, with confidence and limitations communicated to the user.
-- **Current state:** The repository contains a frontend prototype that shows clearly labeled mock results. The audio-analysis engine is not implemented yet.
+The implemented journey is:
 
-## Current strategy
-**Product-first development:** establish governance and the frontend experience first, then implement the audio engine and API, integrate, test, and deploy.
-
-## MVP boundary
-The first release focuses on YouTube-link processing through a compliant and authorized access method, key and mode estimation, uncertainty communication, and a reliable link-to-result flow. Authentication, saved libraries, chord/BPM tools, transposition, file upload, and native apps are out of scope for the current MVP.
-
-YouTube analysis is the approved MVP input and remains subject to a compliant and authorized audio-access method. No unauthorized downloading or extraction is permitted.
-
-## Repository layout
 ```text
-client/           # React SPA: pages, components, hooks, lib
-server/           # Express server integrated with Vite (index.ts, routes/)
-shared/           # Types shared by client and server
-docs/             # Product, architecture, decision, and acceptance documents
-.agents/skills/   # Intended project skills directory (not yet created)
-.builder/         # Builder.io rules
+Paste YouTube link → validate link → submit analysis → poll provider job → display estimated key
 ```
-Do not create `apps/web`, `apps/api`, or a separate FastAPI service. See decision D-005 in `docs/DECISION-LOG.md`.
 
-## Source of truth
-GitHub is the canonical source repository. Builder.io and Codex must work against the same repository and follow `AGENTS.md` plus the relevant documents in `docs/`.
+## What the app currently does
 
-## Before implementation
-Read:
-1. `AGENTS.md`
-2. `docs/MASTER-ROADMAP.md`
-3. `docs/PRODUCT-SCOPE.md`
-4. `docs/AI-WORKFLOW.md`
-5. The document relevant to your assigned task
+- Accepts one public YouTube video URL at a time.
+- Supports YouTube watch, shortened, embedded, mobile, and Shorts URL formats accepted by the app validator.
+- Sends the URL from the Express backend to Magic Chords for asynchronous analysis.
+- Keeps Magic Chords calls server-side; the browser only calls SongKeyFinder API routes.
+- Polls the analysis job while showing staged progress messages.
+- Supports processing that can take up to approximately 120 seconds.
+- Allows the user to keep waiting or stop the current client-side polling session.
+- Displays the returned estimated musical key.
+- Displays Major/Minor mode when the provider returns a usable mode.
+- Displays confidence when the provider supplies it.
+- Displays alternative key candidates when the provider supplies them.
+- Shows understandable error titles, descriptions, and stable error codes.
+- Communicates that key detection is an estimate and may be affected by modulation, speech, noise, or complex arrangements.
+- Uses opaque SongKeyFinder analysis tokens instead of exposing Magic Chords job IDs to the browser.
 
-## Third-party services and integrations
+## Processing experience
 
-### Magic Chords (not integrated)
-- **Provider:** Magic Chords, an independent third-party music analysis API provider. It is not developed or maintained by SongKeyFinder.
-- **Official website:** https://magic-chords.dev
-- **API documentation:** https://magic-chords.dev/api
-- **Role in SongKeyFinder:** The approved initial external provider for key analysis. It is not integrated. The current prototype uses mock data only and makes no requests to Magic Chords. Integration remains subject to provider capability, licensing, and compliant YouTube processing review.
-- **Documented API limitations** (as published on the API documentation page; re-verify before relying on them):
-  - Analysis is asynchronous: a job is submitted, its status is polled, and the result is fetched after processing completes.
-  - Anonymous clients are rate-limited per IP address: 12 job submissions per hour, 30 status or result reads per minute, and 2 concurrent running jobs. Limit responses return HTTP 429 with a `Retry-After` header.
-  - Cross-origin browser access is disabled by default. Direct calls from the browser would be blocked unless the provider allow-lists the origin, so any integration would likely need to run through the Express server.
-  - URL inputs must point to publicly routable hosts.
-  - YouTube cookie authentication is not available through the public API.
-  - The result is documented to include chords, tempo, key, and structure. No separate mode field is documented, so mode support must be verified before use.
-  - Accepted audio file formats and maximum upload size or duration are not stated. Oversized uploads return HTTP 413, and unrecognized audio returns HTTP 415.
-  - Client IP addresses may be recorded for abuse prevention.
-- **Not verified:** Terms of use, licensing, attribution requirements, and commercial-use rights have not been verified. The provider links to a Terms page at https://magic-chords.dev/terms, which has not been reviewed. Do not assume permission to use the service, its outputs, or YouTube inputs in SongKeyFinder.
-- **Affiliation:** SongKeyFinder is not affiliated with or endorsed by Magic Chords.
+The interface uses adaptive polling and explanatory progress states rather than a static spinner:
 
-## Status
-Phases 0 (governance) and 1 (foundation) are complete. The repository contains a React + Vite frontend, an integrated Express server, and a YouTube-link prototype whose results are clearly labeled mock data. The real provider integration, analysis endpoint, and frontend/backend integration are not implemented. Phases 2 through 9 are not marked complete. See `docs/MASTER-ROADMAP.md` and `docs/ACCEPTANCE-CRITERIA.md`.
+- Early processing checks every 2 seconds.
+- Processing checks slow to every 4 seconds after the first 20 seconds.
+- Processing checks slow to every 8 seconds after 60 seconds.
+- At 120 seconds, the app explains that processing is taking longer than expected without promising that a result will arrive.
+- The user can keep waiting or stop the client-side polling.
+
+Stopping the client does not claim that the upstream provider job was deleted. It only stops SongKeyFinder from continuing to poll that job in the current browser session.
+
+## Error handling
+
+The API and UI use stable error codes, including:
+
+- `INVALID_SOURCE` — the submitted value is not a supported YouTube video URL.
+- `UNSUPPORTED_SOURCE` — the provider could not access or understand the video.
+- `RATE_LIMITED` — the provider has limited requests temporarily.
+- `PROVIDER_ANALYSIS_FAILED` — the provider completed with no usable analysis.
+- `INVALID_PROVIDER_RESULT` — the provider finished but did not return a usable musical key.
+- `PROVIDER_UNAVAILABLE` — the provider or an upstream dependency is unavailable.
+- `ANALYSIS_EXPIRED` — the temporary analysis token or provider job is no longer available.
+- `ANALYSIS_TIMEOUT` — no usable result was available within the normal waiting period.
+
+Errors are shown with a plain-language title and description so non-technical users can understand what happened.
+
+## Provider integration
+
+Magic Chords is the approved initial analysis provider.
+
+- Provider API: <https://magic-chords.dev/api>
+- Provider calls are made by `server/providers/magic-chords.ts`.
+- URL submission uses the provider's asynchronous job endpoint.
+- Job status is polled before the result endpoint is requested.
+- Provider-specific response formats are mapped into SongKeyFinder's shared response format.
+- Optional fields such as mode, confidence, and alternatives are displayed only when returned and usable.
+
+The provider is external to SongKeyFinder. SongKeyFinder does not claim to own, guarantee, or independently validate the provider's analysis accuracy.
+
+## API routes
+
+### `GET /api/ping`
+
+Returns the configured server ping message. This is a health-style starter route.
+
+### `POST /api/analyze`
+
+Accepts a JSON body containing a YouTube URL:
+
+```json
+{ "url": "https://www.youtube.com/watch?v=VIDEO_ID" }
+```
+
+Returns `202` with a SongKeyFinder analysis token when the provider job starts.
+
+### `GET /api/analyze/:token`
+
+Returns the current processing state or the completed mapped analysis. Provider job IDs are not returned to the browser.
+
+## Technology and structure
+
+- React 18
+- TypeScript
+- Vite
+- React Router 6
+- Tailwind CSS 4
+- Radix UI components
+- Lucide React icons
+- Express 5
+- Zod server-side validation
+- Vitest tests
+
+```text
+client/       React SPA, pages, components, validation, processing UX
+server/       Express server, API routes, provider adapters, token store
+shared/       Shared request and response types
+docs/         Product scope, decisions, acceptance criteria, and release gates
+```
+
+## Local setup
+
+Use Node.js and the repository's preferred PNPM setup.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+The available scripts are:
+
+```bash
+pnpm dev          # Start the Vite development server
+pnpm typecheck    # Run TypeScript validation
+pnpm test         # Run the Vitest suite
+pnpm build        # Build the client and Express server
+pnpm start        # Start the production server after building
+```
+
+Environment configuration is documented in `.env.example`:
+
+```env
+ANALYSIS_PROVIDER=magic-chords
+MAGIC_CHORDS_API_BASE=https://magic-chords.dev/api/v1
+```
+
+Set `ANALYSIS_PROVIDER=mock` only for local tests or development scenarios that should not call the external provider. Magic Chords is the default provider when the setting is omitted.
+
+## Current verification
+
+The implemented project currently verifies with:
+
+- TypeScript check passing.
+- 23 automated tests passing.
+- Client and server production builds passing.
+- `git diff --check` passing.
+- A manual real-YouTube smoke test completing successfully through Magic Chords.
+
+## Scope limitations
+
+The current implementation does not include:
+
+- File upload or local MP3/WAV analysis.
+- User accounts, login, or authentication.
+- Saved songs or a song library.
+- Chord display or chord detection as a user-facing feature.
+- BPM display or BPM detection as a user-facing feature.
+- Transposition tools.
+- Native mobile applications.
+- Independent accuracy benchmarking or calibrated confidence measurement.
+- Guaranteed results for every video.
+- Guaranteed provider availability or processing time.
+- Provider-job cancellation or deletion after the user stops polling.
+
+Mode, confidence, and alternative candidates are optional provider fields. Their absence is valid and must not be treated as a failure by the product.
+
+## Not yet release-ready
+
+The core YouTube-link analysis journey is implemented, but public production release still requires:
+
+- Restricting production CORS origins.
+- Adding or documenting stronger per-instance rate and concurrency safeguards.
+- Reviewing tracked environment configuration and starter/demo routes.
+- Completing accessibility, keyboard, contrast, and responsive testing.
+- Verifying deployment host timeouts, environment variables, health checks, and costs.
+- Confirming final provider terms, attribution, retention, and production-use requirements.
+- Completing production smoke testing and receiving release approval.
+
+## Governance and product documentation
+
+See these documents for the approved scope and release gates:
+
+- `AGENTS.md` — repository and product constraints.
+- `docs/PRODUCT-SCOPE.md` — MVP scope and exclusions.
+- `docs/DECISION-LOG.md` — architecture and provider decisions.
+- `docs/ACCEPTANCE-CRITERIA.md` — phase acceptance status.
+- `docs/MVP-RELEASE-CHECKLIST.md` — release requirements.
+- `docs/IMPLEMENTATION-INSPECTION-REPORT.md` — current implementation assessment.
+
+SongKeyFinder is not affiliated with or endorsed by Magic Chords.
