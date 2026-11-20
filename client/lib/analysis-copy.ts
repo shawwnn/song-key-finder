@@ -8,7 +8,7 @@ export const VALID_URL_MESSAGE =
   "Link format looks right. This doesn't confirm that the audio is available or cleared for analysis.";
 
 export const PROCESSING_NOTE =
-  "Your YouTube link is sent to the authorized analysis provider. Processing usually takes about 40 seconds.";
+  "Your YouTube link is sent to the authorized analysis provider. Processing can take up to two minutes.";
 
 export const DETECTION_NOTE =
   "This is an estimate, not a guarantee. Songs with key changes, unusual arrangements, speech, or background noise can be harder to analyze.";
@@ -19,7 +19,11 @@ export const PROCESSING_STAGES = [
   { after: 8, title: "Listening for the musical center", description: "Examining the notes and chords to estimate the most likely key." },
   { after: 18, title: "Comparing possible keys", description: "Checking the strongest candidates because songs can fit more than one key." },
   { after: 30, title: "Finishing the result", description: "Checking the analysis and preparing a clear result for you." },
-  { after: 40, title: "Taking longer than usual", description: "The provider is still working. You can keep waiting or try again later." },
+  { after: 40, title: "Still processing normally", description: "The provider is still working. We are continuing to check for a confirmed result." },
+  { after: 65, title: "Checking the analysis", description: "We are reviewing the provider response before showing a result." },
+  { after: 85, title: "Still processing", description: "This is taking longer than average, but there is no confirmed failure yet." },
+  { after: 105, title: "Final processing check", description: "We are making one final check within the normal two-minute window." },
+  { after: 120, title: "Taking longer than expected", description: "The provider has not returned a result within the normal waiting period. You can continue waiting or stop this analysis." },
 ];
 
 export function getUrlValidationMessage(
