@@ -1,6 +1,6 @@
 # Personal Saved Song Keys — implementation and evidence plan
 
-Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted database, Google authentication, live RLS isolation, G3c personal CRUD, and G3d result saving are verified. G4 broader human QA remains pending. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`, `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md`, `SAVED-SONG-KEYS-AUTH-UI-BRIEF.md`, `SAVED-SONG-KEYS-RLS-EVIDENCE.md`, `SAVED-SONG-KEYS-G3C-IMPLEMENTATION-REVIEW.md`, `SAVED-SONG-KEYS-G3D-PLAN.md`, and `SAVED-SONG-KEYS-G3D-IMPLEMENTATION-REVIEW.md`.
+Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted database, Google authentication, live RLS isolation, G3c personal CRUD, and G3d result saving are verified. G4 broader human QA is prepared but remains pending owner confirmation. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`, `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md`, `SAVED-SONG-KEYS-AUTH-UI-BRIEF.md`, `SAVED-SONG-KEYS-RLS-EVIDENCE.md`, `SAVED-SONG-KEYS-G3C-IMPLEMENTATION-REVIEW.md`, `SAVED-SONG-KEYS-G3D-PLAN.md`, `SAVED-SONG-KEYS-G3D-IMPLEMENTATION-REVIEW.md`, and `SAVED-SONG-KEYS-G4-QA-CHECKLIST.md`.
 Date: 2026-11-21
 
 ## Governance and revision rule
