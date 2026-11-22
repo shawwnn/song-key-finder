@@ -1,7 +1,7 @@
 # Saved Song Keys — Supabase design for review
 
 Date: 2026-11-21
-Status: DESIGN APPROVED; hosted project, initial migration, Google provider, and local OAuth return URLs configured. Live sign-in and anonymous/two-user RLS behavior tests remain pending. See `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md` for the actual setting inventory and service navigation.
+Status: DESIGN APPROVED; hosted project, initial migration, Google provider, local OAuth return URLs, and live RLS behavior verification complete. See `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md` for configuration navigation and `SAVED-SONG-KEYS-RLS-EVIDENCE.md` for authorization evidence.
 
 ## The small design
 
@@ -78,4 +78,4 @@ Supabase documents local development and migration workflows here: https://supab
 
 ## Design gate
 
-The product owner approved this one-table/client-RLS architecture. The hosted project uses only its URL and publishable key in ignored local configuration; no Supabase secret key is required for browser CRUD. The initial migration was applied on 2026-11-22, and a live catalog query verified RLS plus all four policy definitions. A dedicated Google OAuth client and the Supabase Google provider are configured; the product owner handled the confidential client secret directly. Local Site URL and route allowlist entries target `http://localhost:8080`; production URLs are not configured. Live sign-in, anonymous/two-user behavior tests, manual QA, commits, pushes, production hosting, and release retain their separate gates.
+The product owner approved this one-table/client-RLS architecture. The hosted project uses only its URL and publishable key in ignored local configuration; no Supabase secret key is required for browser CRUD. The initial migration was applied on 2026-11-22, and a live catalog query verified RLS plus all four policy definitions. A dedicated Google OAuth client and the Supabase Google provider are configured; the product owner handled the confidential client secret directly. Local Site URL and route allowlist entries target `http://localhost:8080`; production URLs are not configured. Anonymous and two-user live RLS behavior is verified in `SAVED-SONG-KEYS-RLS-EVIDENCE.md`. Saved-song UI, manual QA, commits, pushes, production hosting, and release retain their separate gates.

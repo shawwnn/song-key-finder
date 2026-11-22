@@ -1,6 +1,6 @@
 # Personal Saved Song Keys — implementation and evidence plan
 
-Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted database and Google authentication are verified locally. Live RLS behavior tests and saved-song UI remain pending. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`, `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md`, and `SAVED-SONG-KEYS-AUTH-UI-BRIEF.md`.
+Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted database, Google authentication, and live RLS isolation are verified. Saved-song UI remains pending. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`, `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md`, `SAVED-SONG-KEYS-AUTH-UI-BRIEF.md`, and `SAVED-SONG-KEYS-RLS-EVIDENCE.md`.
 Date: 2026-11-21
 
 ## Governance and revision rule
@@ -28,7 +28,7 @@ The baseline has numbered phases, not a reliable calendar schedule. The roadmap 
 | G1: Focused UI/UX baseline | `client/pages/Analyze.tsx`, `client/components/analysis/KeyResult.tsx`, `client/components/layout/AppShell.tsx`, `client/global.css`, `SAVED-SONG-KEYS-UX-BASELINE.md` | Source inspection completed; Save, Add, list, auth prompts, edit/delete states specified. Browser, responsive, console, and accessibility verification remain pending | Product owner accepts the interaction spec; manual visual observations need user confirmation where unavailable |
 | G2: Data/auth design | `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`; `supabase/migrations/` | Minimal one-table schema, owner-only RLS, Google sign-in return, migration/secrets plan, and cross-user tests documented. Account deletion excluded; no automatic song expiry | Design approved; hosted project configured with ignored browser-safe local values; migration applied and RLS/policy catalog verified. Google OAuth and behavior tests remain pending |
 | G3a: Auth foundation | `client/auth/AuthProvider.tsx`, `client/lib/`, `client/App.tsx`, `client/components/auth/AuthControl.tsx`, Google sign-in entry, config example | Local context/session/cache-isolation foundation and Dark Studio header auth UI implemented and tested. Dedicated Google Cloud OAuth client, Supabase Google provider, `http://localhost:8080` Site URL, localhost route allowlist, and one approved OAuth test user configured. Real sign-in, return, refresh restoration, and sign-out passed | Complete; G3 remains open for database behavior verification |
-| G3b: Database boundary | `supabase/migrations/`, RLS tests/fixtures | Migration applies; two-user and anonymous SELECT/INSERT/UPDATE/DELETE denial and own-row success verified against actual DB | Review security evidence before UI CRUD |
+| G3b: Database boundary | `supabase/migrations/`, `SAVED-SONG-KEYS-RLS-EVIDENCE.md` | Migration applies; anonymous and two-user ownership checks passed against actual hosted DB, including forged owner denial and rollback cleanup | Complete; proceed to saved-song UI |
 | G3c: Saved-song CRUD | `client/pages/`, `client/components/`, saved-song client module | Manual add without URL, own list, edit, delete; form and failure states tested | Report automated results and manual steps |
 | G3d: Analysis save integration | `client/pages/Analyze.tsx`, result/save component and tests | Signed-in users may save completed key+mode after explicit choice. Signed-out users are invited to Google sign-in, then review the restored pending result and explicitly Save. Test restoration, cancellation, stale/missing data, and manual recovery. Old analysis tests still pass | Review regression and manual flow evidence |
 | G4: Human QA | Manual checklist and results in this document | Test two users, refresh, no-URL entry, save from result, edit/delete, mobile and keyboard; record user-confirmed outcomes | Explicit user QA approval |
@@ -56,7 +56,7 @@ Then stop at the external-configuration gate. The product owner must be present 
 | Manual song entry | Not in MVP | Add title, tonic, mode, optional URL | Validation and repository boundary implemented; UI/database behavior pending |
 | Accounts | D-002 excludes auth | Google sign-in for personal records under D-014/D-016 | OAuth client/provider and local return URLs configured; user-facing controls and real sign in/out remain pending |
 | Supabase/Postgres | D-002 excludes database | One user-owned saved-songs table | Hosted project configured; `saved_songs` migration applied successfully; secret key not used |
-| RLS | Not applicable in MVP | Own-row CRUD policies and cross-user tests | RLS enabled and four policy definitions verified from the live catalog; anonymous/two-user attack tests pending |
+| RLS | Not applicable in MVP | Own-row CRUD policies and cross-user tests | Live anonymous and two-user isolation verified; see `SAVED-SONG-KEYS-RLS-EVIDENCE.md` |
 | Saved list/edit/delete | D-002 excludes song library | Personal record management only | Repository boundary implemented; connected UI and RLS evidence pending |
 | MVP hardening | Existing Phase 4–9 acceptance work remains open | Preserve independent release gates | See `docs/ACCEPTANCE-CRITERIA.md`; not reverified here |
 
@@ -70,7 +70,7 @@ flowchart LR
   D --> E[G1 source UX baseline<br/>documented; browser QA pending]
   E --> F[G2 Supabase configured<br/>migration applied]
   F --> G[G3a OAuth configured<br/>live sign-in pending]
-  G --> H[G3b migration and RLS tests]
+  G --> H[G3b RLS tests<br/>verified]
   H --> I[G3c manual CRUD]
   I --> J[G3d save from analysis]
   J --> K[G4 user manual QA]
@@ -99,5 +99,6 @@ flowchart LR
 | 2026-11-22 | Implemented the brief's minimal header `AuthControl`: signed-out sign-in, session loading, signed-in sign-out, request-pending, unconfigured, and error states | Complete the code and automated-test portion of G3 without adding saved-song UI or changing anonymous analysis | `pnpm typecheck`, `pnpm test` (39 tests), `pnpm build`, and `git diff --check` passed. Browser observed the header and the app-to-Google handoff. At 375px the header has no horizontal overflow after compact mobile spacing. Real session completion, refresh, and sign-out remain pending |
 | 2026-11-22 | Completed real local Google authentication QA with the approved test user | Verify the configured OAuth path works end to end before database authorization testing | Signed in from `/analyze`, returned to `http://localhost:8080/analyze#` with `Sign out` visible, refreshed with session restored, then signed out and observed `Sign in`. No saved-song records were created |
 | 2026-11-22 | Added Google `prompt=select_account` to the existing OAuth request and a focused provider test | A browser with an existing Google session can otherwise silently reselect User A, preventing deliberate User B RLS testing | `pnpm typecheck`, `pnpm test` (40 tests), `pnpm build`, and `git diff --check` passed. Live User B selection remains pending |
+| 2026-11-23 | Verified anonymous and two-user RLS behavior against the hosted database; recorded the rollback-only method and results in `SAVED-SONG-KEYS-RLS-EVIDENCE.md` | G3b requires actual policy evidence, not only policy definitions or UI hiding | Anonymous CRUD returned HTTP 401. User A own CRUD and User B own CRUD passed; cross-user view/update/delete and forged ownership were denied. Rollback cleanup returned 0 test rows |
 
 Future entries must cite changed files, check output or user QA feedback, compare the original and revised targets, and explain any delay, deviation, or reprioritization. Update the Mermaid roadmap from those entries.

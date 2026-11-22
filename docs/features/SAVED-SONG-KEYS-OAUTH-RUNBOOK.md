@@ -15,7 +15,7 @@ This runbook records the actual Google Cloud, Supabase, and local application co
 | Confidential Google client secret | Complete, owner-managed | Product owner saved it privately and entered it directly into Supabase; it is not in chat, source, or repository documentation |
 | Supabase Google provider | Complete | Dashboard reported Google `ENABLED` and `Successfully updated settings` |
 | Supabase local return URLs | Complete | Site URL and localhost route allowlist saved successfully |
-| Google OAuth test-user access | Complete | Google Auth Platform → Audience reported `1 user (1 test, 0 other)` and listed the product owner's approved Gmail account |
+| Google OAuth test-user access | Complete | Google Auth Platform → Audience reported `2 users (2 test, 0 other)` for the two approved accounts used in RLS verification |
 | Real local sign-in, callback, session restore, and sign-out | Complete | Approved test user signed in from `/analyze`, returned with `Sign out` visible, retained the session after refresh, and returned to `Sign in` after sign-out |
 | Anonymous and two-user RLS behavior | Pending | Must verify own-row success and anonymous/cross-user denial against the hosted database |
 | Production URLs and OAuth publication | Not started | Requires separate hosting and production-release approval |
