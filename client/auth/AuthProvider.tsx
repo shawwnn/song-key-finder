@@ -1,0 +1,103 @@
+import type { Session, User } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { supabase } from "@/lib/supabase";
+
+export type AuthStatus = "unconfigured" | "loading" | "signedOut" | "signedIn";
+
+interface AuthActionResult {
+  error?: string;
+}
+
+interface AuthContextValue {
+  status: AuthStatus;
+  user: User | null;
+  signInWithGoogle: (returnPath?: string) => Promise<AuthActionResult>;
+  signOut: () => Promise<AuthActionResult>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+function stateFromSession(session: Session | null): Pick<AuthContextValue, "status" | "user"> {
+  return session?.user
+    ? { status: "signedIn", user: session.user }
+    : { status: "signedOut", user: null };
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const previousUserId = useRef<string | null>(null);
+  const [authState, setAuthState] = useState<Pick<AuthContextValue, "status" | "user">>(
+    supabase ? { status: "loading", user: null } : { status: "unconfigured", user: null },
+  );
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+
+    const applySession = (session: Session | null) => {
+      if (!active) return;
+      const nextUserId = session?.user?.id ?? null;
+      if (previousUserId.current !== nextUserId) {
+        queryClient.removeQueries({ queryKey: ["saved-songs"] });
+        previousUserId.current = nextUserId;
+      }
+      setAuthState(stateFromSession(session));
+    };
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        if (active) setAuthState({ status: "signedOut", user: null });
+        return;
+      }
+      applySession(data.session);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      applySession(session);
+    });
+
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [queryClient]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      ...authState,
+      async signInWithGoogle(returnPath = "/saved-songs") {
+        if (!supabase) return { error: "Google sign-in is not configured yet." };
+        const redirectTo = new URL(returnPath, window.location.origin).toString();
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo },
+        });
+        return error ? { error: "Google sign-in could not be started." } : {};
+      },
+      async signOut() {
+        if (!supabase) return { error: "Google sign-in is not configured yet." };
+        const { error } = await supabase.auth.signOut();
+        return error ? { error: "Sign out could not be completed." } : {};
+      },
+    }),
+    [authState],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used inside AuthProvider.");
+  return context;
+}

@@ -1,0 +1,106 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+
+import {
+  fromSavedSongRow,
+  savedSongInputSchema,
+  type SavedSong,
+  type SavedSongInput,
+  type SavedSongRow,
+} from "@/lib/saved-song";
+import { supabase } from "@/lib/supabase";
+
+const SELECT_COLUMNS = "id,user_id,song_title,key_tonic,mode,source_url,created_at";
+const uuidSchema = z.string().uuid();
+
+export class SavedSongsUnavailableError extends Error {
+  constructor() {
+    super("Saved songs are not configured yet.");
+    this.name = "SavedSongsUnavailableError";
+  }
+}
+
+export class SavedSongsRequestError extends Error {
+  constructor(message = "The saved-song request failed.") {
+    super(message);
+    this.name = "SavedSongsRequestError";
+  }
+}
+
+function client(): SupabaseClient {
+  if (!supabase) throw new SavedSongsUnavailableError();
+  return supabase;
+}
+
+function mapRows(rows: unknown): SavedSong[] {
+  return ((rows ?? []) as SavedSongRow[]).map(fromSavedSongRow);
+}
+
+export async function listSavedSongs(): Promise<SavedSong[]> {
+  const { data, error } = await client()
+    .from("saved_songs")
+    .select(SELECT_COLUMNS)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new SavedSongsRequestError();
+  return mapRows(data);
+}
+
+export async function createSavedSong(
+  rawInput: unknown,
+  userId: string,
+): Promise<SavedSong> {
+  const input = savedSongInputSchema.parse(rawInput);
+  const validUserId = uuidSchema.parse(userId);
+  const { data, error } = await client()
+    .from("saved_songs")
+    .insert(toRowInput(input, validUserId))
+    .select(SELECT_COLUMNS)
+    .single();
+
+  if (error || !data) throw new SavedSongsRequestError();
+  return fromSavedSongRow(data as SavedSongRow);
+}
+
+export async function updateSavedSong(
+  id: string,
+  rawInput: unknown,
+): Promise<SavedSong> {
+  const validId = uuidSchema.parse(id);
+  const input = savedSongInputSchema.parse(rawInput);
+  const { data, error } = await client()
+    .from("saved_songs")
+    .update({
+      song_title: input.songTitle,
+      key_tonic: input.keyTonic,
+      mode: input.mode,
+      source_url: input.sourceUrl,
+    })
+    .eq("id", validId)
+    .select(SELECT_COLUMNS)
+    .single();
+
+  if (error || !data) throw new SavedSongsRequestError();
+  return fromSavedSongRow(data as SavedSongRow);
+}
+
+export async function deleteSavedSong(id: string): Promise<void> {
+  const validId = uuidSchema.parse(id);
+  const { data, error } = await client()
+    .from("saved_songs")
+    .delete()
+    .eq("id", validId)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) throw new SavedSongsRequestError();
+}
+
+function toRowInput(input: SavedSongInput, userId: string) {
+  return {
+    user_id: userId,
+    song_title: input.songTitle,
+    key_tonic: input.keyTonic,
+    mode: input.mode,
+    source_url: input.sourceUrl,
+  };
+}

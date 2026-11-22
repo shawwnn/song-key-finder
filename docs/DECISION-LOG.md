@@ -1,5 +1,49 @@
 # SongKeyFinder Decision Log
 
+## D-016 — Supabase client and RLS architecture
+
+- Date: 2026-11-21
+- Status: APPROVED
+- Decision: Use Supabase Auth with Google for identity and one Supabase Postgres `saved_songs` table. React performs authenticated saved-song CRUD with the browser-safe project key; owner-only RLS policies are the authorization boundary. Express continues to own the Magic Chords analysis integration.
+- Data: Store only record ID, owner ID, song title, tonic, mode, optional YouTube URL, and creation time. Do not add profile, confidence, provenance, edit-history, audio, provider-job, or analysis-token fields.
+- Sign-in handoff: A signed-out completed analysis may keep only key, mode, optional YouTube URL, and a short expiry in tab-scoped browser storage through Google sign-in. The user must review and explicitly save after returning. Missing, expired, canceled, or invalid handoffs fall back to manual entry.
+- Security verification: Separate SELECT, INSERT, UPDATE, and DELETE policies must be tested with two authenticated users and an anonymous client. UI hiding is not accepted as proof of isolation.
+- Alternative considered: Proxying all saved-song CRUD through Express adds routes and server credential handling without a current privileged business rule.
+- Reversibility: The React integration can be removed while preserving/exporting user rows. Production rollback must not drop the table or user data automatically.
+- Approver: Product owner (chat approval dated 2026-11-21).
+
+## D-015 — Minimal saved-song data and lifecycle
+
+- Date: 2026-11-21
+- Status: APPROVED
+- Decision: Keep saved-song data minimal. Do not add provenance fields or labels for manual, analyzed, or edited records. Account deletion is outside this feature's scope. Keep saved songs while the account exists; do not add automatic expiry.
+- Consequence: The saved-song design needs only ownership, song title, key, mode, optional YouTube URL, and ordinary record identifiers/timestamps as needed. Users may edit/delete individual songs. Any future account-deletion capability requires a separate scope and data-handling decision.
+- Approver: Product owner (chat instruction dated 2026-11-21).
+
+## D-014 — Google sign-in for saved songs
+
+- Date: 2026-11-21
+- Status: APPROVED (user-facing auth method)
+- Decision: Use a single Google sign-in action for personal saved-song access. There is no separate email/password registration or sign-up screen. A user's first successful Google sign-in may create the account record needed to own their saved songs.
+- Scope: Existing anonymous analysis remains available. Authentication implementation and Supabase configuration are later design/implementation gates; this decision does not create a Google or Supabase project or approve deployment.
+- Alternative considered: Separate email/password sign-up and login adds account and password-management UI that is unnecessary for this feature.
+- Implications: The sign-in flow depends on Google and the selected auth provider; account identity, consent, and sign-out behavior need verification. Provider configuration and secrets stay out of source control.
+- Reversibility: A later auth-method change would require account identity migration or linking to preserve ownership of saved songs.
+- Approver: Product owner (chat instruction dated 2026-11-21).
+
+## D-013 — Personal saved song keys scope extension
+
+- Date: 2026-11-21
+- Status: APPROVED (feature scope only)
+- Decision: Add a personal saved-song capability. A signed-in user can save a song title, musical key, and major/minor mode, with an optional YouTube URL; view, edit, and delete only their own records; add one manually without a URL; and optionally save a completed analysis result. Existing analysis remains available without sign-in.
+- Relationship to D-002: This is a narrow exception to the original MVP exclusion of accounts and saved songs. D-002 remains the historical baseline; playlists, sharing, search/filtering, uploads, and new analysis inputs are not approved by this decision.
+- At the time of D-013, the auth method and retention were undecided; D-014 and D-015 resolved them. Still unapproved: Supabase project/configuration, table schema, RLS policy text, browser versus Express data access, draft handling, deployment, or release. Those require design review and the applicable gates in `AGENTS.md`.
+- Alternatives considered: A local-only browser list would not give each signed-in user persistent private records across devices. A broader song library adds unnecessary scope. The approved personal record feature is the smallest useful workflow.
+- Benefits: Users can remember a song's key even without a YouTube URL; the feature can demonstrate user ownership once secured and tested.
+- Drawbacks and implications: Accounts and persistence introduce personal-data handling, maintenance, and possible service cost. Authorization must be tested against multiple users. Existing Express analysis behavior must be preserved.
+- Reversibility: The feature can be removed from the app, but any stored user data needs an explicit export/deletion decision before removal.
+- Approver: Product owner (chat approval dated 2026-11-21).
+
 ## D-012 — Live Magic Chords integration approved
 
 - Date: 2026-11-20
