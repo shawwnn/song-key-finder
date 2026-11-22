@@ -32,7 +32,12 @@ import { AuthProvider, useAuth } from "./AuthProvider";
 
 function AuthState() {
   const auth = useAuth();
-  return <p>{`${auth.status}:${auth.user?.id ?? "none"}`}</p>;
+  return (
+    <>
+      <p>{`${auth.status}:${auth.user?.id ?? "none"}`}</p>
+      <button onClick={() => void auth.signInWithGoogle("/analyze")}>Sign in</button>
+    </>
+  );
 }
 
 afterEach(() => {
@@ -91,5 +96,35 @@ describe("AuthProvider", () => {
     await waitFor(() => expect(screen.getByText("signedOut:none")).toBeInTheDocument());
     view.unmount();
     expect(authMocks.unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it("asks Google to show account selection when sign-in starts", async () => {
+    authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    authMocks.onAuthStateChange.mockReturnValue({
+      data: { subscription: { unsubscribe: authMocks.unsubscribe } },
+    });
+    authMocks.signInWithOAuth.mockResolvedValue({ error: null });
+
+    const queryClient = new QueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <AuthState />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("signedOut:none")).toBeInTheDocument());
+    screen.getByRole("button", { name: "Sign in" }).click();
+
+    await waitFor(() => {
+      expect(authMocks.signInWithOAuth).toHaveBeenCalledWith({
+        provider: "google",
+        options: {
+          redirectTo: "http://localhost:3000/analyze",
+          queryParams: { prompt: "select_account" },
+        },
+      });
+    });
   });
 });

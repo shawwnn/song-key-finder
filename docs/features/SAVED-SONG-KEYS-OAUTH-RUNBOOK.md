@@ -87,7 +87,7 @@ The ignored `.env.local` file contains only:
 - `VITE_SUPABASE_URL`: the public project URL.
 - `VITE_SUPABASE_PUBLISHABLE_KEY`: the browser-safe publishable key.
 
-The application does not need the Supabase secret API key, database password, or Google client secret. `client/auth/AuthProvider.tsx` builds `redirectTo` from the current browser origin and an approved application path. Supabase accepts it only when it matches the redirect allowlist.
+The application does not need the Supabase secret API key, database password, or Google client secret. `client/auth/AuthProvider.tsx` builds `redirectTo` from the current browser origin and an approved application path, and asks Google to show account selection on each sign-in. Supabase accepts the return URL only when it matches the redirect allowlist.
 
 ## How the services hand the user to one another
 
@@ -100,7 +100,7 @@ sequenceDiagram
 
   U->>A: Choose Sign in with Google
   A->>S: signInWithOAuth with local return path
-  S->>G: Redirect to Google consent/login
+  S->>G: Redirect to Google account selection/consent
   G->>S: Return to project-specific /auth/v1/callback
   S->>S: Exchange code and create Supabase session
   S->>A: Redirect to allowed localhost route

@@ -80,7 +80,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const redirectTo = new URL(returnPath, window.location.origin).toString();
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo },
+          options: {
+            redirectTo,
+            queryParams: { prompt: "select_account" },
+          },
         });
         return error ? { error: "Google sign-in could not be started." } : {};
       },
