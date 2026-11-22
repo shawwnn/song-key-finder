@@ -1,9 +1,12 @@
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { AddSavedSongForm } from "@/components/saved-songs/AddSavedSongForm";
+import { SavedSongsList } from "@/components/saved-songs/SavedSongsList";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function SavedSongs() {
   const { status, user } = useAuth();
+  const queryClient = useQueryClient();
   const content = {
     unconfigured: {
       eyebrow: "Your library",
@@ -27,7 +30,15 @@ export default function SavedSongs() {
       eyebrow: "Your library",
       title: "Saved Songs",
       description: "Your saved song keys will appear here.",
-      action: user ? <AddSavedSongForm userId={user.id} /> : null,
+      action: user ? (
+        <>
+          <SavedSongsList userId={user.id} />
+          <AddSavedSongForm
+            userId={user.id}
+            onSaved={() => void queryClient.invalidateQueries({ queryKey: ["saved-songs", user.id] })}
+          />
+        </>
+      ) : null,
     },
   }[status];
 

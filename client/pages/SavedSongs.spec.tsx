@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -19,7 +20,19 @@ vi.mock("@/components/auth/AuthControl", () => ({
   AuthControl: () => <button>Sign in</button>,
 }));
 
+vi.mock("@/components/saved-songs/SavedSongsList", () => ({
+  SavedSongsList: () => <p>Saved list</p>,
+}));
+
 import SavedSongs from "./SavedSongs";
+
+function renderPage() {
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SavedSongs />
+    </QueryClientProvider>,
+  );
+}
 
 afterEach(() => {
   cleanup();
@@ -29,7 +42,7 @@ afterEach(() => {
 describe("SavedSongs access states", () => {
   it("invites a signed-out visitor to sign in without showing private songs", () => {
     authMocks.status = "signedOut";
-    render(<SavedSongs />);
+    renderPage();
     expect(screen.getByRole("heading", { name: "Keep your song keys close" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.queryByText("Your saved song keys will appear here.")).not.toBeInTheDocument();
@@ -37,14 +50,14 @@ describe("SavedSongs access states", () => {
 
   it("does not promise a library while session state is loading", () => {
     authMocks.status = "loading";
-    render(<SavedSongs />);
+    renderPage();
     expect(screen.getByText("Checking your saved library…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   });
 
   it("shows the signed-in library scaffold", () => {
     authMocks.status = "signedIn";
-    render(<SavedSongs />);
+    renderPage();
     expect(screen.getByRole("heading", { name: "Saved Songs" })).toBeInTheDocument();
     expect(screen.getByText("Your saved song keys will appear here.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Add a song key" })).toBeInTheDocument();
@@ -52,7 +65,7 @@ describe("SavedSongs access states", () => {
 
   it("explains when saved songs are unavailable", () => {
     authMocks.status = "unconfigured";
-    render(<SavedSongs />);
+    renderPage();
     expect(screen.getByText("Saved Songs is not configured in this environment yet.")).toBeInTheDocument();
   });
 });

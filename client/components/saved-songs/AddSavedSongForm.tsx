@@ -26,7 +26,7 @@ const initialValues: FormValues = {
 
 type FieldErrors = Partial<Record<keyof FormValues, string>>;
 
-export function AddSavedSongForm({ userId }: { userId: string }) {
+export function AddSavedSongForm({ userId, onSaved }: { userId: string; onSaved?: () => void }) {
   const [values, setValues] = useState<FormValues>(initialValues);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -59,6 +59,7 @@ export function AddSavedSongForm({ userId }: { userId: string }) {
       setValues(initialValues);
       setErrors({});
       setFeedback("Song saved to your library.");
+      onSaved?.();
     } catch (error) {
       if (error instanceof SavedSongsUnavailableError) {
         setFeedback("Saved Songs is not configured in this environment yet.");
