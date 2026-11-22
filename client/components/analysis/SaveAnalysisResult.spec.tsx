@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+
+import "@testing-library/jest-dom/vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { readPendingSavedSong, storePendingSavedSong } from "@/lib/pending-saved-song";
+
+const authMocks = vi.hoisted(() => ({
+  value: {
+    status: "signedIn",
+    user: { id: "00000000-0000-4000-8000-000000000001" },
+    signInWithGoogle: vi.fn(),
+  },
+}));
+const repositoryMocks = vi.hoisted(() => ({ createSavedSong: vi.fn() }));
+
+vi.mock("@/auth/AuthProvider", () => ({ useAuth: () => authMocks.value }));
+vi.mock("@/lib/saved-songs-repository", () => ({
+  createSavedSong: repositoryMocks.createSavedSong,
+  SavedSongsRequestError: class SavedSongsRequestError extends Error {},
+  SavedSongsUnavailableError: class SavedSongsUnavailableError extends Error {},
+}));
+
+import { SaveAnalysisResult } from "./SaveAnalysisResult";
+
+const song = { keyTonic: "F" as const, mode: "Minor" as const, sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" };
+
+function renderSave(restored = false) {
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <SaveAnalysisResult song={song} restored={restored} />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+  vi.clearAllMocks();
+  authMocks.value = { status: "signedIn", user: { id: "00000000-0000-4000-8000-000000000001" }, signInWithGoogle: vi.fn() };
+});
+
+describe("SaveAnalysisResult", () => {
+  it("requires a title and explicitly saves an authenticated result", async () => {
+    repositoryMocks.createSavedSong.mockResolvedValue({});
+    renderSave();
+    fireEvent.click(screen.getByRole("button", { name: "Save key" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save to library" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Enter a song title.");
+
+    fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "Test analysis" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save to library" }));
+    await waitFor(() => expect(repositoryMocks.createSavedSong).toHaveBeenCalledWith({
+      songTitle: "Test analysis",
+      keyTonic: "F",
+      mode: "Minor",
+      sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    }, "00000000-0000-4000-8000-000000000001"));
+    expect(screen.getByRole("status")).toHaveTextContent("Song saved to your library.");
+  });
+
+  it("stores a short-lived handoff and starts Google sign-in when signed out", async () => {
+    const signInWithGoogle = vi.fn().mockResolvedValue({});
+    authMocks.value = { status: "signedOut", user: null, signInWithGoogle };
+    renderSave();
+    fireEvent.click(screen.getByRole("button", { name: "Save key" }));
+
+    await waitFor(() => expect(signInWithGoogle).toHaveBeenCalledWith("/analyze"));
+    expect(readPendingSavedSong()).toMatchObject({ status: "ready", value: { keyTonic: "F", mode: "Minor", sourceUrl: song.sourceUrl } });
+    expect(repositoryMocks.createSavedSong).not.toHaveBeenCalled();
+  });
+
+  it("does not offer a broken sign-in path when the feature is unconfigured", () => {
+    authMocks.value = { status: "unconfigured", user: null, signInWithGoogle: vi.fn() };
+    renderSave();
+    fireEvent.click(screen.getByRole("button", { name: "Save key" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Saved Songs is not configured in this environment yet.");
+  });
+
+  it("clears a restored handoff when the user cancels", () => {
+    storePendingSavedSong(song);
+    renderSave(true);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(readPendingSavedSong()).toEqual({ status: "missing" });
+  });
+});
