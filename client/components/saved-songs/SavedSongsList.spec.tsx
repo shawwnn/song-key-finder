@@ -2,13 +2,21 @@
 
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const repositoryMocks = vi.hoisted(() => ({ listSavedSongs: vi.fn() }));
+const repositoryMocks = vi.hoisted(() => ({
+  deleteSavedSong: vi.fn(),
+  listSavedSongs: vi.fn(),
+  updateSavedSong: vi.fn(),
+}));
 
 vi.mock("@/lib/saved-songs-repository", () => ({
+  deleteSavedSong: repositoryMocks.deleteSavedSong,
   listSavedSongs: repositoryMocks.listSavedSongs,
+  updateSavedSong: repositoryMocks.updateSavedSong,
+  SavedSongsRequestError: class SavedSongsRequestError extends Error {},
+  SavedSongsUnavailableError: class SavedSongsUnavailableError extends Error {},
 }));
 
 import { SavedSongsList } from "./SavedSongsList";
@@ -27,6 +35,16 @@ afterEach(() => {
 });
 
 describe("SavedSongsList", () => {
+  const song = {
+    id: "00000000-0000-4000-8000-000000000002",
+    userId: "00000000-0000-4000-8000-000000000001",
+    songTitle: "Blue in Green",
+    keyTonic: "D" as const,
+    mode: "Minor" as const,
+    sourceUrl: null,
+    createdAt: "2026-11-23T00:00:00.000Z",
+  };
+
   it("shows an empty state after loading no personal songs", async () => {
     repositoryMocks.listSavedSongs.mockResolvedValue([]);
     renderList();
@@ -35,17 +53,9 @@ describe("SavedSongsList", () => {
   });
 
   it("shows only the returned personal records", async () => {
-    repositoryMocks.listSavedSongs.mockResolvedValue([{
-      id: "00000000-0000-4000-8000-000000000002",
-      userId: "00000000-0000-4000-8000-000000000001",
-      songTitle: "Blue in Green",
-      keyTonic: "D",
-      mode: "Minor",
-      sourceUrl: null,
-      createdAt: "2026-11-23T00:00:00.000Z",
-    }]);
+    repositoryMocks.listSavedSongs.mockResolvedValue([song]);
     renderList();
-    expect(await screen.findByText("Blue in Green")).toBeInTheDocument();
+    expect((await screen.findAllByText("Blue in Green"))[0]).toBeInTheDocument();
     expect(screen.getByText("D Minor")).toBeInTheDocument();
   });
 
@@ -55,5 +65,35 @@ describe("SavedSongsList", () => {
     expect(await screen.findByText("We could not load your saved songs.")).toBeInTheDocument();
     screen.getByRole("button", { name: "Retry" }).click();
     await waitFor(() => expect(repositoryMocks.listSavedSongs).toHaveBeenCalledTimes(2));
+  });
+
+  it("edits a saved song", async () => {
+    repositoryMocks.listSavedSongs.mockResolvedValue([song]);
+    repositoryMocks.updateSavedSong.mockResolvedValue({ ...song, songTitle: "Blue in Gold" });
+    renderList();
+
+    fireEvent.click(await screen.findByRole("button", { name: /edit blue in green/i }));
+    fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "Blue in Gold" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => expect(repositoryMocks.updateSavedSong).toHaveBeenCalledWith(song.id, {
+      songTitle: "Blue in Gold",
+      keyTonic: "D",
+      mode: "Minor",
+      sourceUrl: null,
+    }));
+  });
+
+  it("requires confirmation before deleting a saved song", async () => {
+    repositoryMocks.listSavedSongs.mockResolvedValue([song]);
+    repositoryMocks.deleteSavedSong.mockResolvedValue(undefined);
+    renderList();
+
+    fireEvent.click(await screen.findByRole("button", { name: /delete blue in green/i }));
+    expect(screen.getByRole("heading", { name: "Delete this saved song?" })).toBeInTheDocument();
+    expect(repositoryMocks.deleteSavedSong).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Delete song" }));
+
+    await waitFor(() => expect(repositoryMocks.deleteSavedSong).toHaveBeenCalledWith(song.id));
   });
 });
