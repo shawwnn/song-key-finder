@@ -1,7 +1,7 @@
 # Saved Song Keys — Google OAuth setup and navigation runbook
 
 Date: 2026-11-22
-Status: CONFIGURATION COMPLETE; LIVE SIGN-IN AND SECURITY TESTS PENDING
+Status: GOOGLE AUTHENTICATION VERIFIED LOCALLY; DATABASE SECURITY TESTS PENDING
 
 This runbook records the actual Google Cloud, Supabase, and local application configuration for the saved-song feature. It contains no client secret, database password, OAuth token, or private key.
 
@@ -16,7 +16,7 @@ This runbook records the actual Google Cloud, Supabase, and local application co
 | Supabase Google provider | Complete | Dashboard reported Google `ENABLED` and `Successfully updated settings` |
 | Supabase local return URLs | Complete | Site URL and localhost route allowlist saved successfully |
 | Google OAuth test-user access | Complete | Google Auth Platform → Audience reported `1 user (1 test, 0 other)` and listed the product owner's approved Gmail account |
-| Real local sign-in, callback, session restore, and sign-out | Pending | Requires a user-facing sign-in control and a manual browser test on `http://localhost:8080` |
+| Real local sign-in, callback, session restore, and sign-out | Complete | Approved test user signed in from `/analyze`, returned with `Sign out` visible, retained the session after refresh, and returned to `Sign in` after sign-out |
 | Anonymous and two-user RLS behavior | Pending | Must verify own-row success and anonymous/cross-user denial against the hosted database |
 | Production URLs and OAuth publication | Not started | Requires separate hosting and production-release approval |
 
@@ -119,11 +119,6 @@ The browser never needs the Google client secret. Supabase uses that secret on i
 
 Before calling G3 complete:
 
-1. Implement or expose the planned sign-in/sign-out control without adding saved-song CRUD yet.
-2. Start the app with `pnpm dev` and verify anonymous Analyze still works.
-3. Complete Google sign-in and confirm return to an allowlisted local route.
-4. Refresh and confirm the Supabase session is restored.
-5. Sign out and confirm user-scoped query state is cleared.
-6. Use two distinct authenticated users plus an anonymous client to verify the RLS matrix before treating the database boundary as passed.
+1. Use two distinct authenticated users plus an anonymous client to verify the RLS matrix before treating the database boundary as passed.
 
 Do not configure production URLs, publish the OAuth app, commit, push, or deploy without the applicable product-owner gate.

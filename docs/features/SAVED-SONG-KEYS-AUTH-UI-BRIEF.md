@@ -1,7 +1,7 @@
 # Saved Song Keys — G3 authentication UI brief
 
 Date: 2026-11-22
-Status: IMPLEMENTED AND AUTOMATED-VERIFIED; LIVE GOOGLE QA PENDING
+Status: IMPLEMENTED, AUTOMATED-VERIFIED, AND LIVE GOOGLE QA PASSED
 
 This document is the reusable reference for the smallest authentication interface needed before saved-song screens are built. The control is implemented and automated-verified; it still requires real Google sign-in, refresh, and sign-out QA.
 
@@ -189,4 +189,4 @@ Browser evidence observed before the manual Google-account step:
 - Sign in reached Google's account chooser through Supabase and requested return to the local `/analyze` route.
 - At a 375px viewport, the header fits without horizontal overflow or label wrapping after compact mobile spacing was applied.
 
-The Google account selection, callback completion, refresh restoration, and sign-out remain manual verification items; no successful session is claimed here.
+Manual QA on 2026-11-22 completed with the approved Google OAuth test user: sign-in from `/analyze` returned to SongKeyFinder with `Sign out` visible; a refresh restored that state; sign-out returned the header to `Sign in`. No saved-song record was created during auth verification.
