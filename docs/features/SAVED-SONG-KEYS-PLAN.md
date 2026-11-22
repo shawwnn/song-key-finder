@@ -1,6 +1,6 @@
 # Personal Saved Song Keys — implementation and evidence plan
 
-Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted database, Google OAuth provider, and local return URLs configured. Live sign-in, RLS behavior tests, and feature UI remain pending. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`, and `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md`.
+Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted database, Google OAuth provider, and local return URLs configured. Live sign-in, RLS behavior tests, and feature UI remain pending. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`, `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md`, and `SAVED-SONG-KEYS-AUTH-UI-BRIEF.md`.
 Date: 2026-11-21
 
 ## Governance and revision rule
@@ -95,5 +95,6 @@ flowchart LR
 | 2026-11-22 | Created a dedicated `SongKeyFinder` Google Cloud project and Web OAuth client; the product owner saved the one-time client secret privately. Enabled Google in Supabase and configured the local Site URL plus `http://localhost:8080/**` redirect allowlist | Complete the approved external G3 auth configuration while keeping credentials out of source and chat | Supabase reported Google `ENABLED` and successful settings updates. The secret was entered by the product owner directly and is not stored in the repository. OAuth test-user access, real sign in/out, callback behavior, and two-user RLS tests remain pending |
 | 2026-11-22 | Added `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md` with the implemented setting inventory, Google Cloud/Supabase navigation, public-versus-confidential value handling, service handoff diagram, and exact remaining verification gate | Product owner requested a smallest-detail phase review before advancing | G3 is explicitly recorded as partially complete; no live behavior is marked passed from configuration alone |
 | 2026-11-22 | Added the product owner's approved Gmail account under Google Auth Platform → Audience → Test users | External OAuth apps in testing mode permit only listed test users to sign in | Google reported `1 user (1 test, 0 other)` and displayed the account in the test-user table. Real local sign-in remains pending |
+| 2026-11-22 | Added `SAVED-SONG-KEYS-AUTH-UI-BRIEF.md`, defining the smallest header auth implementation, existing Dark Studio motif, component/service connections, state contract, test matrix, and deferred UI decisions | Product owner requested a durable UI implementation reference before code changes | Proposed only; no auth control or browser behavior has been implemented or verified |
 
 Future entries must cite changed files, check output or user QA feedback, compare the original and revised targets, and explain any delay, deviation, or reprioritization. Update the Mermaid roadmap from those entries.
