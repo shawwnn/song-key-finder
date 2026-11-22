@@ -1,8 +1,9 @@
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
+import { AddSavedSongForm } from "@/components/saved-songs/AddSavedSongForm";
 
 export default function SavedSongs() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const content = {
     unconfigured: {
       eyebrow: "Your library",
@@ -26,7 +27,7 @@ export default function SavedSongs() {
       eyebrow: "Your library",
       title: "Saved Songs",
       description: "Your saved song keys will appear here.",
-      action: null,
+      action: user ? <AddSavedSongForm userId={user.id} /> : null,
     },
   }[status];
 

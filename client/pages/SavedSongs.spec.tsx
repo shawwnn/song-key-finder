@@ -9,7 +9,10 @@ const authMocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/auth/AuthProvider", () => ({
-  useAuth: () => ({ status: authMocks.status }),
+  useAuth: () => ({
+    status: authMocks.status,
+    user: authMocks.status === "signedIn" ? { id: "00000000-0000-4000-8000-000000000001" } : null,
+  }),
 }));
 
 vi.mock("@/components/auth/AuthControl", () => ({
@@ -44,6 +47,7 @@ describe("SavedSongs access states", () => {
     render(<SavedSongs />);
     expect(screen.getByRole("heading", { name: "Saved Songs" })).toBeInTheDocument();
     expect(screen.getByText("Your saved song keys will appear here.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Add a song key" })).toBeInTheDocument();
   });
 
   it("explains when saved songs are unavailable", () => {
