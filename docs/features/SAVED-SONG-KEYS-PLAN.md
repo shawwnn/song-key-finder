@@ -1,6 +1,6 @@
 # Personal Saved Song Keys — implementation and evidence plan
 
-Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted project configured and migration applied, Google OAuth, live RLS attack tests, and feature UI pending. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, and `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`.
+Status: FEATURE AND SUPABASE DESIGN APPROVED (D-013–D-016); hosted database, Google OAuth provider, and local return URLs configured. Live sign-in, RLS behavior tests, and feature UI remain pending. Companion to `SAVED-SONG-KEYS-SPEC.md`, `SAVED-SONG-KEYS-UX-BASELINE.md`, `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`, and `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md`.
 Date: 2026-11-21
 
 ## Governance and revision rule
@@ -27,7 +27,7 @@ The baseline has numbered phases, not a reliable calendar schedule. The roadmap 
 | G0: Scope and SDD spec | These feature docs and D-013–D-016 in `docs/DECISION-LOG.md` | Narrow feature and architecture approved; edge-case audit recorded | Complete for planning; implementation evidence remains phase-specific |
 | G1: Focused UI/UX baseline | `client/pages/Analyze.tsx`, `client/components/analysis/KeyResult.tsx`, `client/components/layout/AppShell.tsx`, `client/global.css`, `SAVED-SONG-KEYS-UX-BASELINE.md` | Source inspection completed; Save, Add, list, auth prompts, edit/delete states specified. Browser, responsive, console, and accessibility verification remain pending | Product owner accepts the interaction spec; manual visual observations need user confirmation where unavailable |
 | G2: Data/auth design | `SAVED-SONG-KEYS-SUPABASE-DESIGN.md`; `supabase/migrations/` | Minimal one-table schema, owner-only RLS, Google sign-in return, migration/secrets plan, and cross-user tests documented. Account deletion excluded; no automatic song expiry | Design approved; hosted project configured with ignored browser-safe local values; migration applied and RLS/policy catalog verified. Google OAuth and behavior tests remain pending |
-| G3a: Auth foundation | `client/auth/AuthProvider.tsx`, `client/lib/`, `client/App.tsx`, Google sign-in entry, config example | Local context/session/cache-isolation foundation implemented and tested; real Google sign in/out and callback remain unverified | Stop at external setup before claiming auth works end to end |
+| G3a: Auth foundation | `client/auth/AuthProvider.tsx`, `client/lib/`, `client/App.tsx`, Google sign-in entry, config example | Local context/session/cache-isolation foundation implemented and tested. Dedicated Google Cloud OAuth client, Supabase Google provider, `http://localhost:8080` Site URL, and localhost route allowlist configured; real sign in/out and callback remain unverified | Do not claim end-to-end auth until a test user completes the local flow |
 | G3b: Database boundary | `supabase/migrations/`, RLS tests/fixtures | Migration applies; two-user and anonymous SELECT/INSERT/UPDATE/DELETE denial and own-row success verified against actual DB | Review security evidence before UI CRUD |
 | G3c: Saved-song CRUD | `client/pages/`, `client/components/`, saved-song client module | Manual add without URL, own list, edit, delete; form and failure states tested | Report automated results and manual steps |
 | G3d: Analysis save integration | `client/pages/Analyze.tsx`, result/save component and tests | Signed-in users may save completed key+mode after explicit choice. Signed-out users are invited to Google sign-in, then review the restored pending result and explicitly Save. Test restoration, cancellation, stale/missing data, and manual recovery. Old analysis tests still pass | Review regression and manual flow evidence |
@@ -54,7 +54,7 @@ Then stop at the external-configuration gate. The product owner must be present 
 | --- | --- | --- | --- |
 | Analyze page | YouTube input and key result in existing React route | Reuse result state for an explicit Save action | Existing source inspected; no save control present; feature pending |
 | Manual song entry | Not in MVP | Add title, tonic, mode, optional URL | Validation and repository boundary implemented; UI/database behavior pending |
-| Accounts | D-002 excludes auth | Google sign-in for personal records under D-014/D-016 | Design approved; implementation pending |
+| Accounts | D-002 excludes auth | Google sign-in for personal records under D-014/D-016 | OAuth client/provider and local return URLs configured; user-facing controls and real sign in/out remain pending |
 | Supabase/Postgres | D-002 excludes database | One user-owned saved-songs table | Hosted project configured; `saved_songs` migration applied successfully; secret key not used |
 | RLS | Not applicable in MVP | Own-row CRUD policies and cross-user tests | RLS enabled and four policy definitions verified from the live catalog; anonymous/two-user attack tests pending |
 | Saved list/edit/delete | D-002 excludes song library | Personal record management only | Repository boundary implemented; connected UI and RLS evidence pending |
@@ -69,7 +69,7 @@ flowchart LR
   C --> D[G0 feature scope<br/>approved D-013]
   D --> E[G1 source UX baseline<br/>documented; browser QA pending]
   E --> F[G2 Supabase configured<br/>migration applied]
-  F --> G[G3a auth]
+  F --> G[G3a OAuth configured<br/>live sign-in pending]
   G --> H[G3b migration and RLS tests]
   H --> I[G3c manual CRUD]
   I --> J[G3d save from analysis]
@@ -92,5 +92,7 @@ flowchart LR
 | 2026-11-21 | Completed cross-plan edge-case audit; recorded D-016, OAuth/session/failure contracts, cache isolation, data validation, and non-destructive rollback | Product owner requested confirmation that all plans and edge cases were considered before external setup | Planning coverage complete; behavior remains unverified until implementation and two-user/manual tests |
 | 2026-11-22 | Implemented AFK-safe local foundation: saved-song validation/types, repository boundary, 15-minute pending-result storage, auth/session context, cache isolation, and truthful unconfigured behavior | Product owner authorized continuing while external account setup is unavailable | `pnpm typecheck` passed; `pnpm test` passed with 34 tests; `pnpm build` passed after application-code changes. Real Supabase, OAuth, migration, RLS, and CRUD UI remain pending |
 | 2026-11-22 | Created the dedicated hosted `song-key-finder` Supabase project, saved only its URL and browser-safe publishable key in ignored `.env.local`, and applied `202611210001_create_saved_songs.sql` after explicit product-owner confirmation | Advance the approved one-table/RLS architecture without introducing a server secret | Supabase SQL Editor reported success. A catalog verification returned `rls_enabled = true`, `policy_count = 4`, and the expected SELECT/INSERT/UPDATE/DELETE owner policies. `git check-ignore -v .env.local` confirmed the local configuration is excluded; `pnpm typecheck` passed. Google OAuth and live anonymous/two-user behavior tests remain pending |
+| 2026-11-22 | Created a dedicated `SongKeyFinder` Google Cloud project and Web OAuth client; the product owner saved the one-time client secret privately. Enabled Google in Supabase and configured the local Site URL plus `http://localhost:8080/**` redirect allowlist | Complete the approved external G3 auth configuration while keeping credentials out of source and chat | Supabase reported Google `ENABLED` and successful settings updates. The secret was entered by the product owner directly and is not stored in the repository. OAuth test-user access, real sign in/out, callback behavior, and two-user RLS tests remain pending |
+| 2026-11-22 | Added `SAVED-SONG-KEYS-OAUTH-RUNBOOK.md` with the implemented setting inventory, Google Cloud/Supabase navigation, public-versus-confidential value handling, service handoff diagram, and exact remaining verification gate | Product owner requested a smallest-detail phase review before advancing | G3 is explicitly recorded as partially complete; no live behavior is marked passed from configuration alone |
 
 Future entries must cite changed files, check output or user QA feedback, compare the original and revised targets, and explain any delay, deviation, or reprioritization. Update the Mermaid roadmap from those entries.
