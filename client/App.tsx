@@ -11,6 +11,7 @@ import AppShell from "@/components/layout/AppShell";
 import Analyze from "./pages/Analyze";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import SavedSongs from "./pages/SavedSongs";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ const App = () => (
             <Route element={<AppShell />}>
               <Route path="/" element={<Index />} />
               <Route path="/analyze" element={<Analyze />} />
+              <Route path="/saved-songs" element={<SavedSongs />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Route>

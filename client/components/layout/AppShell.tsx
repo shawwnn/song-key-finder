@@ -50,17 +50,17 @@ function Header() {
           )}
         >
           <BrandMark className="size-7" />
-          <span className="font-display text-lg font-semibold tracking-tight">
+          <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
             SongKey<span className="text-primary">Finder</span>
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
+        <nav aria-label="Primary" className="flex items-center gap-0 sm:gap-2">
           <NavLink
             to="/analyze"
             className={({ isActive }) =>
               cn(
-                "rounded-md px-2 py-2 text-sm font-medium transition-colors sm:px-3",
+                "rounded-md px-1.5 py-2 text-sm font-medium transition-colors sm:px-3",
                 focusRing,
                 isActive
                   ? "text-foreground"
@@ -69,6 +69,21 @@ function Header() {
             }
           >
             Analyze
+          </NavLink>
+          <NavLink
+            to="/saved-songs"
+            className={({ isActive }) =>
+              cn(
+                "rounded-md px-1.5 py-2 text-sm font-medium transition-colors sm:px-3",
+                focusRing,
+                isActive
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )
+            }
+          >
+            <span className="sm:hidden">Saved</span>
+            <span className="hidden sm:inline">Saved Songs</span>
           </NavLink>
           <AuthControl />
         </nav>
