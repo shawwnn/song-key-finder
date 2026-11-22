@@ -15,7 +15,7 @@ This runbook records the actual Google Cloud, Supabase, and local application co
 | Confidential Google client secret | Complete, owner-managed | Product owner saved it privately and entered it directly into Supabase; it is not in chat, source, or repository documentation |
 | Supabase Google provider | Complete | Dashboard reported Google `ENABLED` and `Successfully updated settings` |
 | Supabase local return URLs | Complete | Site URL and localhost route allowlist saved successfully |
-| Google OAuth test-user access | Pending | Add the intended Gmail test account under Google Auth Platform → Audience before testing while the app is in external testing mode |
+| Google OAuth test-user access | Complete | Google Auth Platform → Audience reported `1 user (1 test, 0 other)` and listed the product owner's approved Gmail account |
 | Real local sign-in, callback, session restore, and sign-out | Pending | Requires a user-facing sign-in control and a manual browser test on `http://localhost:8080` |
 | Anonymous and two-user RLS behavior | Pending | Must verify own-row success and anonymous/cross-user denial against the hosted database |
 | Production URLs and OAuth publication | Not started | Requires separate hosting and production-release approval |
@@ -119,12 +119,11 @@ The browser never needs the Google client secret. Supabase uses that secret on i
 
 Before calling G3 complete:
 
-1. Add the approved Gmail address as a Google OAuth test user.
-2. Implement or expose the planned sign-in/sign-out control without adding saved-song CRUD yet.
-3. Start the app with `pnpm dev` and verify anonymous Analyze still works.
-4. Complete Google sign-in and confirm return to an allowlisted local route.
-5. Refresh and confirm the Supabase session is restored.
-6. Sign out and confirm user-scoped query state is cleared.
-7. Use two distinct authenticated users plus an anonymous client to verify the RLS matrix before treating the database boundary as passed.
+1. Implement or expose the planned sign-in/sign-out control without adding saved-song CRUD yet.
+2. Start the app with `pnpm dev` and verify anonymous Analyze still works.
+3. Complete Google sign-in and confirm return to an allowlisted local route.
+4. Refresh and confirm the Supabase session is restored.
+5. Sign out and confirm user-scoped query state is cleared.
+6. Use two distinct authenticated users plus an anonymous client to verify the RLS matrix before treating the database boundary as passed.
 
 Do not configure production URLs, publish the OAuth app, commit, push, or deploy without the applicable product-owner gate.
