@@ -1,9 +1,9 @@
 # Saved Song Keys — G3 authentication UI brief
 
 Date: 2026-11-22
-Status: PROPOSED IMPLEMENTATION BRIEF; NO UI CODE ADDED YET
+Status: IMPLEMENTED AND AUTOMATED-VERIFIED; LIVE GOOGLE QA PENDING
 
-This document is the reusable reference for the smallest authentication interface needed before saved-song screens are built. It turns the approved Google/Supabase configuration into a visible, theme-consistent application control without changing anonymous analysis.
+This document is the reusable reference for the smallest authentication interface needed before saved-song screens are built. The control is implemented and automated-verified; it still requires real Google sign-in, refresh, and sign-out QA.
 
 Related references:
 
@@ -164,3 +164,29 @@ The user handles any Google consent screen, account selection, or MFA. Do not ma
 - Production domain, HTTPS URL configuration, OAuth publishing, and deployment.
 
 These are UI/product refinements; they do not affect the approved database or ownership model.
+
+## Actual implementation evidence
+
+Implemented files:
+
+- `client/components/auth/AuthControl.tsx`
+- `client/components/auth/AuthControl.spec.tsx`
+- `client/components/layout/AppShell.tsx`
+
+The header renders the control beside `Analyze`. It reuses the existing `Button`, existing Dark Studio theme tokens, React Router's current local path, and the existing `AuthProvider`; it creates no new API endpoint or Supabase client.
+
+Automated checks run on 2026-11-22:
+
+- `pnpm typecheck` — passed.
+- `pnpm test` — passed: 10 files, 39 tests.
+- `pnpm build` — passed.
+- `git diff --check` — passed.
+
+Browser evidence observed before the manual Google-account step:
+
+- `http://localhost:8080/analyze` displayed the Sign in control beside Analyze.
+- Anonymous Analyze remained available.
+- Sign in reached Google's account chooser through Supabase and requested return to the local `/analyze` route.
+- At a 375px viewport, the header fits without horizontal overflow or label wrapping after compact mobile spacing was applied.
+
+The Google account selection, callback completion, refresh restoration, and sign-out remain manual verification items; no successful session is claimed here.
