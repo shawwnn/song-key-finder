@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ExternalLink, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import {
   AlertDialog,
@@ -25,6 +26,8 @@ import {
   SavedSongsUnavailableError,
   updateSavedSong,
 } from "@/lib/saved-songs-repository";
+import { fetchYouTubeTitle } from "@/lib/youtube-title";
+import { validateSongUrl } from "@/lib/validate-song-url";
 
 interface FormValues {
   songTitle: string;
@@ -132,6 +135,15 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const youtubeValidation = song.sourceUrl ? validateSongUrl(song.sourceUrl) : null;
+  const titleQuery = useQuery({
+    queryKey: ["youtube-title", youtubeValidation?.status === "valid" ? youtubeValidation.videoId : null],
+    queryFn: () => fetchYouTubeTitle(song.sourceUrl!),
+    enabled: youtubeValidation?.status === "valid",
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+  });
 
   async function handleDelete() {
     setIsDeleting(true);
@@ -168,7 +180,12 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
-        {song.sourceUrl ? <a href={song.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">YouTube <ExternalLink className="size-3" aria-hidden="true" /><span className="sr-only">link (opens in a new tab)</span></a> : null}
+        {song.sourceUrl ? <Tooltip>
+          <TooltipTrigger asChild>
+            <a href={song.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">YouTube <ExternalLink className="size-3" aria-hidden="true" /><span className="sr-only">link (opens in a new tab)</span></a>
+          </TooltipTrigger>
+          <TooltipContent>{titleQuery.isPending ? "Loading title…" : titleQuery.data ?? "Title unavailable"}</TooltipContent>
+        </Tooltip> : null}
         <Button type="button" variant="secondary" size="sm" aria-label={`Edit ${song.songTitle}`} onClick={() => setIsEditing(true)}><Pencil aria-hidden="true" /> Edit</Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
