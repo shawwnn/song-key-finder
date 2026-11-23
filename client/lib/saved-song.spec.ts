@@ -13,6 +13,7 @@ describe("savedSongInputSchema", () => {
       }),
     ).toEqual({
       songTitle: "Let It Be",
+      artist: null,
       keyTonic: "C",
       mode: "Major",
       sourceUrl: null,

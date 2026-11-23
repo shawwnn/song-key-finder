@@ -80,6 +80,7 @@ describe("SavedSongsList", () => {
 
     await waitFor(() => expect(repositoryMocks.updateSavedSong).toHaveBeenCalledWith(song.id, {
       songTitle: "Blue in Gold",
+      artist: null,
       keyTonic: "D",
       mode: "Minor",
       sourceUrl: null,

@@ -1,6 +1,6 @@
 # Saved Song Keys — smart UI enhancement plan
 
-Status: Phase 1 implemented locally; ready for review and phase-prefixed commit. Later phases remain planning-only.
+Status: Phases 1 and 2 committed; Phase 3 implemented locally and ready for manual review and phase-prefixed commit.
 
 Reference: ignored prototype under `docs/ui-reference/song-key-finder_feat-smart-ui/`.
 
@@ -100,6 +100,15 @@ Before Phase 3, approve the Artist decision. Before Phase 2 implementation, veri
 ## Not included
 
 No audio fetching, YouTube downloading, metadata claims that imply performing-artist identity, account deletion, sharing, search, playlists, or production deployment.
+
+## Phase 3 actual result
+
+- Added nullable `artist` support through migration `202611230001_add_artist_to_saved_songs.sql`, validation, types, Supabase CRUD, forms, and saved-row display.
+- Added Smart Fill to Add and Edit forms using YouTube oEmbed title and channel name, with a minimum one-second loading state.
+- Replaced browser confirmation alerts with the accessible reference-style dialog: “Keep my text” or “Replace with Smart fill”.
+- Blank Add mode defaults to Major.
+- Automated verification passed: `pnpm typecheck`, `pnpm test` (16 files, 58 tests), and `git diff --check`.
+- Live Supabase verification depends on the migration being applied in the hosted project; existing rows remain compatible because `artist` is nullable.
 
 ## Phase 1 actual result
 

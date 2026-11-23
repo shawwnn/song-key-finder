@@ -2,9 +2,10 @@ import { validateSongUrl } from "./validate-song-url";
 
 export interface YouTubeOEmbedResponse {
   title: string;
+  author_name?: string;
 }
 
-export async function fetchYouTubeTitle(sourceUrl: string): Promise<string> {
+export async function fetchYouTubeMetadata(sourceUrl: string): Promise<Pick<YouTubeOEmbedResponse, "title" | "author_name">> {
   const validation = validateSongUrl(sourceUrl);
   if (validation.status !== "valid") {
     throw new Error("Invalid YouTube video URL");
@@ -19,5 +20,9 @@ export async function fetchYouTubeTitle(sourceUrl: string): Promise<string> {
   if (typeof data.title !== "string" || !data.title.trim()) {
     throw new Error("YouTube title unavailable");
   }
-  return data.title.trim();
+  return { title: data.title.trim(), author_name: typeof data.author_name === "string" ? data.author_name.trim() : undefined };
+}
+
+export async function fetchYouTubeTitle(sourceUrl: string): Promise<string> {
+  return (await fetchYouTubeMetadata(sourceUrl)).title;
 }

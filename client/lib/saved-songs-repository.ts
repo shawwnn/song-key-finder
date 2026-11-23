@@ -10,7 +10,7 @@ import {
 } from "@/lib/saved-song";
 import { supabase } from "@/lib/supabase";
 
-const SELECT_COLUMNS = "id,user_id,song_title,key_tonic,mode,source_url,created_at";
+const SELECT_COLUMNS = "id,user_id,song_title,artist,key_tonic,mode,source_url,created_at";
 const uuidSchema = z.string().uuid();
 
 export class SavedSongsUnavailableError extends Error {
@@ -72,6 +72,7 @@ export async function updateSavedSong(
     .from("saved_songs")
     .update({
       song_title: input.songTitle,
+      artist: input.artist,
       key_tonic: input.keyTonic,
       mode: input.mode,
       source_url: input.sourceUrl,
@@ -99,6 +100,7 @@ function toRowInput(input: SavedSongInput, userId: string) {
   return {
     user_id: userId,
     song_title: input.songTitle,
+    artist: input.artist,
     key_tonic: input.keyTonic,
     mode: input.mode,
     source_url: input.sourceUrl,

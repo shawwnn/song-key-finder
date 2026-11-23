@@ -27,7 +27,6 @@ describe("AddSavedSongForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save song" }));
     expect(screen.getByText("Enter a song title.")).toBeInTheDocument();
     expect(screen.getByText("Choose a valid musical key.")).toBeInTheDocument();
-    expect(screen.getByText("Choose Major or Minor.")).toBeInTheDocument();
     expect(repositoryMocks.createSavedSong).not.toHaveBeenCalled();
   });
 
@@ -42,6 +41,7 @@ describe("AddSavedSongForm", () => {
 
     await waitFor(() => expect(repositoryMocks.createSavedSong).toHaveBeenCalledWith({
       songTitle: "Test song",
+      artist: null,
       keyTonic: "C",
       mode: "Major",
       sourceUrl: "https://youtu.be/dQw4w9WgXcQ",

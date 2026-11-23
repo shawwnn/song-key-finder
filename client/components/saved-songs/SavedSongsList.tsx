@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ExternalLink, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { ExternalLink, LoaderCircle, Pencil, RefreshCw, Trash2, WandSparkles } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -26,11 +26,12 @@ import {
   SavedSongsUnavailableError,
   updateSavedSong,
 } from "@/lib/saved-songs-repository";
-import { fetchYouTubeTitle } from "@/lib/youtube-title";
+import { fetchYouTubeMetadata, fetchYouTubeTitle } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
 
 interface FormValues {
   songTitle: string;
+  artist: string;
   keyTonic: string;
   mode: string;
   sourceUrl: string;
@@ -41,8 +42,9 @@ type FieldErrors = Partial<Record<keyof FormValues, string>>;
 function formValues(song: SavedSong): FormValues {
   return {
     songTitle: song.songTitle,
+    artist: song.artist ?? "",
     keyTonic: song.keyTonic,
-    mode: song.mode,
+    mode: song.mode || "Major",
     sourceUrl: song.sourceUrl ?? "",
   };
 }
@@ -53,11 +55,46 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSmartFilling, setIsSmartFilling] = useState(false);
+  const [confirmingSmartFill, setConfirmingSmartFill] = useState(false);
 
   function updateValue(field: keyof FormValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
     setFeedback(null);
+  }
+
+  async function runSmartFill() {
+    const validation = validateSongUrl(values.sourceUrl);
+    if (validation.status !== "valid") {
+      setFeedback("Enter a valid YouTube video URL before using Smart fill.");
+      return;
+    }
+    setIsSmartFilling(true);
+    setFeedback(null);
+    const startedAt = Date.now();
+    try {
+      const metadata = await fetchYouTubeMetadata(values.sourceUrl);
+      const remaining = Math.max(0, 1000 - (Date.now() - startedAt));
+      if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
+      setValues((current) => ({
+        ...current,
+        songTitle: metadata.title,
+        artist: metadata.author_name || current.artist,
+      }));
+    } catch {
+      setFeedback("We could not read the YouTube title. Try again or enter the details manually.");
+    } finally {
+      setIsSmartFilling(false);
+    }
+  }
+
+  function handleSmartFill() {
+    if (values.songTitle.trim() || values.artist.trim()) {
+      setConfirmingSmartFill(true);
+      return;
+    }
+    void runSmartFill();
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -100,6 +137,11 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
         <Input id={`song-title-${song.id}`} value={values.songTitle} onChange={(event) => updateValue("songTitle", event.target.value)} aria-invalid={Boolean(errors.songTitle)} className="mt-2" maxLength={200} autoComplete="off" />
         {errors.songTitle ? <p className="mt-2 text-sm text-destructive">{errors.songTitle}</p> : null}
       </div>
+      <div className="sm:col-span-2">
+        <Label htmlFor={`artist-${song.id}`}>Artist <span className="text-muted-foreground">(optional)</span></Label>
+        <Input id={`artist-${song.id}`} value={values.artist} onChange={(event) => updateValue("artist", event.target.value)} aria-invalid={Boolean(errors.artist)} className="mt-2" maxLength={200} autoComplete="off" />
+        {errors.artist ? <p className="mt-2 text-sm text-destructive">{errors.artist}</p> : null}
+      </div>
       <div>
         <Label htmlFor={`key-tonic-${song.id}`}>Key</Label>
         <select id={`key-tonic-${song.id}`} value={values.keyTonic} onChange={(event) => updateValue("keyTonic", event.target.value)} aria-invalid={Boolean(errors.keyTonic)} className="mt-2 flex h-12 w-full rounded-lg border border-input bg-background px-4 text-base text-foreground transition-colors focus-visible:border-ring focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/60 aria-[invalid=true]:border-destructive">
@@ -120,6 +162,15 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
         <Label htmlFor={`source-url-${song.id}`}>YouTube URL <span className="text-muted-foreground">(optional)</span></Label>
         <Input id={`source-url-${song.id}`} type="url" value={values.sourceUrl} onChange={(event) => updateValue("sourceUrl", event.target.value)} aria-invalid={Boolean(errors.sourceUrl)} className="mt-2" placeholder="https://www.youtube.com/watch?v=…" autoComplete="off" />
         {errors.sourceUrl ? <p className="mt-2 text-sm text-destructive">{errors.sourceUrl}</p> : null}
+        <Button type="button" variant="secondary" size="sm" className="mt-3" onClick={handleSmartFill} disabled={isSmartFilling}>
+          {isSmartFilling ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <WandSparkles aria-hidden="true" />} {isSmartFilling ? "Filling…" : "Smart fill"}
+        </Button>
+        <AlertDialog open={confirmingSmartFill} onOpenChange={setConfirmingSmartFill}>
+          <AlertDialogContent>
+            <AlertDialogHeader><AlertDialogTitle>Replace title and artist?</AlertDialogTitle><AlertDialogDescription>Smart fill will replace what you&apos;ve typed in Title and Artist with details from the YouTube link.</AlertDialogDescription></AlertDialogHeader>
+            <AlertDialogFooter><AlertDialogCancel>Keep my text</AlertDialogCancel><AlertDialogAction onClick={() => void runSmartFill()}>Replace with Smart fill</AlertDialogAction></AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
       {feedback ? <p role="status" className="sm:col-span-2 text-sm text-destructive">{feedback}</p> : null}
       <div className="flex flex-wrap gap-3 sm:col-span-2">
@@ -176,7 +227,10 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
           <span className="font-display text-lg font-medium text-primary">{modeLabel}</span>
         </span>
         <div className="min-w-0">
-          <p className="break-words font-medium text-foreground">{song.songTitle}</p>
+          <div className="min-w-0">
+            <p className="break-words font-medium text-foreground">{song.songTitle}</p>
+            {song.artist ? <p className="break-words text-sm text-muted-foreground">{song.artist}</p> : null}
+          </div>
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">

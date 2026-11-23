@@ -57,6 +57,7 @@ describe("SaveAnalysisResult", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save to library" }));
     await waitFor(() => expect(repositoryMocks.createSavedSong).toHaveBeenCalledWith({
       songTitle: "Test analysis",
+      artist: null,
       keyTonic: "F",
       mode: "Minor",
       sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
