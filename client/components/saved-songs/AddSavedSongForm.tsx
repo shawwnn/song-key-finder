@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +60,7 @@ export function AddSavedSongForm({ userId, onSaved }: { userId: string; onSaved?
       setValues(initialValues);
       setErrors({});
       setFeedback("Song saved to your library.");
+      toast.success(`${parsed.data.songTitle} added`);
       onSaved?.();
     } catch (error) {
       if (error instanceof SavedSongsUnavailableError) {

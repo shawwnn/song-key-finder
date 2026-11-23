@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ExternalLink, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import {
   AlertDialog,
@@ -74,6 +75,7 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
     try {
       await updateSavedSong(song.id, parsed.data);
       await queryClient.invalidateQueries({ queryKey: ["saved-songs"] });
+      toast.success(`${parsed.data.songTitle} updated`);
       onDone();
     } catch (error) {
       if (error instanceof SavedSongsUnavailableError) {
@@ -137,6 +139,7 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
     try {
       await deleteSavedSong(song.id);
       await queryClient.invalidateQueries({ queryKey: ["saved-songs", userId] });
+      toast.success(`${song.songTitle} deleted`);
     } catch {
       setDeleteError("We could not delete your song. Try again.");
     } finally {
@@ -148,15 +151,24 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
     return <li className="border-b border-border py-5 last:border-b-0"><EditSongForm song={song} onDone={() => setIsEditing(false)} /></li>;
   }
 
+  const modeLabel = song.mode === "Major" ? "Maj" : "Min";
+
   return (
-    <li className="flex flex-col gap-3 border-b border-border py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p className="font-medium text-foreground">{song.songTitle}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{song.keyTonic} {song.mode}</p>
-        {song.sourceUrl ? <a href={song.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">YouTube link <ExternalLink className="size-3" aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a> : null}
-        {deleteError ? <p role="status" className="mt-2 text-sm text-destructive">{deleteError}</p> : null}
+    <li className="flex flex-col gap-3 border-b border-border py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="flex shrink-0 items-baseline gap-2" aria-label={`${song.keyTonic} ${song.mode}`}>
+          <span className="font-display text-2xl font-semibold leading-none tracking-tight text-primary">
+            {song.keyTonic.charAt(0)}
+            {song.keyTonic.length > 1 ? song.keyTonic.slice(1) : null}
+          </span>
+          <span className="font-display text-lg font-medium text-primary">{modeLabel}</span>
+        </span>
+        <div className="min-w-0">
+          <p className="break-words font-medium text-foreground">{song.songTitle}</p>
+        </div>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
+        {song.sourceUrl ? <a href={song.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">YouTube <ExternalLink className="size-3" aria-hidden="true" /><span className="sr-only">link (opens in a new tab)</span></a> : null}
         <Button type="button" variant="secondary" size="sm" aria-label={`Edit ${song.songTitle}`} onClick={() => setIsEditing(true)}><Pencil aria-hidden="true" /> Edit</Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
@@ -174,6 +186,7 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
           </AlertDialogContent>
         </AlertDialog>
       </div>
+      {deleteError ? <p role="status" className="text-sm text-destructive sm:col-span-2">{deleteError}</p> : null}
     </li>
   );
 }

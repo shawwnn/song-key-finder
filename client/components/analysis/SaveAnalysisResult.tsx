@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
@@ -89,6 +90,7 @@ export function SaveAnalysisResult({ song, restored = false, onCancelRestored }:
       await createSavedSong(parsed.data, user.id);
       clearPendingSavedSong();
       await queryClient.invalidateQueries({ queryKey: ["saved-songs", user.id] });
+      toast.success(`${parsed.data.songTitle} added`);
       setFeedback("Song saved to your library.");
     } catch (error) {
       if (error instanceof SavedSongsUnavailableError) {

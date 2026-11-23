@@ -5,12 +5,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const repositoryMocks = vi.hoisted(() => ({ createSavedSong: vi.fn() }));
+const toastMocks = vi.hoisted(() => ({ success: vi.fn() }));
 
 vi.mock("@/lib/saved-songs-repository", () => ({
   createSavedSong: repositoryMocks.createSavedSong,
   SavedSongsRequestError: class SavedSongsRequestError extends Error {},
   SavedSongsUnavailableError: class SavedSongsUnavailableError extends Error {},
 }));
+vi.mock("sonner", () => ({ toast: toastMocks }));
 
 import { AddSavedSongForm } from "./AddSavedSongForm";
 
@@ -45,5 +47,6 @@ describe("AddSavedSongForm", () => {
       sourceUrl: "https://youtu.be/dQw4w9WgXcQ",
     }, "00000000-0000-4000-8000-000000000001"));
     expect(screen.getByRole("status")).toHaveTextContent("Song saved to your library.");
+    expect(toastMocks.success).toHaveBeenCalledWith("Test song added");
   });
 });

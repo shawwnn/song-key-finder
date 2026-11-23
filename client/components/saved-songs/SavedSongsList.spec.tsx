@@ -10,6 +10,7 @@ const repositoryMocks = vi.hoisted(() => ({
   listSavedSongs: vi.fn(),
   updateSavedSong: vi.fn(),
 }));
+const toastMocks = vi.hoisted(() => ({ success: vi.fn() }));
 
 vi.mock("@/lib/saved-songs-repository", () => ({
   deleteSavedSong: repositoryMocks.deleteSavedSong,
@@ -18,6 +19,7 @@ vi.mock("@/lib/saved-songs-repository", () => ({
   SavedSongsRequestError: class SavedSongsRequestError extends Error {},
   SavedSongsUnavailableError: class SavedSongsUnavailableError extends Error {},
 }));
+vi.mock("sonner", () => ({ toast: toastMocks }));
 
 import { SavedSongsList } from "./SavedSongsList";
 
@@ -56,7 +58,7 @@ describe("SavedSongsList", () => {
     repositoryMocks.listSavedSongs.mockResolvedValue([song]);
     renderList();
     expect((await screen.findAllByText("Blue in Green"))[0]).toBeInTheDocument();
-    expect(screen.getByText("D Minor")).toBeInTheDocument();
+    expect(screen.getByLabelText("D Minor")).toBeInTheDocument();
   });
 
   it("offers retry after a load failure", async () => {
@@ -82,6 +84,7 @@ describe("SavedSongsList", () => {
       mode: "Minor",
       sourceUrl: null,
     }));
+    expect(toastMocks.success).toHaveBeenCalledWith("Blue in Gold updated");
   });
 
   it("requires confirmation before deleting a saved song", async () => {
@@ -95,5 +98,6 @@ describe("SavedSongsList", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete song" }));
 
     await waitFor(() => expect(repositoryMocks.deleteSavedSong).toHaveBeenCalledWith(song.id));
+    expect(toastMocks.success).toHaveBeenCalledWith("Blue in Green deleted");
   });
 });

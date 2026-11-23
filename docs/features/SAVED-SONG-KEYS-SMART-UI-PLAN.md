@@ -1,6 +1,6 @@
 # Saved Song Keys — smart UI enhancement plan
 
-Status: planning only; no feature implementation started.
+Status: Phase 1 implemented locally; ready for review and phase-prefixed commit. Later phases remain planning-only.
 
 Reference: ignored prototype under `docs/ui-reference/song-key-finder_feat-smart-ui/`.
 
@@ -100,3 +100,13 @@ Before Phase 3, approve the Artist decision. Before Phase 2 implementation, veri
 ## Not included
 
 No audio fetching, YouTube downloading, metadata claims that imply performing-artist identity, account deletion, sharing, search, playlists, or production deployment.
+
+## Phase 1 actual result
+
+- Added named Sonner success toasts for manual add, analysis-result add, edit, and delete.
+- Updated saved rows to use the analysis key treatment: prominent tonic, purple mode abbreviation (`Maj`/`Min`), wrapping title, and grouped YouTube/Edit/Delete actions.
+- Preserved full `Major`/`Minor` labels in forms and analysis results.
+- Added Vitest configuration excluding `docs/ui-reference/**` so the ignored reference project is not treated as application tests.
+- Verification passed: `pnpm typecheck`, `pnpm test` (15 files, 56 tests), `pnpm build`, and `git diff --check`.
+- Existing production build advisory remains: client bundle is above Vite’s 500 kB guidance threshold.
+- Manual checklist: `SAVED-SONG-KEYS-PHASE1-QA-CHECKLIST.md`.
