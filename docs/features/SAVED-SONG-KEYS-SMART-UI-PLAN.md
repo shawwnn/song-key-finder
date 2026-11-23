@@ -1,6 +1,6 @@
 # Saved Song Keys — smart UI enhancement plan
 
-Status: Phases 1 and 2 committed; Phase 3 implemented locally and ready for manual review and phase-prefixed commit.
+Status: COMPLETE. See `SAVED-SONG-KEYS-FINAL-IMPLEMENTATION.md` for the current authoritative record.
 
 Reference: ignored prototype under `docs/ui-reference/song-key-finder_feat-smart-ui/`.
 
