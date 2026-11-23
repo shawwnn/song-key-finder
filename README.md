@@ -2,10 +2,12 @@
 
 SongKeyFinder is a React and Express web app that estimates the musical key and mode of a song from a public YouTube video link.
 
-The implemented journey is:
+![SongKeyFinder live showcase](docs/ui-reference/song-key-finder-showcase.jpg)
+
+The implemented journeys are:
 
 ```text
-Paste YouTube link → validate link → submit analysis → poll provider job → display estimated key
+Analyze a song → review estimated key → sign in → save key, mode, title, artist, and optional YouTube link
 ```
 
 ## What the app currently does
@@ -24,6 +26,14 @@ Paste YouTube link → validate link → submit analysis → poll provider job �
 - Shows understandable error titles, descriptions, and stable error codes.
 - Communicates that key detection is an estimate and may be affected by modulation, speech, noise, or complex arrangements.
 - Uses opaque SongKeyFinder analysis tokens instead of exposing Magic Chords job IDs to the browser.
+- Lets signed-in users save, edit, and delete their own song-key records.
+- Stores an optional artist field and optional YouTube URL; a URL is not required to remember a key.
+- Provides Google sign-in through Supabase Auth.
+- Protects saved records with Supabase Row Level Security so users can access only their own library rows.
+- Shows success feedback for saved-song actions and keeps the detected tonic and mode visually prominent.
+- Previews YouTube titles on saved links using the public oEmbed endpoint, with session-only browser caching and no audio fetch.
+- Provides Smart Fill for title and channel name from a YouTube link, with an accessible replacement confirmation when existing text would be replaced.
+- Uses a responsive navigation menu below 640px and a four-step homepage explanation of the saved-key journey.
 
 ## Processing experience
 
@@ -96,6 +106,7 @@ Returns the current processing state or the completed mapped analysis. Provider 
 - Lucide React icons
 - Express 5
 - Zod server-side validation
+- Supabase Auth and Postgres with Row Level Security
 - Vitest tests
 
 ```text
@@ -129,7 +140,17 @@ Environment configuration is documented in `.env.example`:
 ```env
 ANALYSIS_PROVIDER=magic-chords
 MAGIC_CHORDS_API_BASE=https://magic-chords.dev/api/v1
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 ```
+
+Only the Supabase URL and publishable key belong in the browser build. Database passwords, secret keys, and service-role keys must never be placed in frontend environment variables.
+
+## Demo access
+
+Select **Sign in** and authenticate with Google. The current demo uses Google OAuth test-user access, so an employer's Google account must be added as an approved test user before it can sign in. Never share a personal Google password or Supabase secret.
+
+After signing in, open **Analyze** to process a song, then save the detected title, artist, key, mode, and optional YouTube link. Open **Saved Songs** to edit or delete records. Saved data is private to the signed-in account through Supabase RLS.
 
 Set `ANALYSIS_PROVIDER=mock` only for local tests or development scenarios that should not call the external provider. Magic Chords is the default provider when the setting is omitted.
 
@@ -138,7 +159,7 @@ Set `ANALYSIS_PROVIDER=mock` only for local tests or development scenarios that 
 The implemented project currently verifies with:
 
 - TypeScript check passing.
-- 23 automated tests passing.
+- 72 automated tests passing across 18 test files.
 - Client and server production builds passing.
 - `git diff --check` passing.
 - A manual real-YouTube smoke test completing successfully through Magic Chords.
@@ -148,8 +169,6 @@ The implemented project currently verifies with:
 The current implementation does not include:
 
 - File upload or local MP3/WAV analysis.
-- User accounts, login, or authentication.
-- Saved songs or a song library.
 - Chord display or chord detection as a user-facing feature.
 - BPM display or BPM detection as a user-facing feature.
 - Transposition tools.

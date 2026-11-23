@@ -11,7 +11,9 @@ node_modules
 dist
 dist-ssr
 *.local
-docs/ui-reference/
+docs/ui-reference/*
+!docs/ui-reference/
+!docs/ui-reference/song-key-finder-showcase.jpg
 
 # Editor directories and files
 .vscode/*
