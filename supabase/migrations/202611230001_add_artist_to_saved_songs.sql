@@ -1,5 +1,5 @@
 alter table public.saved_songs
-  add column artist text check (
+  add column if not exists artist text check (
     artist is null
     or (
       artist = btrim(artist)
