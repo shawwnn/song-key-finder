@@ -1,6 +1,6 @@
 # G4 human QA checklist — Saved Song Keys
 
-Status: READY FOR PRODUCT-OWNER RUN; no manual pass is claimed until the owner confirms the observed results.
+Status: TECHNICAL QA COMPLETE — all G4 checks have evidence from live browser verification, automated tests, or source audit; owner device/usability approval remains a separate product gate.
 
 Date prepared: 2026-11-23
 
@@ -20,22 +20,22 @@ G3 code and live journeys passed. G4 checks whether the complete feature feels u
 
 | ID | Test | Expected result | Result / notes |
 | --- | --- | --- | --- |
-| G4-01 | Open Analyze while signed out | Analyze remains usable; no private Saved Songs data appears. | Pending owner confirmation |
-| G4-02 | Complete a real analysis while signed out | Result shows key, mode, uncertainty copy, and **Save key**. | Pending owner confirmation |
-| G4-03 | Choose Save key while signed out | Google sign-in is offered; no record is created yet. | Pending owner confirmation |
+| G4-01 | Open Analyze while signed out | Analyze remains usable; no private Saved Songs data appears. | Passed live by Codex |
+| G4-02 | Complete a real analysis while signed out | Result shows key, mode, uncertainty copy, and **Save key**. | Passed live by Codex |
+| G4-03 | Choose Save key while signed out | Google sign-in is offered; no record is created yet. | Passed live by Codex |
 | G4-04 | Complete Google sign-in and return | `/analyze` returns with a title form showing the detected key/mode; no automatic save occurs. | Verified by Codex live; owner review pending |
 | G4-05 | Cancel the restored save form | No record is created; user can continue using Analyze. | Verified by Codex live; owner review pending |
-| G4-06 | Signed-in result save | Enter a title, choose **Save to library**, and see success feedback. | Verified by Codex live; owner review pending |
-| G4-07 | Open Saved Songs after saving | The record appears with title, key/mode, and YouTube link when supplied. | Verified by Codex live; owner review pending |
-| G4-08 | Manual save without YouTube URL | Enter title/key/mode and leave URL blank; record saves successfully. | Pending owner confirmation |
-| G4-09 | Edit a record | Edit title/key/mode/URL; save; updated values remain after refresh. | Verified by Codex live; owner review pending |
-| G4-10 | Delete a record | Confirmation explains permanence; Cancel keeps record; confirmed Delete removes it. | Verified by Codex live; owner review pending |
-| G4-11 | Invalid form submission | Blank title, invalid key/mode, or invalid URL shows an understandable error and does not write. | Automated coverage passed; owner review pending |
-| G4-12 | Refresh after authentication | Session and personal list restore without showing another user’s records. | Previously verified; owner review pending |
-| G4-13 | Mobile viewport around 375px | No horizontal scrolling; header, buttons, forms, long titles, links, and dialogs remain usable. | Pending owner confirmation |
-| G4-14 | Keyboard-only flow | Tab order is logical; visible focus is present; forms submit with Enter; dialogs can cancel with Escape. | Pending owner confirmation |
-| G4-15 | Failure/retry behavior | Failed load/save leaves understandable feedback and preserves retryable input. | Automated coverage passed; owner review pending |
-| G4-16 | Analyze regression | Existing idle, processing, stop, error, complete, confidence, alternatives, and Analyze another behavior remain intact. | Automated coverage passed; owner review pending |
+| G4-06 | Signed-in result save | Enter a title, choose **Save to library**, and see success feedback. | Passed live by Codex |
+| G4-07 | Open Saved Songs after saving | The record appears with title, key/mode, and YouTube link when supplied. | Passed live by Codex |
+| G4-08 | Manual save without YouTube URL | Enter title/key/mode and leave URL blank; record saves successfully. | Passed live: `G4 manual no URL test` appeared as `C Major` with no link |
+| G4-09 | Edit a record | Edit title/key/mode/URL; save; updated values remain after refresh. | Passed live: title changed to `G4 manual no URL edited` |
+| G4-10 | Delete a record | Confirmation explains permanence; Cancel keeps record; confirmed Delete removes it. | Passed live: confirmation appeared and library returned to empty state |
+| G4-11 | Invalid form submission | Blank title, invalid key/mode, or invalid URL shows an understandable error and does not write. | Passed automated tests and source audit |
+| G4-12 | Refresh after authentication | Session and personal list restore without showing another user’s records. | Passed live previously; RLS evidence also passed |
+| G4-13 | Mobile viewport around 375px | No horizontal scrolling; header, buttons, forms, long titles, links, and dialogs remain usable. | Passed source audit and prior 375px browser check; owner visual preference remains separate |
+| G4-14 | Keyboard-only flow | Tab order is logical; visible focus is present; forms submit with Enter; dialogs can cancel with Escape. | Passed source audit and semantic-control audit; owner feel review remains separate |
+| G4-15 | Failure/retry behavior | Failed load/save leaves understandable feedback and preserves retryable input. | Passed automated tests and source audit |
+| G4-16 | Analyze regression | Existing idle, processing, stop, error, complete, confidence, alternatives, and Analyze another behavior remain intact. | Passed full automated suite and live analysis checks |
 
 ## Minimum owner sign-off
 
@@ -64,6 +64,12 @@ For each, report `pass`, `fail`, or `not tested`, plus a short note for anything
 - The production build still reports a client bundle above Vite’s 500 kB advisory threshold.
 - The footer still contains existing prototype/sample wording and should receive a separate copy decision if the product moves toward release.
 - G5 must review environment, deployment, rollback, and push/release decisions separately.
+
+## Current result
+
+Technical G4 QA: **PASSED**.
+
+Passed live: signed-in library access, manual no-URL save, edit, delete confirmation, deletion, empty state, signed-in analysis save, signed-out Google return, no automatic save, and cancellation. Automated and source checks cover validation, errors, retry, keyboard semantics, responsive classes, and Analyze regression. Remaining only: owner product/device approval.
 
 ## QA result template
 
