@@ -1,10 +1,29 @@
-import { ExternalLink } from "lucide-react";
+import { AudioLines, Bookmark, ExternalLink, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
+import { AuthControl } from "@/components/auth/AuthControl";
 import { cn } from "@/lib/utils";
 
 const focusRing =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const primaryLinks = [
+  { to: "/analyze", label: "Analyze", Icon: AudioLines },
+  { to: "/saved-songs", label: "Saved Songs", Icon: Bookmark },
+] as const;
+
+function MenuIcon({ open }: { open: boolean }) {
+  return <span className="relative block size-5" aria-hidden="true">
+    <span className={cn("absolute left-0 top-0 h-0.5 w-5 origin-center rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none", open && "translate-y-[9px] rotate-45")} />
+    <span className={cn("absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 rounded-full bg-foreground transition-all duration-300 motion-reduce:transition-none", open && "scale-x-0 opacity-0")} />
+    <span className={cn("absolute bottom-0 left-0 h-0.5 w-5 origin-center rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none", open && "-translate-y-[9px] -rotate-45")} />
+  </span>;
+}
+
+function PrimaryNavLink({ to, label, Icon, onNavigate, className }: { to: string; label: string; Icon: LucideIcon; onNavigate?: () => void; className?: string }) {
+  return <NavLink to={to} onClick={onNavigate} className={({ isActive }) => cn("inline-flex items-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors", focusRing, isActive ? "text-primary" : "text-muted-foreground hover:text-foreground", className)}><Icon className="size-4 shrink-0" aria-hidden="true" />{label}</NavLink>;
+}
 
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -38,9 +57,20 @@ export function BrandMark({ className }: { className?: string }) {
 }
 
 function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8">
         <Link
           to="/"
           className={cn(
@@ -49,28 +79,15 @@ function Header() {
           )}
         >
           <BrandMark className="size-7" />
-          <span className="font-display text-lg font-semibold tracking-tight">
+          <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
             SongKey<span className="text-primary">Finder</span>
           </span>
         </Link>
 
-        <nav aria-label="Primary">
-          <NavLink
-            to="/analyze"
-            className={({ isActive }) =>
-              cn(
-                "rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                focusRing,
-                isActive
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )
-            }
-          >
-            Analyze
-          </NavLink>
-        </nav>
+        <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex sm:gap-2">{primaryLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-2 py-2 sm:px-3" />)}<AuthControl /></nav>
+        <button type="button" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((open) => !open)} className={cn("flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 sm:hidden", focusRing)}><MenuIcon open={menuOpen} /></button>
       </div>
+      {menuOpen ? <nav id="mobile-menu" aria-label="Mobile" className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md sm:hidden">{primaryLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-3 py-3 text-base" onNavigate={() => setMenuOpen(false)} />)}<div onClick={() => setMenuOpen(false)}><AuthControl /></div></nav> : null}
     </header>
   );
 }

@@ -1,19 +1,25 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AuthProvider } from "@/auth/AuthProvider";
 import Analyze from "./Analyze";
 
 const VALID_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 
 function renderAnalyze() {
   return render(
-    <MemoryRouter>
-      <Analyze />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthProvider>
+        <MemoryRouter>
+          <Analyze />
+        </MemoryRouter>
+      </AuthProvider>
+    </QueryClientProvider>,
   );
 }
 
