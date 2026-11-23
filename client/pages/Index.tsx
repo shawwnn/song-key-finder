@@ -22,6 +22,11 @@ const STEPS = [
     description:
       "Read the detected key and mode, with a reminder that key detection can be ambiguous.",
   },
+  {
+    title: "Save the key",
+    description:
+      "Sign in to keep the song title, key, mode, and optional YouTube link in your personal library.",
+  },
 ];
 
 export default function Index() {
@@ -96,9 +101,9 @@ export default function Index() {
             id="how-it-works"
             className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
           >
-            Three steps from link to key
+            Four steps from link to saved key
           </h2>
-          <ol className="mt-12 grid gap-5 md:grid-cols-3">
+          <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, index) => (
               <li
                 key={step.title}
