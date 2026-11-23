@@ -7,10 +7,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { KEY_MODES, KEY_TONICS, savedSongInputSchema } from "@/lib/saved-song";
+import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import {
   createSavedSong,
-  SavedSongsRequestError,
-  SavedSongsUnavailableError,
 } from "@/lib/saved-songs-repository";
 import { fetchYouTubeMetadata } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
@@ -106,13 +105,7 @@ export function AddSavedSongForm({ userId, onSaved }: { userId: string; onSaved?
       toast.success(`${parsed.data.songTitle} added`);
       onSaved?.();
     } catch (error) {
-      if (error instanceof SavedSongsUnavailableError) {
-        setFeedback("Saved Songs is not configured in this environment yet.");
-      } else if (error instanceof SavedSongsRequestError) {
-        setFeedback("We could not save your song. Try again.");
-      } else {
-        setFeedback("We could not save your song. Check the details and try again.");
-      }
+      setFeedback(savedSongErrorFeedback(error));
     } finally {
       setIsSaving(false);
     }

@@ -12,10 +12,9 @@ import {
   storePendingSavedSong,
 } from "@/lib/pending-saved-song";
 import { savedSongInputSchema, type KeyMode, type KeyTonic } from "@/lib/saved-song";
+import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import {
   createSavedSong,
-  SavedSongsRequestError,
-  SavedSongsUnavailableError,
 } from "@/lib/saved-songs-repository";
 
 export interface AnalysisSongToSave {
@@ -93,13 +92,7 @@ export function SaveAnalysisResult({ song, restored = false, onCancelRestored }:
       toast.success(`${parsed.data.songTitle} added`);
       setFeedback("Song saved to your library.");
     } catch (error) {
-      if (error instanceof SavedSongsUnavailableError) {
-        setFeedback("Saved Songs is not configured in this environment yet.");
-      } else if (error instanceof SavedSongsRequestError) {
-        setFeedback("We could not save your song. Try again.");
-      } else {
-        setFeedback("We could not save your song. Check the details and try again.");
-      }
+      setFeedback(savedSongErrorFeedback(error));
     } finally {
       setIsSaving(false);
     }

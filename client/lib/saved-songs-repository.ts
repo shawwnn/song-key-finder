@@ -21,7 +21,7 @@ export class SavedSongsUnavailableError extends Error {
 }
 
 export class SavedSongsRequestError extends Error {
-  constructor(message = "The saved-song request failed.") {
+  constructor(message = "The saved-song request failed.", public readonly code?: string) {
     super(message);
     this.name = "SavedSongsRequestError";
   }
@@ -42,7 +42,7 @@ export async function listSavedSongs(): Promise<SavedSong[]> {
     .select(SELECT_COLUMNS)
     .order("created_at", { ascending: false });
 
-  if (error) throw new SavedSongsRequestError();
+  if (error) throw new SavedSongsRequestError(undefined, error.code);
   return mapRows(data);
 }
 
@@ -58,7 +58,7 @@ export async function createSavedSong(
     .select(SELECT_COLUMNS)
     .single();
 
-  if (error || !data) throw new SavedSongsRequestError();
+  if (error || !data) throw new SavedSongsRequestError(undefined, error?.code);
   return fromSavedSongRow(data as SavedSongRow);
 }
 
@@ -81,7 +81,7 @@ export async function updateSavedSong(
     .select(SELECT_COLUMNS)
     .single();
 
-  if (error || !data) throw new SavedSongsRequestError();
+  if (error || !data) throw new SavedSongsRequestError(undefined, error?.code);
   return fromSavedSongRow(data as SavedSongRow);
 }
 
@@ -93,7 +93,7 @@ export async function deleteSavedSong(id: string): Promise<void> {
     .eq("id", validId)
     .select("id")
     .maybeSingle();
-  if (error || !data) throw new SavedSongsRequestError();
+  if (error || !data) throw new SavedSongsRequestError(undefined, error?.code);
 }
 
 function toRowInput(input: SavedSongInput, userId: string) {

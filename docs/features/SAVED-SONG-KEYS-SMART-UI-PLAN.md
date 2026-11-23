@@ -103,6 +103,23 @@ No audio fetching, YouTube downloading, metadata claims that imply performing-ar
 
 ## Phase 3 actual result
 
+### Save regression correction — specification and plan
+
+- Reproduced: Analyze form normalizes omitted Artist to `null`; the real repository revalidates that value and throws a Zod error before inserting. Prior claims of a missing hosted column were unverified. Earlier component tests mocked the repository and missed this boundary.
+- Fix: accept nullable Artist while retaining trimming and the 200-character limit. Keep validation in both form and repository.
+- Diagnostics: preserve safe database codes and show actionable validation, permissions/session, schema, network, and unknown-error messages without dumping raw database messages, tokens, row values, or stack traces.
+- Tasks: update schema; retain database codes in repository; share feedback across Analyze/Add/Edit; add a real-repository Analyze integration test with mocked Supabase transport; run typecheck, full tests, build, and diff check.
+- Acceptance: missing/blank/null Artist survives repeated parsing and reaches insert; populated Artist remains validated; failed requests never show a success toast; visible feedback identifies the failure category and safe error code. Existing RLS and migrations remain unchanged.
+- Hosted writes are not proven by mocked transport tests; report that verification boundary explicitly. Phase 6 remains pending.
+
+### Save regression correction — implementation evidence
+
+- Before the fix, both new regression tests failed: repeated parsing raised `Invalid input: expected string, received null` at `artist`; the Analyze form displayed the exact reported generic failure. No hosted request was needed to reproduce it.
+- Changed Artist input to accept `null`, omitted, blank, and trimmed text; invalid types and values over 200 characters remain rejected. This also repairs Add/Edit saves without Artist, which use the same double-validation path.
+- Repository errors now retain safe database codes. Analyze/Add/Edit feedback uses controlled messages with field/category or database codes; raw database messages, row contents, unexpected exception messages, and stack traces are not rendered or logged.
+- Added Analyze tests through the real repository with mocked Supabase transport covering successful null-Artist insert, schema errors, permission errors, constraint errors, network exceptions, preserved input for retry, and absence of success toasts on failure. Earlier repository-mocked component tests alone could not detect this bug.
+- Verification: `pnpm typecheck` passed; `pnpm test` passed (18 files, 72 tests); `pnpm build` passed with the existing bundle-size/npm-config advisories. Hosted Supabase writes have not been verified in this correction; no schema or RLS changes were needed for the reproduced failure.
+
 - Added nullable `artist` support through migration `202611230001_add_artist_to_saved_songs.sql`, validation, types, Supabase CRUD, forms, and saved-row display.
 - Added Smart Fill to Add and Edit forms using YouTube oEmbed title and channel name, with a minimum one-second loading state.
 - Replaced browser confirmation alerts with the accessible reference-style dialog: “Keep my text” or “Replace with Smart fill”.

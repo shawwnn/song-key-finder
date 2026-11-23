@@ -19,11 +19,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { KEY_MODES, KEY_TONICS, savedSongInputSchema, type SavedSong } from "@/lib/saved-song";
+import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import {
   deleteSavedSong,
   listSavedSongs,
-  SavedSongsRequestError,
-  SavedSongsUnavailableError,
   updateSavedSong,
 } from "@/lib/saved-songs-repository";
 import { fetchYouTubeMetadata, fetchYouTubeTitle } from "@/lib/youtube-title";
@@ -118,13 +117,7 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
       toast.success(`${parsed.data.songTitle} updated`);
       onDone();
     } catch (error) {
-      if (error instanceof SavedSongsUnavailableError) {
-        setFeedback("Saved Songs is not configured in this environment yet.");
-      } else if (error instanceof SavedSongsRequestError) {
-        setFeedback("We could not update your song. Try again.");
-      } else {
-        setFeedback("We could not update your song. Check the details and try again.");
-      }
+      setFeedback(savedSongErrorFeedback(error));
     } finally {
       setIsSaving(false);
     }
