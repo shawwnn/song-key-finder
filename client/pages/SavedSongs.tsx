@@ -43,7 +43,7 @@ export default function SavedSongs() {
   }[status];
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <section className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
       <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
         {content.eyebrow}
       </p>
