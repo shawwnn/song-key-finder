@@ -1,0 +1,125 @@
+# Google OAuth and Supabase Auth Testing Safeguards
+
+This document defines the safeguards for sharing SongKeyFinder with a small group of approved testers before public release.
+
+## Purpose
+
+A public URL can be probed, abused, or overloaded. Google OAuth Testing mode and Supabase Auth protections reduce that risk, but they do not remove quotas or guarantee zero cost.
+
+## Recommended testing configuration
+
+### 1. Keep Google OAuth in Testing mode
+
+Add only approved friends as Google OAuth test users.
+
+In Google Cloud Console:
+
+```text
+Google Auth Platform → Audience → Test users
+```
+
+Testing mode limits access to approved test users. Google documents a cap of up to 100 test users, and test authorizations may expire after seven days.
+
+Testing mode is appropriate for the current private test period. Move the OAuth application to production only when public sign-in is intentionally approved.
+
+### 2. Add a SongKeyFinder application allowlist
+
+Google’s test-user list should not be the only protection. SongKeyFinder should also check the authenticated user’s email after Supabase sign-in.
+
+The intended behavior is:
+
+```text
+Google sign-in succeeds
+→ Supabase returns the authenticated user
+→ SongKeyFinder checks the email against approved tester emails
+→ Approved email: continue
+→ Unapproved email: sign out and show an access-denied message
+```
+
+The allowlist must not be hard-coded in the frontend. It should be stored in a protected server-side configuration or an approved Supabase table with appropriate access controls.
+
+Until this application-level check is implemented, share the URL only with the approved Google OAuth test users.
+
+### 3. Keep Supabase Auth rate limits enabled
+
+Do not increase Auth limits during testing. Supabase Auth uses rate limits to reduce brute-force and automated abuse.
+
+The documented default limits include approximately:
+
+- 30 sign-up/sign-in requests per five minutes per IP address.
+- 150 token requests per five minutes per IP address.
+- HTTP 429 responses when limits are exceeded.
+
+Review the current values in:
+
+```text
+Supabase Dashboard → Authentication → Rate Limits
+```
+
+The exact limits are controlled by the Supabase project configuration and should be rechecked before public release.
+
+### 4. Enable CAPTCHA protection where applicable
+
+Use Supabase-supported CAPTCHA or Cloudflare Turnstile protection for authentication flows that expose sign-up or verification endpoints. CAPTCHA helps reduce automated abuse but does not replace rate limits or an application allowlist.
+
+### 5. Enforce Row Level Security
+
+Every user-owned table, such as saved songs, must enforce ownership at the database level.
+
+The required rule is:
+
+```text
+The authenticated user may read or modify only rows whose user_id matches auth.uid().
+```
+
+Do not rely only on frontend filtering. Do not expose a Supabase service-role key in the browser or commit it to source control.
+
+### 6. Monitor Auth activity and usage
+
+During private testing, review:
+
+- Supabase Auth logs.
+- Repeated failed sign-ins.
+- Unusual IP activity.
+- Unexpected growth in authenticated users.
+- Database and project usage dashboards.
+
+Configure usage alerts when the selected Supabase plan supports them.
+
+### 7. Share privately during testing
+
+Until the application-level allowlist and production configuration are complete:
+
+- Share the link only with approved friends.
+- Keep Google OAuth in Testing mode.
+- Do not publish the link broadly.
+- Do not increase rate limits to accommodate unexpected traffic.
+- Do not expose service keys or dashboard credentials.
+
+## What these safeguards do not guarantee
+
+- Testing mode does not make Google OAuth quota-free.
+- Supabase rate limits do not guarantee zero usage or zero billing.
+- An OAuth test-user list does not replace database Row Level Security.
+- CAPTCHA does not prevent all abuse.
+- Stopping a user session does not automatically delete provider or database records.
+
+## Current project status
+
+The current application has:
+
+- Supabase Google OAuth wiring.
+- Account selection through Google’s `select_account` prompt.
+- Supabase user-specific session handling.
+- User-specific saved-song repository behavior designed around the authenticated user ID.
+
+The following safeguard is still pending before broader sharing:
+
+- Application-level allowlist enforcement for approved tester email addresses.
+
+## References
+
+- Google OAuth audience and testing guidance: https://support.google.com/cloud/answer/15549945
+- Supabase Auth rate limits: https://supabase.com/docs/guides/auth/rate-limits
+- Supabase anonymous sign-in abuse prevention: https://supabase.com/docs/guides/auth/auth-anonymous
+
