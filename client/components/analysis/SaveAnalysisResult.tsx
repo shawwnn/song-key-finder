@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -27,15 +27,20 @@ interface SaveAnalysisResultProps {
   song: AnalysisSongToSave;
   restored?: boolean;
   onCancelRestored?: () => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function SaveAnalysisResult({ song, restored = false, onCancelRestored }: SaveAnalysisResultProps) {
+export function SaveAnalysisResult({ song, restored = false, onCancelRestored, onOpenChange }: SaveAnalysisResultProps) {
   const { status, user, signInWithGoogle } = useAuth();
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(restored);
   const [title, setTitle] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
 
   function cancel() {
     clearPendingSavedSong();
