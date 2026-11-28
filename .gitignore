@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
 docs/ui-reference/*
 !docs/ui-reference/
 !docs/ui-reference/song-key-finder-showcase.jpg
@@ -27,4 +30,3 @@ docs/ui-reference/*
 *.sw?
 
 .config/
-!.env
