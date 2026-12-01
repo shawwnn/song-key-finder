@@ -113,8 +113,8 @@ The current application has:
 - Supabase user-specific session handling.
 - User-specific saved-song repository behavior designed around the authenticated user ID.
 
-The application-level allowlist enforcement is implemented on the `feature/security-auth`
-branch. The server reads `AUTH_ALLOWED_EMAILS` from runtime configuration, validates the
+The application-level allowlist enforcement is implemented on the `main` branch. The server
+reads `AUTH_ALLOWED_EMAILS` from runtime configuration, validates the
 Supabase bearer token with Supabase Auth, and compares the authenticated email against the
 normalized allowlist. The browser receives only an allow/deny response. Rejected sessions
 are signed out and shown an access-denied message.
@@ -131,8 +131,23 @@ or be committed to source control.
 - [x] Unlisted authenticated emails return `AUTH_FORBIDDEN`.
 - [x] Client signs out rejected sessions and does not expose the allowlist.
 - [x] `pnpm typecheck` passed.
-- [x] `pnpm test` passed: 72 tests.
+- [x] `pnpm test` passed: 77 tests across 19 test files.
 - [x] `pnpm build` passed.
+
+### Safari/mobile denial regression
+
+The client keeps the rejected-session state visible when Safari emits repeated empty-session
+or `SIGNED_OUT` callbacks after the allowlist rejection. The expected UI is:
+
+- The access-denied banner remains visible instead of disappearing after a brief flash.
+- The normal **Sign in** button remains available for retrying with another account.
+- **Analyze** remains available to an unauthorized visitor.
+- **Saved Songs** navigation and save actions remain hidden or unavailable for that visitor.
+
+The automated regression test covers the repeated signed-out-event race. A release check should
+still repeat the flow in a fresh mobile Safari tab (or private window) with an email that is not
+in `AUTH_ALLOWED_EMAILS`; browser-level verification should be recorded separately from the unit
+test result.
 
 This gate covers application-level access control. It does not replace Google OAuth test-user
 configuration, Supabase Auth rate limits, RLS verification, secret management, or production
