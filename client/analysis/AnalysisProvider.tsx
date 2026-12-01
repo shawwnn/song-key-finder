@@ -64,12 +64,20 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     const message =
       "If you leave this page, you will lose this analysis result. Save it first if you want to keep it.";
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!manager.current?.hasUnsavedCompletedResult()) return;
+      if (
+        window.location.pathname !== "/analyze" ||
+        !manager.current?.hasUnsavedCompletedResult()
+      )
+        return;
       event.preventDefault();
       event.returnValue = message;
     };
     const handleClick = (event: MouseEvent) => {
-      if (!manager.current?.hasUnsavedCompletedResult()) return;
+      if (
+        window.location.pathname !== "/analyze" ||
+        !manager.current?.hasUnsavedCompletedResult()
+      )
+        return;
       if (event.defaultPrevented || event.button !== 0) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -90,6 +98,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       event.stopPropagation();
       void requestLeave().then((allowed) => {
         if (!allowed) return;
+        manager.current?.stop();
         window.history.pushState({}, "", destination.href);
         window.dispatchEvent(new PopStateEvent("popstate"));
       });

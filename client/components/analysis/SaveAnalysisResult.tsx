@@ -55,6 +55,7 @@ export function SaveAnalysisResult({
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(restored);
   const [title, setTitle] = useState("");
+  const [artist, setArtist] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isSmartFilling, setIsSmartFilling] = useState(false);
@@ -103,6 +104,7 @@ export function SaveAnalysisResult({
 
     const parsed = savedSongInputSchema.safeParse({
       songTitle: title,
+      artist,
       keyTonic: song.keyTonic,
       mode: song.mode,
       sourceUrl: song.sourceUrl,
@@ -145,6 +147,7 @@ export function SaveAnalysisResult({
     try {
       const metadata = await fetchYouTubeMetadata(song.sourceUrl);
       setTitle(metadata.title);
+      setArtist(metadata.author_name ?? "");
     } catch {
       setFeedback(
         "We could not read the YouTube title. Try again or enter it manually.",
@@ -234,6 +237,20 @@ export function SaveAnalysisResult({
           {isSmartFilling ? "Filling…" : "Smart fill"}
         </Button>
       </div>
+      <div className="mt-5">
+        <Label htmlFor="analysis-song-artist">Artist</Label>
+        <Input
+          id="analysis-song-artist"
+          value={artist}
+          onChange={(event) => {
+            setArtist(event.target.value);
+            setFeedback(null);
+          }}
+          className="mt-2"
+          maxLength={200}
+          autoComplete="off"
+        />
+      </div>
       {feedback ? (
         <p role="status" className="mt-3 text-sm text-muted-foreground">
           {feedback}
@@ -262,8 +279,8 @@ export function SaveAnalysisResult({
           <DialogHeader>
             <DialogTitle>Replace song title?</DialogTitle>
             <DialogDescription>
-              Smart fill will replace the title you entered with the title from
-              the YouTube link.
+              Smart fill will replace the title and artist with details from the
+              YouTube link.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
