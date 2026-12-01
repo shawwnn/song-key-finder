@@ -468,6 +468,59 @@ Record new cases here during implementation before deciding whether they require
 | E-001 | 2026-11-25 | Server analysis tokens are stored in memory, so restart/deploy may invalidate browser-restored analyses. | Refresh restoration cannot guarantee continuity. | Treat as an explicit limitation unless durable job state is separately approved. | Open |
 | E-002 | 2026-11-25 | Provider concurrency may be shared across all SongKeyFinder users. | Two jobs per user could exceed the upstream quota. | Re-verify provider semantics before promising per-user concurrency. | Open |
 
+## UX refinement notes from browser review
+
+These notes were collected after reviewing the running feature. They are recorded for the next UI refinement slice and are not yet implemented.
+
+### Confirmed product rule
+
+- Keep one active analysis slot only. Do not introduce a second concurrent analysis slot.
+
+### Completion feedback problem
+
+The current completion feedback is too easy to miss. A generic completion toast does not make it obvious that the user can return to Analyze and inspect the finished result.
+
+Desired behavior:
+
+- Use a more attention-seeking but still accessible Sonner notification.
+- Include a clear action such as “View result” that navigates to Analyze.
+- Keep the notification short and avoid auto-saving or forced navigation.
+- Make the action keyboard accessible and screen-reader understandable.
+- Avoid relying only on a subtle navbar indicator after completion.
+
+Suggested copy:
+
+> Analysis complete — view your result on Analyze.
+
+### Result-context problem
+
+When the user opens Analyze after completion, the result needs stronger context. The result view should make it clear:
+
+- which YouTube video was analyzed;
+- the shortened or full YouTube link, with an external-link affordance;
+- the available title, if the title is already known from the submitted source or provider response;
+- that the displayed key is an estimate;
+- where the explicit Save result action is located.
+
+The product must not invent a title. If no reliable title is available, show a neutral label such as “Analyzed YouTube video” and keep the source link visible.
+
+### Navbar badge brainstorm
+
+A small navbar badge or exclamation marker was proposed as an alternative completion signal. It should remain a brainstorm item, not an approved requirement, because the current minimalist direction removes the persistent completion UI after the analysis finishes.
+
+Preferred direction: use an actionable Sonner completion notification first. Reconsider a badge only if browser review shows that the notification is still too easy to miss.
+
+### Next UX refinement acceptance criteria
+
+- [ ] Completion Sonner is visually noticeable without being disruptive.
+- [ ] Completion Sonner includes an accessible “View result” action to Analyze.
+- [ ] The result view identifies the analyzed YouTube source.
+- [ ] A reliable title is shown when available; no title is fabricated.
+- [ ] The YouTube link is visible and usable.
+- [ ] Explicit Save result remains available without automatic saving.
+- [ ] One active analysis slot remains enforced.
+- [ ] Mobile and desktop layouts remain readable without horizontal scrolling.
+
 ## Implementation change log
 
 Add dated entries as work progresses. Include files, reason, evidence, and whether the change affects an approved decision.
