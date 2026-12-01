@@ -37,6 +37,7 @@ function stateFromSession(session: Session | null): Pick<AuthContextValue, "stat
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const previousUserId = useRef<string | null>(null);
+  const deniedSession = useRef(false);
   const [authState, setAuthState] = useState<Pick<AuthContextValue, "status" | "user">>(
     supabase ? { status: "loading", user: null } : { status: "unconfigured", user: null },
   );
@@ -53,6 +54,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         previousUserId.current = nextUserId;
       }
       if (!session?.user) {
+        if (deniedSession.current) {
+          deniedSession.current = false;
+          setAuthState({ status: "accessDenied", user: null });
+          return;
+        }
         setAuthState({ status: "signedOut", user: null });
         return;
       }
@@ -65,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         if (access.allowed) setAuthState(stateFromSession(session));
         else {
+          deniedSession.current = true;
           setAuthState({ status: "accessDenied", user: null });
           await supabase.auth.signOut();
         }

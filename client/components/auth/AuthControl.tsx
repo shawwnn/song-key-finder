@@ -6,7 +6,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 
 export function AuthControl() {
-  const { status, signInWithGoogle, signOut } = useAuth();
+  const { status, user, signInWithGoogle, signOut } = useAuth();
   const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,17 +42,19 @@ export function AuthControl() {
   }
 
   if (status === "accessDenied") {
-    return (
-      <p role="alert" className="text-right text-xs text-destructive">
-        This Google account is not approved for SongKeyFinder.
-      </p>
-    );
+    return <p role="alert" className="max-w-56 text-right text-xs text-destructive">This Google account is not approved for SongKeyFinder.</p>;
   }
 
   const signedIn = status === "signedIn";
 
   return (
-    <div className="relative">
+    <div className="flex items-center gap-2">
+      {signedIn ? (
+        <div className="hidden text-right leading-tight sm:block" aria-label="Signed-in account">
+          <p className="max-w-44 truncate text-xs font-medium text-foreground">{user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? "Signed-in account"}</p>
+          <p className="max-w-44 truncate text-[11px] text-muted-foreground">{user?.email ?? ""}</p>
+        </div>
+      ) : null}
       <Button
         variant={signedIn ? "ghost" : "secondary"}
         size="sm"

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,14 +9,15 @@ const authMocks = vi.hoisted(() => ({
   signInWithGoogle: vi.fn(),
   signOut: vi.fn(),
   state: {
-    status: "signedOut" as "unconfigured" | "loading" | "signedOut" | "signedIn",
+    status: "signedOut" as "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied",
   },
+  user: null as { email?: string; user_metadata?: { full_name?: string; name?: string } } | null,
 }));
 
 vi.mock("@/auth/AuthProvider", () => ({
   useAuth: () => ({
     ...authMocks.state,
-    user: null,
+    user: authMocks.user,
     signInWithGoogle: authMocks.signInWithGoogle,
     signOut: authMocks.signOut,
   }),
@@ -33,7 +34,9 @@ function renderControl(path = "/analyze?source=header") {
 }
 
 afterEach(() => {
+  cleanup();
   authMocks.state.status = "signedOut";
+  authMocks.user = null;
   vi.clearAllMocks();
 });
 
@@ -69,9 +72,18 @@ describe("AuthControl", () => {
 
   it("signs out an authenticated user", async () => {
     authMocks.state.status = "signedIn";
+    authMocks.user = { email: "shangel.lapuz@gmail.com", user_metadata: { full_name: "Shawn Logan Angelo Lapuz" } };
     authMocks.signOut.mockResolvedValue({});
     renderControl("/");
+    expect(screen.getByText("Shawn Logan Angelo Lapuz")).toBeInTheDocument();
+    expect(screen.getByText("shangel.lapuz@gmail.com")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(authMocks.signOut).toHaveBeenCalledOnce());
+  });
+
+  it("shows an access-denied message in the navbar", () => {
+    authMocks.state.status = "accessDenied";
+    renderControl();
+    expect(screen.getByRole("alert")).toHaveTextContent("not approved");
   });
 });
