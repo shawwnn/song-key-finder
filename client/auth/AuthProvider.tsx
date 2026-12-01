@@ -55,7 +55,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (!session?.user) {
         if (deniedSession.current) {
-          deniedSession.current = false;
           setAuthState({ status: "accessDenied", user: null });
           return;
         }
@@ -80,13 +79,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
       } catch {
-        if (active) setAuthState({ status: "signedOut", user: null });
+        if (active) {
+          setAuthState(deniedSession.current ? { status: "accessDenied", user: null } : { status: "signedOut", user: null });
+        }
       }
     };
 
     void supabase.auth.getSession().then(({ data, error }) => {
       if (error) {
-        if (active) setAuthState({ status: "signedOut", user: null });
+        if (active) {
+          setAuthState(deniedSession.current ? { status: "accessDenied", user: null } : { status: "signedOut", user: null });
+        }
         return;
       }
       void applySession(data.session);
@@ -107,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ...authState,
       async signInWithGoogle(returnPath = "/saved-songs") {
         if (!supabase) return { error: "Google sign-in is not configured yet." };
+        deniedSession.current = false;
         const redirectTo = new URL(returnPath, window.location.origin).toString();
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",

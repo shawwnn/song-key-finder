@@ -79,6 +79,37 @@ describe("AuthProvider", () => {
     expect(removeQueries).toHaveBeenCalledWith({ queryKey: ["saved-songs"] });
   });
 
+  it("keeps access denied visible after repeated signed-out events", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ allowed: false, code: "AUTH_FORBIDDEN" }) }));
+    authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    authMocks.onAuthStateChange.mockImplementation((callback) => {
+      authMocks.callback = callback;
+      return { data: { subscription: { unsubscribe: authMocks.unsubscribe } } };
+    });
+    authMocks.signOut.mockResolvedValue({ error: null });
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider>
+          <AuthState />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("signedOut:none")).toBeInTheDocument());
+    const session = { user: { id: "00000000-0000-4000-8000-000000000002" }, access_token: "token" } as Session;
+    act(() => authMocks.callback?.("SIGNED_IN", session));
+
+    await waitFor(() => expect(screen.getByText("accessDenied:none")).toBeInTheDocument());
+    act(() => {
+      authMocks.callback?.("SIGNED_OUT", null);
+      authMocks.callback?.("SIGNED_OUT", null);
+    });
+
+    await waitFor(() => expect(screen.getByText("accessDenied:none")).toBeInTheDocument());
+    expect(screen.queryByText("signedOut:none")).not.toBeInTheDocument();
+  });
+
   it("unsubscribes from auth events when the provider unmounts", async () => {
     authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
     authMocks.onAuthStateChange.mockImplementation((callback) => {
