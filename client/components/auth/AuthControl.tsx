@@ -43,20 +43,20 @@ export function AuthControl() {
 
   if (status === "accessDenied") {
     return (
-      <div className="flex items-center gap-2">
-        <p role="alert" className="max-w-56 text-right text-xs text-destructive">
-          This Google account is not approved for SongKeyFinder.
-        </p>
+      <div className="flex w-full max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <Button
           variant="secondary"
           size="sm"
-          className="px-2 sm:px-3.5"
+          className="shrink-0 px-2 sm:px-3.5"
           disabled={isSubmitting}
           onClick={handleSignIn}
         >
           <LogIn aria-hidden="true" />
           {isSubmitting ? "Trying again…" : "Try again"}
         </Button>
+        <p role="alert" className="min-w-0 flex-1 text-right text-xs text-destructive">
+          This Google account is not approved for SongKeyFinder.
+        </p>
       </div>
     );
   }
@@ -64,7 +64,7 @@ export function AuthControl() {
   const signedIn = status === "signedIn";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="relative flex w-full max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
       {signedIn ? (
         <div className="hidden text-right leading-tight sm:block" aria-label="Signed-in account">
           <p className="max-w-44 truncate text-xs font-medium text-foreground">{user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? "Signed-in account"}</p>
@@ -74,7 +74,7 @@ export function AuthControl() {
       <Button
         variant={signedIn ? "ghost" : "secondary"}
         size="sm"
-        className="px-2 sm:px-3.5"
+        className="shrink-0 px-2 sm:px-3.5"
         disabled={isSubmitting}
         onClick={signedIn ? handleSignOut : handleSignIn}
       >
@@ -82,7 +82,7 @@ export function AuthControl() {
         {isSubmitting ? (signedIn ? "Signing out…" : "Signing in…") : signedIn ? "Sign out" : "Sign in"}
       </Button>
       {error ? (
-        <p role="alert" className="absolute right-0 top-full mt-2 w-56 text-right text-xs text-destructive">
+        <p role="alert" className="min-w-0 flex-1 text-right text-xs text-destructive">
           {error}
         </p>
       ) : null}
