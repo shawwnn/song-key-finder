@@ -18,7 +18,7 @@ Checks run on 2026-12-01:
 
 - `pnpm test` — passed: 77 tests across 19 test files.
 - `pnpm typecheck` — passed.
-- `pnpm security:scan` — passed: 182 repository files checked.
+- `pnpm security:scan` — passed: 183 repository files checked.
 - `pnpm build` — passed for the client and server builds.
 - Local production HTTP smoke check — `/`, `/analyze`, `/saved-songs`, and `/api/ping` responded; the manifest, service worker, offline page, and PNG icons returned the expected content types.
 
