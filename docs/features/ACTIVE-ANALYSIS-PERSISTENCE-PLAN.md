@@ -547,6 +547,7 @@ Add dated entries as work progresses. Include files, reason, evidence, and wheth
 | 2026-12-01 | Completed P3A/P3B authenticated analysis ownership and one-active-slot enforcement.                                             | `server/auth/verify-user.ts`, `server/analysis/token-store.ts`, `server/routes/analyze.ts`, route tests                                                       | `pnpm typecheck`; focused server tests (83 tests passed); fixed-width check passed; P3A and P3B were committed separately under the 200-line phase rule.                         | Anonymous requests remain allowed; authenticated tokens are user-owned.                                                    |
 | 2026-12-01 | Completed P4 app-shell status strip and connected Analyze to the application-level manager.                                     | `client/components/analysis/ActiveAnalysisStrip.tsx`, `client/components/layout/AppShell.tsx`, `client/pages/Analyze.tsx`, manager/auth-aware polling updates | `pnpm typecheck`; focused Analyze/app-shell tests (83 tests passed); `git diff --check`; fixed-width check passed.                                                               | Existing result and Saved Songs UI remain in place; completion/replacement refinements continue in P5.                     |
 | 2026-12-01 | Completed P5 replacement confirmation, completion feedback, sign-out privacy pause/resume, and existing Save-flow preservation. | `client/pages/Analyze.tsx`, `client/analysis/AnalysisProvider.tsx`, `client/analysis/analysis-manager.ts`                                                     | `pnpm typecheck`; focused manager/Analyze/app-shell tests (83 tests passed); `git diff --check`; fixed-width check passed.                                                       | Active analysis is hidden and polling pauses on identity changes; existing explicit Saved Songs handoff remains unchanged. |
+| 2026-12-02 | Completed follow-up identity visibility and authoritative elapsed-time corrections. | `client/components/auth/AuthControl.tsx`, `server/routes/analyze.ts`, `shared/api.ts`, `client/analysis/analysis-manager.ts`, `client/pages/Analyze.tsx` | `pnpm typecheck`; `pnpm test` (84 tests passed); `pnpm build`; `git diff --check`; changed-code line-width check passed; Render `/api/ping` returned successfully after `main` push. | Name/email are visible on mobile; elapsed time uses the provider-accepted `startedAt` and survives route remounts. |
 
 ## Product-owner approvals
 
@@ -761,22 +762,22 @@ Verification recorded for this refinement:
 
 ### Phase A — signed-in identity visibility
 
-- [ ] Show the signed-in user's display name and email in the account control.
-- [ ] Keep both values visible and readable in desktop and mobile layouts.
-- [ ] Preserve sign-in, sign-out, access-denied, and loading behavior.
+- [x] Show the signed-in user's display name and email in the account control.
+- [x] Keep both values visible and readable in desktop and mobile layouts.
+- [x] Preserve sign-in, sign-out, access-denied, and loading behavior.
 
 ### Phase B — authoritative analysis timer
 
-- [ ] Record `startedAt` on the server immediately after the provider accepts the job.
-- [ ] Return that timestamp with the analysis submission response.
-- [ ] Persist and restore the timestamp with the active analysis record.
-- [ ] Calculate elapsed time from `Date.now() - startedAt`, not page mount time.
-- [ ] Verify that route changes and refresh do not reset the displayed counter.
+- [x] Record `startedAt` on the server immediately after the provider accepts the job.
+- [x] Return that timestamp with the analysis submission response.
+- [x] Persist and restore the timestamp with the active analysis record.
+- [x] Calculate elapsed time from `Date.now() - startedAt`, not page mount time.
+- [x] Verify that route changes and refresh do not reset the displayed counter.
 
 ### Follow-up acceptance criteria
 
-- [ ] A signed-in user can see the expected name and email on desktop and mobile.
-- [ ] The processing counter begins at the provider-accepted job start and continues across routes.
-- [ ] No new framework, service, queue, or dependency is introduced.
-- [ ] Changed code remains human-readable and is checked for excessive line width.
-- [ ] Relevant checks pass before merge and Render deployment.
+- [x] A signed-in user can see the expected name and email on desktop and mobile.
+- [x] The processing counter begins at the provider-accepted job start and continues across routes.
+- [x] No new framework, service, queue, or dependency is introduced.
+- [x] Changed code remains human-readable and is checked for excessive line width.
+- [x] Relevant checks pass before merge and Render deployment.
