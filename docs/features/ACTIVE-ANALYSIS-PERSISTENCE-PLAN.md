@@ -193,7 +193,7 @@ The UI must also remain readable at desktop widths without horizontal scrolling.
 
 - [ ] P0 branch and plan checkpoint complete.
 - [x] P1 storage/types complete and verified.
-- [ ] P2 analysis manager complete and verified.
+- [x] P2 analysis manager complete and verified.
 - [ ] P3 server ownership and limit complete and verified.
 - [ ] P4 status strip and Analyze UI complete and verified.
 - [ ] P5 replacement, auth transitions, toasts, and saving complete and verified.
@@ -474,6 +474,7 @@ Add dated entries as work progresses. Include files, reason, evidence, and wheth
 | --- | --- | --- | --- | --- |
 | 2026-11-25 | Created living plan before implementation. | `docs/features/ACTIVE-ANALYSIS-PERSISTENCE-PLAN.md` | Repository inspection completed; no feature files changed. | Phase 0 remains open. |
 | 2026-12-01 | Completed P1 shared active-analysis types and validated browser storage boundary. | `client/lib/active-analysis.ts`, `client/lib/active-analysis-storage.ts`, focused storage tests | `pnpm typecheck`; `pnpm test -- client/lib/active-analysis-storage.spec.ts` (80 tests passed); fixed-width check passed; production code stayed under the 200-line phase budget. | No UI or API behavior changed. |
+| 2026-12-01 | Completed P2 application-level analysis manager and polling lifecycle. | `client/analysis/analysis-manager.ts`, `client/analysis/AnalysisProvider.tsx`, `client/App.tsx`, manager tests | `pnpm typecheck`; focused manager/storage tests (82 tests passed); fixed-width check passed; production code stayed under the 200-line phase budget. | Analyze UI still uses its existing local flow until a later integration phase. |
 
 ## Product-owner approvals
 

@@ -13,6 +13,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SavedSongs from "./pages/SavedSongs";
 import { registerServiceWorker } from "@/lib/register-service-worker";
+import { AnalysisProvider } from "@/analysis/AnalysisProvider";
 
 const queryClient = new QueryClient();
 
@@ -21,21 +22,23 @@ registerServiceWorker();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route element={<AppShell />}>
-              <Route path="/" element={<Index />} />
-              <Route path="/analyze" element={<Analyze />} />
-              <Route path="/saved-songs" element={<SavedSongs />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
+      <AnalysisProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route path="/" element={<Index />} />
+                <Route path="/analyze" element={<Analyze />} />
+                <Route path="/saved-songs" element={<SavedSongs />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AnalysisProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

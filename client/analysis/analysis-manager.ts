@@ -1,0 +1,143 @@
+import type { AnalysisResponse } from "@shared/api";
+
+import {
+  clearActiveAnalysis,
+  readActiveAnalysis,
+  storeActiveAnalysis,
+  type StorageLike,
+} from "@/lib/active-analysis-storage";
+import type { ActiveAnalysis } from "@/lib/active-analysis";
+
+type Listener = () => void;
+
+export class AnalysisManager {
+  private analysis: ActiveAnalysis | null = null;
+  private controller: AbortController | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly listeners = new Set<Listener>();
+
+  constructor(private readonly storage?: StorageLike) {}
+
+  getSnapshot = () => this.analysis;
+
+  subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  restore(now = Date.now()): ActiveAnalysis | null {
+    const saved = readActiveAnalysis(this.storage, now);
+    if (saved.status !== "ready") return null;
+    this.analysis = { ...saved.value, status: "processing" };
+    this.emit();
+    void this.poll(this.analysis);
+    return this.analysis;
+  }
+
+  async start(url: string, ownerUserId: string | null): Promise<ActiveAnalysis> {
+    this.stop();
+    const response = await this.request<AnalysisResponse>("/api/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    if (response.status === "failed" || !response.analysisToken) {
+      throw response.error ?? new Error("The analysis service is unavailable.");
+    }
+    const now = Date.now();
+    const analysis: ActiveAnalysis = {
+      id: createId(),
+      url,
+      status: response.status === "complete" ? "complete" : "processing",
+      analysisToken: response.analysisToken,
+      startedAt: now,
+      expiresAt: now + 2 * 60 * 60 * 1000,
+      ownerUserId,
+      response,
+    };
+    this.analysis = analysis;
+    if (analysis.status === "processing") {
+      storeActiveAnalysis(analysisToStorage(analysis), this.storage);
+      void this.poll(analysis);
+    }
+    this.emit();
+    return analysis;
+  }
+
+  stop(): void {
+    if (!this.analysis && !this.controller && !this.timer) return;
+    this.controller?.abort();
+    if (this.timer) clearTimeout(this.timer);
+    this.controller = null;
+    this.timer = null;
+    this.analysis = null;
+    clearActiveAnalysis(this.storage);
+    this.emit();
+  }
+
+  private async poll(analysis: ActiveAnalysis): Promise<void> {
+    const started = analysis.startedAt;
+    const wait = Math.floor((Date.now() - started) / 1000) < 20
+      ? 2_000
+      : Math.floor((Date.now() - started) / 1000) < 60
+        ? 4_000
+        : 8_000;
+    this.timer = setTimeout(async () => {
+      if (this.analysis?.id !== analysis.id) return;
+      try {
+        const response = await this.request<AnalysisResponse>(
+          `/api/analyze/${encodeURIComponent(analysis.analysisToken)}`,
+        );
+        if (this.analysis?.id !== analysis.id) return;
+        if (response.status === "processing") return void this.poll(analysis);
+        this.analysis = { ...analysis, status: response.status, response };
+        clearActiveAnalysis(this.storage);
+        this.emit();
+      } catch (error) {
+        if (this.analysis?.id !== analysis.id) return;
+        this.analysis = {
+          ...analysis,
+          status: "failed",
+          response: {
+            status: "failed",
+            analysisToken: analysis.analysisToken,
+            error: { code: "PROVIDER_UNAVAILABLE", message: errorMessage(error) },
+          },
+        };
+        clearActiveAnalysis(this.storage);
+        this.emit();
+      }
+    }, wait);
+  }
+
+  private async request<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
+    this.controller = new AbortController();
+    const response = await fetch(input, { ...init, signal: this.controller.signal });
+    return (await response.json()) as T;
+  }
+
+  private emit(): void {
+    this.listeners.forEach((listener) => listener());
+  }
+}
+
+function analysisToStorage(analysis: ActiveAnalysis) {
+  return {
+    id: analysis.id,
+    url: analysis.url,
+    analysisToken: analysis.analysisToken,
+    startedAt: analysis.startedAt,
+    expiresAt: analysis.expiresAt,
+    ownerUserId: analysis.ownerUserId,
+  };
+}
+
+function createId(): string {
+  return typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "The analysis service is unavailable.";
+}
