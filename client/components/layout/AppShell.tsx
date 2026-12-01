@@ -1,9 +1,16 @@
-import { AudioLines, Bookmark, ExternalLink, WifiOff, type LucideIcon } from "lucide-react";
+import {
+  AudioLines,
+  Bookmark,
+  ExternalLink,
+  WifiOff,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
+import { ActiveAnalysisStrip } from "@/components/analysis/ActiveAnalysisStrip";
 import { cn } from "@/lib/utils";
 
 const focusRing =
@@ -15,15 +22,62 @@ const primaryLinks = [
 ] as const;
 
 function MenuIcon({ open }: { open: boolean }) {
-  return <span className="relative block size-5" aria-hidden="true">
-    <span className={cn("absolute left-0 top-0 h-0.5 w-5 origin-center rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none", open && "translate-y-[9px] rotate-45")} />
-    <span className={cn("absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 rounded-full bg-foreground transition-all duration-300 motion-reduce:transition-none", open && "scale-x-0 opacity-0")} />
-    <span className={cn("absolute bottom-0 left-0 h-0.5 w-5 origin-center rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none", open && "-translate-y-[9px] -rotate-45")} />
-  </span>;
+  return (
+    <span className="relative block size-5" aria-hidden="true">
+      <span
+        className={cn(
+          "absolute left-0 top-0 h-0.5 w-5 origin-center rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none",
+          open && "translate-y-[9px] rotate-45",
+        )}
+      />
+      <span
+        className={cn(
+          "absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 rounded-full bg-foreground transition-all duration-300 motion-reduce:transition-none",
+          open && "scale-x-0 opacity-0",
+        )}
+      />
+      <span
+        className={cn(
+          "absolute bottom-0 left-0 h-0.5 w-5 origin-center rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none",
+          open && "-translate-y-[9px] -rotate-45",
+        )}
+      />
+    </span>
+  );
 }
 
-function PrimaryNavLink({ to, label, Icon, onNavigate, className }: { to: string; label: string; Icon: LucideIcon; onNavigate?: () => void; className?: string }) {
-  return <NavLink to={to} onClick={onNavigate} className={({ isActive }) => cn("inline-flex items-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors", focusRing, isActive ? "text-primary" : "text-muted-foreground hover:text-foreground", className)}><Icon className="size-4 shrink-0" aria-hidden="true" />{label}</NavLink>;
+function PrimaryNavLink({
+  to,
+  label,
+  Icon,
+  onNavigate,
+  className,
+}: {
+  to: string;
+  label: string;
+  Icon: LucideIcon;
+  onNavigate?: () => void;
+  className?: string;
+}) {
+  return (
+    <NavLink
+      to={to}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        cn(
+          "inline-flex items-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors",
+          focusRing,
+          isActive
+            ? "text-primary"
+            : "text-muted-foreground hover:text-foreground",
+          className,
+        )
+      }
+    >
+      <Icon className="size-4 shrink-0" aria-hidden="true" />
+      {label}
+    </NavLink>
+  );
 }
 
 function AccessDeniedBanner() {
@@ -31,7 +85,8 @@ function AccessDeniedBanner() {
     <div className="border-t border-destructive/20 bg-destructive/5">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <p role="alert" className="text-sm text-destructive">
-          This Google account is not approved for SongKeyFinder. Use Sign in to choose an approved account.
+          This Google account is not approved for SongKeyFinder. Use Sign in to
+          choose an approved account.
         </p>
         <AuthControl />
       </div>
@@ -103,10 +158,54 @@ function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex sm:gap-2">{visibleLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-2 py-2 sm:px-3" />)}{accessDenied ? null : <AuthControl />}</nav>
-        <button type="button" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((open) => !open)} className={cn("flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 sm:hidden", focusRing)}><MenuIcon open={menuOpen} /></button>
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-1 sm:flex sm:gap-2"
+        >
+          {visibleLinks.map((link) => (
+            <PrimaryNavLink
+              key={link.to}
+              {...link}
+              className="px-2 py-2 sm:px-3"
+            />
+          ))}
+          {accessDenied ? null : <AuthControl />}
+        </nav>
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+          className={cn(
+            "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 sm:hidden",
+            focusRing,
+          )}
+        >
+          <MenuIcon open={menuOpen} />
+        </button>
       </div>
-      {menuOpen ? <nav id="mobile-menu" aria-label="Mobile" className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md sm:hidden">{visibleLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-3 py-3 text-base" onNavigate={() => setMenuOpen(false)} />)}{accessDenied ? null : <div onClick={() => setMenuOpen(false)}><AuthControl /></div>}</nav> : null}
+      {menuOpen ? (
+        <nav
+          id="mobile-menu"
+          aria-label="Mobile"
+          className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md sm:hidden"
+        >
+          {visibleLinks.map((link) => (
+            <PrimaryNavLink
+              key={link.to}
+              {...link}
+              className="px-3 py-3 text-base"
+              onNavigate={() => setMenuOpen(false)}
+            />
+          ))}
+          {accessDenied ? null : (
+            <div onClick={() => setMenuOpen(false)}>
+              <AuthControl />
+            </div>
+          )}
+        </nav>
+      ) : null}
       {accessDenied ? <AccessDeniedBanner /> : null}
     </header>
   );
@@ -171,7 +270,8 @@ function OfflineNotice() {
       <div className="mx-auto flex max-w-6xl items-center gap-2">
         <WifiOff className="size-4 shrink-0" aria-hidden="true" />
         <span>
-          You&apos;re offline. The app shell is available, but analysis and saved-song syncing require a connection.
+          You&apos;re offline. The app shell is available, but analysis and
+          saved-song syncing require a connection.
         </span>
       </div>
     </div>
@@ -191,6 +291,7 @@ export default function AppShell() {
         Skip to content
       </a>
       <Header />
+      <ActiveAnalysisStrip />
       <OfflineNotice />
       <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col">
         <Outlet />

@@ -5,56 +5,364 @@ import type { AnalysisResponse } from "@shared/api";
 import { ErrorState } from "@/components/analysis/ErrorState";
 import { KeyResult } from "@/components/analysis/KeyResult";
 import { ProcessingIndicator } from "@/components/analysis/ProcessingIndicator";
-import { SaveAnalysisResult, type AnalysisSongToSave } from "@/components/analysis/SaveAnalysisResult";
+import {
+  SaveAnalysisResult,
+  type AnalysisSongToSave,
+} from "@/components/analysis/SaveAnalysisResult";
 import { UrlInput } from "@/components/analysis/UrlInput";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { readPendingSavedSong, clearPendingSavedSong } from "@/lib/pending-saved-song";
+import {
+  readPendingSavedSong,
+  clearPendingSavedSong,
+} from "@/lib/pending-saved-song";
 import { savedSongInputSchema } from "@/lib/saved-song";
 import { validateSongUrl } from "@/lib/validate-song-url";
 import type { MusicalKey } from "@/lib/mock-analysis";
 import { cn } from "@/lib/utils";
-import { DETECTION_NOTE, PROCESSING_NOTE, PROCESSING_STAGES } from "@/lib/analysis-copy";
+import {
+  DETECTION_NOTE,
+  PROCESSING_NOTE,
+  PROCESSING_STAGES,
+} from "@/lib/analysis-copy";
+import {
+  useActiveAnalysis,
+  useAnalysisManager,
+} from "@/analysis/AnalysisProvider";
 
 type Phase = "idle" | "processing" | "complete" | "error";
-const toMusicalKey = (key: NonNullable<AnalysisResponse["key"]>): MusicalKey => ({ tonic: key.tonic, mode: key.mode });
+const toMusicalKey = (
+  key: NonNullable<AnalysisResponse["key"]>,
+): MusicalKey => ({ tonic: key.tonic, mode: key.mode });
 
-function toSongToSave(key: NonNullable<AnalysisResponse["key"]>, sourceUrl: string): AnalysisSongToSave | null {
-  const parsed = savedSongInputSchema.safeParse({ songTitle: "Result", keyTonic: key.tonic, mode: key.mode, sourceUrl });
-  return parsed.success ? { keyTonic: parsed.data.keyTonic, mode: parsed.data.mode, sourceUrl: parsed.data.sourceUrl } : null;
+function toSongToSave(
+  key: NonNullable<AnalysisResponse["key"]>,
+  sourceUrl: string,
+): AnalysisSongToSave | null {
+  const parsed = savedSongInputSchema.safeParse({
+    songTitle: "Result",
+    keyTonic: key.tonic,
+    mode: key.mode,
+    sourceUrl,
+  });
+  return parsed.success
+    ? {
+        keyTonic: parsed.data.keyTonic,
+        mode: parsed.data.mode,
+        sourceUrl: parsed.data.sourceUrl,
+      }
+    : null;
 }
 
 export default function Analyze() {
   const { status, user } = useAuth();
-  const [url, setUrl] = useState(""); const [touched, setTouched] = useState(false); const [phase, setPhase] = useState<Phase>("idle");
-  const [result, setResult] = useState<AnalysisResponse>(); const [error, setError] = useState({ code: "ANALYSIS_FAILED", message: "We could not complete this analysis." }); const [elapsed, setElapsed] = useState(0); const [stopped, setStopped] = useState(false); const resultRef = useRef<HTMLDivElement>(null); const cancelledRef = useRef(false); const controllerRef = useRef<AbortController>();
+  const analysisManager = useAnalysisManager();
+  const activeAnalysis = useActiveAnalysis();
+  const [url, setUrl] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [result, setResult] = useState<AnalysisResponse>();
+  const [error, setError] = useState({
+    code: "ANALYSIS_FAILED",
+    message: "We could not complete this analysis.",
+  });
+  const [elapsed, setElapsed] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const cancelledRef = useRef(false);
+  const controllerRef = useRef<AbortController>();
   const [isSaveFormOpen, setIsSaveFormOpen] = useState(false);
-  const [restoredPendingSong, setRestoredPendingSong] = useState<AnalysisSongToSave>(); const [pendingSaveFeedback, setPendingSaveFeedback] = useState<string | null>(null); const restoredForUserRef = useRef<string | null>(null);
-  const validation = validateSongUrl(url); const fieldError = touched && validation.status !== "valid" ? "Enter a valid YouTube video URL." : null;
-  useEffect(() => { if (phase === "complete" || phase === "error") resultRef.current?.focus(); }, [phase]);
-  useEffect(() => { if (phase !== "processing") return; const started = Date.now(); const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000); return () => window.clearInterval(timer); }, [phase]);
+  const [restoredPendingSong, setRestoredPendingSong] =
+    useState<AnalysisSongToSave>();
+  const [pendingSaveFeedback, setPendingSaveFeedback] = useState<string | null>(
+    null,
+  );
+  const restoredForUserRef = useRef<string | null>(null);
+  const validation = validateSongUrl(url);
+  const fieldError =
+    touched && validation.status !== "valid"
+      ? "Enter a valid YouTube video URL."
+      : null;
   useEffect(() => {
-    if (status !== "signedIn" || !user || restoredForUserRef.current === user.id) return;
+    if (phase === "complete" || phase === "error") resultRef.current?.focus();
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== "processing") return;
+    const started = Date.now();
+    const timer = window.setInterval(
+      () => setElapsed(Math.floor((Date.now() - started) / 1000)),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, [phase]);
+  useEffect(() => {
+    if (
+      status !== "signedIn" ||
+      !user ||
+      restoredForUserRef.current === user.id
+    )
+      return;
     restoredForUserRef.current = user.id;
     const pending = readPendingSavedSong();
     if (pending.status === "ready") setRestoredPendingSong(pending.value);
-    if (pending.status === "expired" || pending.status === "invalid") setPendingSaveFeedback("Your pending save could not be restored. You can add the song manually in Saved Songs.");
+    if (pending.status === "expired" || pending.status === "invalid")
+      setPendingSaveFeedback(
+        "Your pending save could not be restored. You can add the song manually in Saved Songs.",
+      );
   }, [status, user]);
-  async function handleSubmit(event: FormEvent) { event.preventDefault(); setTouched(true); if (validation.status !== "valid") return; cancelledRef.current = false; setStopped(false); setPhase("processing"); setElapsed(0);
-    try { const started = Date.now(); const controller = new AbortController(); controllerRef.current = controller; const submit = await fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }), signal: controller.signal }); let response = await submit.json() as AnalysisResponse;
-      if (!submit.ok || response.status === "failed") throw response.error ?? { code: "PROVIDER_UNAVAILABLE", message: "The analysis service is temporarily unavailable." };
-      while (response.status === "processing" && !cancelledRef.current) { const seconds = Math.floor((Date.now() - started) / 1000); const wait = seconds < 20 ? 2000 : seconds < 60 ? 4000 : 8000; await new Promise((resolve) => window.setTimeout(resolve, wait)); if (cancelledRef.current) return; const poll = await fetch(`/api/analyze/${encodeURIComponent(response.analysisToken)}`, { signal: controller.signal }); response = await poll.json() as AnalysisResponse; }
-      if (cancelledRef.current) return;
-      if (response.status !== "complete" || !response.key) throw response.error ?? { code: "ANALYSIS_TIMEOUT", message: "The analysis took longer than expected. No result was produced yet." }; setResult(response); setPhase("complete");
-    } catch (caught) { if (cancelledRef.current || (caught instanceof DOMException && caught.name === "AbortError")) return; setError(typeof caught === "object" && caught && "code" in caught ? caught as { code: string; message: string } : { code: "PROVIDER_UNAVAILABLE", message: caught instanceof Error ? caught.message : "The analysis service is temporarily unavailable." }); setPhase("error"); }
+  useEffect(() => {
+    if (!activeAnalysis) return;
+    setUrl(activeAnalysis.url);
+    setElapsed(Math.floor((Date.now() - activeAnalysis.startedAt) / 1000));
+    if (activeAnalysis.status === "processing") setPhase("processing");
+    if (activeAnalysis.status === "complete" && activeAnalysis.response) {
+      setResult(activeAnalysis.response);
+      setPhase("complete");
+    }
+    if (activeAnalysis.status === "failed") {
+      setError(
+        activeAnalysis.response?.error ?? {
+          code: "PROVIDER_UNAVAILABLE",
+          message: "The analysis service is unavailable.",
+        },
+      );
+      setPhase("error");
+    }
+  }, [activeAnalysis]);
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setTouched(true);
+    if (validation.status !== "valid") return;
+    setStopped(false);
+    setPhase("processing");
+    setElapsed(0);
+    try {
+      await analysisManager.start(
+        url,
+        status === "signedIn" ? (user?.id ?? null) : null,
+      );
+    } catch (caught) {
+      setError(
+        typeof caught === "object" && caught && "code" in caught
+          ? (caught as { code: string; message: string })
+          : {
+              code: "PROVIDER_UNAVAILABLE",
+              message:
+                caught instanceof Error
+                  ? caught.message
+                  : "The analysis service is temporarily unavailable.",
+            },
+      );
+      setPhase("error");
+    }
   }
-  const stopAnalysis = () => { cancelledRef.current = true; controllerRef.current?.abort(); clearPendingSavedSong(); setRestoredPendingSong(undefined); setStopped(true); setPhase("idle"); setResult(undefined); };
-  const reset = () => { cancelledRef.current = true; controllerRef.current?.abort(); clearPendingSavedSong(); setRestoredPendingSong(undefined); setPhase("idle"); setResult(undefined); setStopped(false); };
+  const stopAnalysis = () => {
+    analysisManager.stop();
+    clearPendingSavedSong();
+    setRestoredPendingSong(undefined);
+    setStopped(true);
+    setPhase("idle");
+    setResult(undefined);
+  };
+  const reset = () => {
+    analysisManager.stop();
+    clearPendingSavedSong();
+    setRestoredPendingSong(undefined);
+    setPhase("idle");
+    setResult(undefined);
+    setStopped(false);
+  };
   const resultSong = result?.key ? toSongToSave(result.key, url) : null;
-  return <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-12 sm:px-8 sm:pt-20"><h1 className="font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">Analyze a Song</h1>
-    {phase === "idle" && <>{stopped && <p className="mt-8 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">This analysis was stopped. No result was confirmed.</p>}{restoredPendingSong ? <div className="mt-8 max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-8"><SaveAnalysisResult song={restoredPendingSong} restored onCancelRestored={() => setRestoredPendingSong(undefined)} /></div> : null}{pendingSaveFeedback ? <p role="status" className="mt-8 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">{pendingSaveFeedback} <Link to="/saved-songs" className="font-medium text-foreground underline underline-offset-4">Open Saved Songs</Link></p> : null}<form onSubmit={handleSubmit} noValidate className="mt-10 space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-8"><p className="text-sm text-muted-foreground">Paste a public YouTube link. Magic Chords will analyze it and return the estimated key. Processing can take up to two minutes.</p><div className="flex flex-col gap-4 sm:flex-row sm:items-start"><div className="min-w-0 flex-1"><UrlInput value={url} onChange={setUrl} onBlur={() => setTouched(true)} error={fieldError} helper="Use the full address of one YouTube video." /></div><Button type="submit" size="lg" disabled={validation.status !== "valid"} className="w-full sm:mt-[1.875rem] sm:w-auto">Analyze <ArrowRight aria-hidden="true" /></Button></div></form></>}
-    {phase === "processing" && (() => { const stage = [...PROCESSING_STAGES].reverse().find((item) => elapsed >= item.after) ?? PROCESSING_STAGES[0]; return <div className="mt-10 space-y-4"><ProcessingIndicator title={stage.title} description={stage.description} sourceLabel={`YouTube link · ${elapsed}s elapsed`} /><div className="flex justify-center gap-3">{elapsed >= 120 && <Button variant="secondary" onClick={() => setElapsed(120)}>Keep waiting</Button>}<Button variant="ghost" onClick={stopAnalysis}>Stop analysis</Button></div></div>; })()}
-    {phase === "error" && <div ref={resultRef} tabIndex={-1} className="mt-10 outline-hidden"><ErrorState title={error.code === "ANALYSIS_TIMEOUT" ? "Analysis is taking too long" : error.code === "RATE_LIMITED" ? "Too many analyses were requested" : error.code === "INVALID_PROVIDER_RESULT" ? "We could not produce a reliable key" : "Analysis unavailable"} description={error.message} code={error.code}><Button onClick={reset}>Try again</Button></ErrorState></div>}
-    {phase === "complete" && result?.key && <section ref={resultRef} tabIndex={-1} className="mt-10 space-y-8 rounded-2xl border border-border bg-card p-6 outline-hidden sm:p-10"><div><p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">Analysis complete</p><h2 className="mt-2 font-display text-2xl font-semibold text-foreground">Your song has been analyzed</h2><p className="mt-2 text-sm text-muted-foreground">We estimated the musical key from the audio associated with this YouTube video.</p></div><KeyResult musicalKey={toMusicalKey(result.key)} />{result.key.confidence !== undefined && <p className="text-sm text-muted-foreground">Estimated confidence: {Math.round(result.key.confidence * 100)}%</p>}{result.alternatives?.length ? <div><p className="text-sm font-medium text-foreground">Alternative possible keys</p><p className="mt-2 text-sm text-muted-foreground">{result.alternatives.map((key) => `${key.tonic} ${key.mode}`).join(" · ")}</p></div> : null}<p className="text-sm text-muted-foreground">{DETECTION_NOTE}</p>{resultSong ? <SaveAnalysisResult song={resultSong} onOpenChange={setIsSaveFormOpen} /> : <p className="text-sm text-muted-foreground">This result cannot be saved automatically. You can add it manually in Saved Songs.</p>}<div className="flex flex-col gap-3 sm:flex-row"><Button size="lg" onClick={reset} disabled={isSaveFormOpen}>Analyze another song</Button><Link to="/" className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}>Back to home</Link></div></section>}
-  </div>;
+  return (
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-12 sm:px-8 sm:pt-20">
+      <h1
+        className={cn(
+          "font-display text-4xl font-semibold tracking-tight",
+          "text-foreground sm:text-5xl",
+        )}
+      >
+        Analyze a Song
+      </h1>
+      {phase === "idle" && (
+        <>
+          {stopped && (
+            <p
+              className={cn(
+                "mt-8 rounded-lg border border-border bg-card p-4 text-sm",
+                "text-muted-foreground",
+              )}
+            >
+              This analysis was stopped. No result was confirmed.
+            </p>
+          )}
+          {restoredPendingSong ? (
+            <div className="mt-8 max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-8">
+              <SaveAnalysisResult
+                song={restoredPendingSong}
+                restored
+                onCancelRestored={() => setRestoredPendingSong(undefined)}
+              />
+            </div>
+          ) : null}
+          {pendingSaveFeedback ? (
+            <p
+              role="status"
+              className={cn(
+                "mt-8 rounded-lg border border-border bg-card p-4 text-sm",
+                "text-muted-foreground",
+              )}
+            >
+              {pendingSaveFeedback}{" "}
+              <Link
+                to="/saved-songs"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                Open Saved Songs
+              </Link>
+            </p>
+          ) : null}
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="mt-10 space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-8"
+          >
+            <p className="text-sm text-muted-foreground">
+              Paste a public YouTube link. Magic Chords will analyze it and
+              return the estimated key. Processing can take up to two minutes.
+            </p>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="min-w-0 flex-1">
+                <UrlInput
+                  value={url}
+                  onChange={setUrl}
+                  onBlur={() => setTouched(true)}
+                  error={fieldError}
+                  helper="Use the full address of one YouTube video."
+                />
+              </div>
+              <Button
+                type="submit"
+                size="lg"
+                disabled={validation.status !== "valid"}
+                className="w-full sm:mt-[1.875rem] sm:w-auto"
+              >
+                Analyze <ArrowRight aria-hidden="true" />
+              </Button>
+            </div>
+          </form>
+        </>
+      )}
+      {phase === "processing" &&
+        (() => {
+          const stage =
+            [...PROCESSING_STAGES]
+              .reverse()
+              .find((item) => elapsed >= item.after) ?? PROCESSING_STAGES[0];
+          return (
+            <div className="mt-10 space-y-4">
+              <ProcessingIndicator
+                title={stage.title}
+                description={stage.description}
+                sourceLabel={`YouTube link · ${elapsed}s elapsed`}
+              />
+              <div className="flex justify-center gap-3">
+                {elapsed >= 120 && (
+                  <Button variant="secondary" onClick={() => setElapsed(120)}>
+                    Keep waiting
+                  </Button>
+                )}
+                <Button variant="ghost" onClick={stopAnalysis}>
+                  Stop analysis
+                </Button>
+              </div>
+            </div>
+          );
+        })()}
+      {phase === "error" && (
+        <div ref={resultRef} tabIndex={-1} className="mt-10 outline-hidden">
+          <ErrorState
+            title={
+              error.code === "ANALYSIS_TIMEOUT"
+                ? "Analysis is taking too long"
+                : error.code === "RATE_LIMITED"
+                  ? "Too many analyses were requested"
+                  : error.code === "INVALID_PROVIDER_RESULT"
+                    ? "We could not produce a reliable key"
+                    : "Analysis unavailable"
+            }
+            description={error.message}
+            code={error.code}
+          >
+            <Button onClick={reset}>Try again</Button>
+          </ErrorState>
+        </div>
+      )}
+      {phase === "complete" && result?.key && (
+        <section
+          ref={resultRef}
+          tabIndex={-1}
+          className={cn(
+            "mt-10 space-y-8 rounded-2xl border border-border bg-card p-6",
+            "outline-hidden sm:p-10",
+          )}
+        >
+          <div>
+            <p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              Analysis complete
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-semibold text-foreground">
+              Your song has been analyzed
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              We estimated the musical key from the audio associated with this
+              YouTube video.
+            </p>
+          </div>
+          <KeyResult musicalKey={toMusicalKey(result.key)} />
+          {result.key.confidence !== undefined && (
+            <p className="text-sm text-muted-foreground">
+              Estimated confidence: {Math.round(result.key.confidence * 100)}%
+            </p>
+          )}
+          {result.alternatives?.length ? (
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                Alternative possible keys
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {result.alternatives
+                  .map((key) => `${key.tonic} ${key.mode}`)
+                  .join(" · ")}
+              </p>
+            </div>
+          ) : null}
+          <p className="text-sm text-muted-foreground">{DETECTION_NOTE}</p>
+          {resultSong ? (
+            <SaveAnalysisResult
+              song={resultSong}
+              onOpenChange={setIsSaveFormOpen}
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              This result cannot be saved automatically. You can add it manually
+              in Saved Songs.
+            </p>
+          )}
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button size="lg" onClick={reset} disabled={isSaveFormOpen}>
+              Analyze another song
+            </Button>
+            <Link
+              to="/"
+              className={cn(
+                buttonVariants({ variant: "secondary", size: "lg" }),
+              )}
+            >
+              Back to home
+            </Link>
+          </div>
+        </section>
+      )}
+    </div>
+  );
 }

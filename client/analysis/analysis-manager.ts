@@ -7,6 +7,7 @@ import {
   type StorageLike,
 } from "@/lib/active-analysis-storage";
 import type { ActiveAnalysis } from "@/lib/active-analysis";
+import { supabase } from "@/lib/supabase";
 
 type Listener = () => void;
 
@@ -34,7 +35,10 @@ export class AnalysisManager {
     return this.analysis;
   }
 
-  async start(url: string, ownerUserId: string | null): Promise<ActiveAnalysis> {
+  async start(
+    url: string,
+    ownerUserId: string | null,
+  ): Promise<ActiveAnalysis> {
     this.stop();
     const response = await this.request<AnalysisResponse>("/api/analyze", {
       method: "POST",
@@ -77,11 +81,12 @@ export class AnalysisManager {
 
   private async poll(analysis: ActiveAnalysis): Promise<void> {
     const started = analysis.startedAt;
-    const wait = Math.floor((Date.now() - started) / 1000) < 20
-      ? 2_000
-      : Math.floor((Date.now() - started) / 1000) < 60
-        ? 4_000
-        : 8_000;
+    const wait =
+      Math.floor((Date.now() - started) / 1000) < 20
+        ? 2_000
+        : Math.floor((Date.now() - started) / 1000) < 60
+          ? 4_000
+          : 8_000;
     this.timer = setTimeout(async () => {
       if (this.analysis?.id !== analysis.id) return;
       try {
@@ -101,7 +106,10 @@ export class AnalysisManager {
           response: {
             status: "failed",
             analysisToken: analysis.analysisToken,
-            error: { code: "PROVIDER_UNAVAILABLE", message: errorMessage(error) },
+            error: {
+              code: "PROVIDER_UNAVAILABLE",
+              message: errorMessage(error),
+            },
           },
         };
         clearActiveAnalysis(this.storage);
@@ -112,7 +120,21 @@ export class AnalysisManager {
 
   private async request<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
     this.controller = new AbortController();
-    const response = await fetch(input, { ...init, signal: this.controller.signal });
+    const session = supabase
+      ? await supabase.auth.getSession()
+      : { data: { session: null } };
+    const headers = new Headers(init?.headers);
+    if (session.data.session?.access_token) {
+      headers.set(
+        "authorization",
+        `Bearer ${session.data.session.access_token}`,
+      );
+    }
+    const response = await fetch(input, {
+      ...init,
+      headers,
+      signal: this.controller.signal,
+    });
     return (await response.json()) as T;
   }
 
@@ -139,5 +161,7 @@ function createId(): string {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "The analysis service is unavailable.";
+  return error instanceof Error
+    ? error.message
+    : "The analysis service is unavailable.";
 }

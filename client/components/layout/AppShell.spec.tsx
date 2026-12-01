@@ -22,6 +22,10 @@ vi.mock("@/components/auth/AuthControl", () => ({
   AuthControl: () => <button type="button">Sign in</button>,
 }));
 
+vi.mock("@/analysis/AnalysisProvider", () => ({
+  useActiveAnalysis: () => null,
+}));
+
 import AppShell from "./AppShell";
 
 afterEach(() => {
@@ -42,11 +46,15 @@ describe("AppShell navigation access", () => {
     );
 
     expect(screen.getAllByRole("link", { name: "Analyze" })).toHaveLength(1);
-    expect(screen.queryByRole("link", { name: "Saved Songs" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Saved Songs" }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
 
     expect(screen.getAllByRole("link", { name: "Analyze" })).toHaveLength(2);
-    expect(screen.queryByRole("link", { name: "Saved Songs" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Saved Songs" }),
+    ).not.toBeInTheDocument();
   });
 });
