@@ -219,23 +219,6 @@ export function SaveAnalysisResult({
             feedback?.startsWith("Enter a song title.") ? true : undefined
           }
         />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          className="mt-3"
-          onClick={() =>
-            title.trim() ? setConfirmingSmartFill(true) : void runSmartFill()
-          }
-          disabled={isSmartFilling}
-        >
-          {isSmartFilling ? (
-            <LoaderCircle className="animate-spin" aria-hidden="true" />
-          ) : (
-            <WandSparkles aria-hidden="true" />
-          )}{" "}
-          {isSmartFilling ? "Filling…" : "Smart fill"}
-        </Button>
       </div>
       <div className="mt-5">
         <Label htmlFor="analysis-song-artist">Artist</Label>
@@ -251,6 +234,23 @@ export function SaveAnalysisResult({
           autoComplete="off"
         />
       </div>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="mt-3"
+        onClick={() =>
+          title.trim() ? setConfirmingSmartFill(true) : void runSmartFill()
+        }
+        disabled={isSmartFilling}
+      >
+        {isSmartFilling ? (
+          <LoaderCircle className="animate-spin" aria-hidden="true" />
+        ) : (
+          <WandSparkles aria-hidden="true" />
+        )}{" "}
+        {isSmartFilling ? "Filling…" : "Smart fill"}
+      </Button>
       {feedback ? (
         <p role="status" className="mt-3 text-sm text-muted-foreground">
           {feedback}
