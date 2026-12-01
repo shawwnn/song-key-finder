@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Request, Response } from "express";
 import type { AnalysisProvider } from "../providers/types";
+import { AnalysisTokenStore } from "../analysis/token-store";
 import { createAnalyzeHandlers } from "./analyze";
 
-async function invoke(handler: (req: Request, res: Response, next: () => void) => unknown, req: Partial<Request>) {
+async function invoke(
+  handler: (req: Request, res: Response, next: () => void) => unknown,
+  req: Partial<Request>,
+) {
   let body: unknown;
   let statusCode = 200;
   const response = {
@@ -21,24 +25,49 @@ async function invoke(handler: (req: Request, res: Response, next: () => void) =
 }
 
 describe("mocked analysis API", () => {
+  const userA = {
+    status: "authenticated" as const,
+    user: { id: "00000000-0000-4000-8000-000000000001" },
+  };
+  const userB = {
+    status: "authenticated" as const,
+    user: { id: "00000000-0000-4000-8000-000000000002" },
+  };
+
   it("returns processing, then a completed result without exposing provider IDs", async () => {
-    const handlers = createAnalyzeHandlers(new (await import("../providers/mock")).MockAnalysisProvider());
-    const submit = await invoke(handlers.submit, { body: { url: "https://www.youtube.com/watch?v=abc123" } });
+    const handlers = createAnalyzeHandlers(
+      new (await import("../providers/mock")).MockAnalysisProvider(),
+    );
+    const submit = await invoke(handlers.submit, {
+      body: { url: "https://www.youtube.com/watch?v=abc123" },
+    });
     expect(submit.statusCode).toBe(202);
     expect(submit.body.status).toBe("processing");
     expect(submit.body.analysisToken).toBeTruthy();
     expect(JSON.stringify(submit.body)).not.toContain("providerJobId");
 
-    const first = await invoke(handlers.status, { params: { token: submit.body.analysisToken } });
+    const first = await invoke(handlers.status, {
+      params: { token: submit.body.analysisToken },
+    });
     expect(first.body.status).toBe("processing");
-    const second = await invoke(handlers.status, { params: { token: submit.body.analysisToken } });
+    const second = await invoke(handlers.status, {
+      params: { token: submit.body.analysisToken },
+    });
     expect(second.body.status).toBe("complete");
-    expect(second.body.key).toEqual({ tonic: "F", mode: "Minor", confidence: 0.78 });
+    expect(second.body.key).toEqual({
+      tonic: "F",
+      mode: "Minor",
+      confidence: 0.78,
+    });
   });
 
   it("rejects non-YouTube URLs", async () => {
-    const handlers = createAnalyzeHandlers(new (await import("../providers/mock")).MockAnalysisProvider());
-    const response = await invoke(handlers.submit, { body: { url: "https://example.com/song.mp3" } });
+    const handlers = createAnalyzeHandlers(
+      new (await import("../providers/mock")).MockAnalysisProvider(),
+    );
+    const response = await invoke(handlers.submit, {
+      body: { url: "https://example.com/song.mp3" },
+    });
     expect(response.statusCode).toBe(400);
     expect(response.body.error.code).toBe("INVALID_SOURCE");
   });
@@ -49,18 +78,55 @@ describe("mocked analysis API", () => {
     "https://www.youtube.com.evil.example/watch?v=abc123",
     "https://youtu.be/",
   ])("rejects unsupported or unsafe URL: %s", async (url) => {
-    const handlers = createAnalyzeHandlers(new (await import("../providers/mock")).MockAnalysisProvider());
+    const handlers = createAnalyzeHandlers(
+      new (await import("../providers/mock")).MockAnalysisProvider(),
+    );
     const response = await invoke(handlers.submit, { body: { url } });
     expect(response.statusCode).toBe(400);
     expect(response.body.error.code).toBe("INVALID_SOURCE");
   });
 
   it("maps provider failures to a stable response", async () => {
-    const handlers = createAnalyzeHandlers(new (await import("../providers/mock")).MockAnalysisProvider());
-    const submit = await invoke(handlers.submit, { body: { url: "https://youtu.be/mock-error" } });
-    const response = await invoke(handlers.status, { params: { token: submit.body.analysisToken } });
+    const handlers = createAnalyzeHandlers(
+      new (await import("../providers/mock")).MockAnalysisProvider(),
+    );
+    const submit = await invoke(handlers.submit, {
+      body: { url: "https://youtu.be/mock-error" },
+    });
+    const response = await invoke(handlers.status, {
+      params: { token: submit.body.analysisToken },
+    });
     expect(response.statusCode).toBe(200);
     expect(response.body.status).toBe("failed");
     expect(response.body.error.code).toBe("PROVIDER_UNAVAILABLE");
+  });
+
+  it("limits one active analysis per user and protects token ownership", async () => {
+    const tokens = new AnalysisTokenStore();
+    const handlers = createAnalyzeHandlers(
+      new (await import("../providers/mock")).MockAnalysisProvider(),
+      tokens,
+      async () => userA,
+    );
+    const first = await invoke(handlers.submit, {
+      body: { url: "https://youtu.be/first01" },
+    });
+    const second = await invoke(handlers.submit, {
+      body: { url: "https://youtu.be/second2" },
+    });
+    expect(first.statusCode).toBe(202);
+    expect(second.statusCode).toBe(429);
+    expect(second.body.error.code).toBe("ANALYSIS_LIMIT_REACHED");
+
+    const otherUserHandlers = createAnalyzeHandlers(
+      new (await import("../providers/mock")).MockAnalysisProvider(),
+      tokens,
+      async () => userB,
+    );
+    const forbidden = await invoke(otherUserHandlers.status, {
+      params: { token: first.body.analysisToken },
+    });
+    expect(forbidden.statusCode).toBe(403);
+    expect(forbidden.body.error.code).toBe("AUTH_FORBIDDEN");
   });
 });
