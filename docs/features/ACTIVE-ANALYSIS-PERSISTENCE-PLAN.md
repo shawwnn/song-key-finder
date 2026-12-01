@@ -175,7 +175,8 @@ The UI must also remain readable at desktop widths without horizontal scrolling.
 | P0 | Branch, PRD, contract, and implementation checklist | 0 lines | Plan reviewed and branch verified |
 | P1 | Shared analysis types and validated browser-storage utility | ≤200 lines | Pure unit tests pass; no UI behavior changed |
 | P2 | Application-level analysis manager and polling lifecycle | ≤200 lines | One active record, route persistence, cleanup tests |
-| P3 | Server ownership, token association, and active-slot enforcement | ≤200 lines | Auth, isolation, expiry, and provider-busy tests |
+| P3A | Server auth verification and token ownership primitives | ≤200 lines | Auth verifier and token-store tests |
+| P3B | Analyze-route ownership and active-slot enforcement | ≤200 lines | Isolation, expiry, limit, and provider-busy tests |
 | P4 | App-shell status strip and Analyze-page active state | ≤200 lines | Responsive/accessibility review and UI tests |
 | P5 | Replacement, sign-out/resume, completion toast, and Save handoff | ≤200 lines | End-to-end state transitions and Saved Songs regression tests |
 | P6 | Hardening, documentation evidence, and release review | ≤200 lines | Full checks, diff review, limitations, approval |
@@ -194,7 +195,8 @@ The UI must also remain readable at desktop widths without horizontal scrolling.
 - [ ] P0 branch and plan checkpoint complete.
 - [x] P1 storage/types complete and verified.
 - [x] P2 analysis manager complete and verified.
-- [ ] P3 server ownership and limit complete and verified.
+- [ ] P3A server auth and token ownership primitives complete and verified.
+- [ ] P3B analyze-route ownership and active limit complete and verified.
 - [ ] P4 status strip and Analyze UI complete and verified.
 - [ ] P5 replacement, auth transitions, toasts, and saving complete and verified.
 - [ ] P6 full verification and product-owner approval complete.
