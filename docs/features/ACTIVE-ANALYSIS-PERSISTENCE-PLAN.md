@@ -142,6 +142,63 @@ Not included unless separately approved:
 
 Never mark a phase complete without recording the commands, tests, manual checks, limitations, and product-owner approval where applicable.
 
+## Implementation delivery plan
+
+### Working branch
+
+`codex/active-analysis-persistence`
+
+The branch is created from the current `main` baseline. This planning checkpoint does not implement the feature UI or API behavior.
+
+### Small-phase rule
+
+Each implementation phase must change no more than approximately 200 production-code lines. Documentation, tests, and generated files are tracked separately, but a phase should still remain small enough for a human reviewer to understand in one sitting.
+
+If a phase would exceed the limit, stop at the phase boundary and split the work before editing further. Do not compress code unnaturally just to meet the line budget.
+
+### Desktop readability rule
+
+All new or substantially edited code must use fixed, reviewable line widths:
+
+- target maximum: 100 characters per source line;
+- no intentionally unbounded JSX, object literals, or chained expressions;
+- wrap JSX props and conditional rendering across readable lines;
+- preserve two-space indentation and the repository’s Prettier conventions;
+- verify long-line compliance before each phase commit.
+
+The UI must also remain readable at desktop widths without horizontal scrolling. The status strip may wrap on small screens, but desktop layouts should use bounded containers and predictable spacing.
+
+### Phase breakdown
+
+| Phase | Scope | Production-code budget | Exit gate |
+| --- | --- | ---: | --- |
+| P0 | Branch, PRD, contract, and implementation checklist | 0 lines | Plan reviewed and branch verified |
+| P1 | Shared analysis types and validated browser-storage utility | ≤200 lines | Pure unit tests pass; no UI behavior changed |
+| P2 | Application-level analysis manager and polling lifecycle | ≤200 lines | One active record, route persistence, cleanup tests |
+| P3 | Server ownership, token association, and active-slot enforcement | ≤200 lines | Auth, isolation, expiry, and provider-busy tests |
+| P4 | App-shell status strip and Analyze-page active state | ≤200 lines | Responsive/accessibility review and UI tests |
+| P5 | Replacement, sign-out/resume, completion toast, and Save handoff | ≤200 lines | End-to-end state transitions and Saved Songs regression tests |
+| P6 | Hardening, documentation evidence, and release review | ≤200 lines | Full checks, diff review, limitations, approval |
+
+### Phase sequencing rules
+
+1. Complete and review each phase before starting the next.
+2. Keep each phase in a separate commit unless a product owner approves combining them.
+3. Run focused tests after every phase and the full suite at P6.
+4. Do not change the public API contract silently; update `shared/api.ts` and this plan together.
+5. Do not begin P3 until the server-side authentication and ownership approach is confirmed in code review.
+6. Do not add durable storage, queues, workers, or provider cancellation as a workaround for a failed phase.
+
+### Phase implementation checklist
+
+- [ ] P0 branch and plan checkpoint complete.
+- [ ] P1 storage/types complete and verified.
+- [ ] P2 analysis manager complete and verified.
+- [ ] P3 server ownership and limit complete and verified.
+- [ ] P4 status strip and Analyze UI complete and verified.
+- [ ] P5 replacement, auth transitions, toasts, and saving complete and verified.
+- [ ] P6 full verification and product-owner approval complete.
+
 ## Phase 0 — Product and architecture decisions
 
 Phase 0 is intentionally being answered one question at a time. Pending questions should remain pending until the product owner answers them.
