@@ -8,6 +8,7 @@ import {
 } from "@/lib/active-analysis-storage";
 import type { ActiveAnalysis } from "@/lib/active-analysis";
 import { supabase } from "@/lib/supabase";
+import { fetchYouTubeTitle } from "@/lib/youtube-title";
 
 type Listener = () => void;
 
@@ -72,6 +73,7 @@ export class AnalysisManager {
       void this.poll(analysis);
     }
     this.emit();
+    if (analysis.status === "complete") void this.loadTitle(analysis);
     return analysis;
   }
 
@@ -114,6 +116,7 @@ export class AnalysisManager {
         this.analysis = { ...analysis, status: response.status, response };
         clearActiveAnalysis(this.storage);
         this.emit();
+        if (response.status === "complete") void this.loadTitle(this.analysis);
       } catch (error) {
         if (this.analysis?.id !== analysis.id) return;
         this.analysis = {
@@ -132,6 +135,20 @@ export class AnalysisManager {
         this.emit();
       }
     }, wait);
+  }
+
+  private async loadTitle(analysis: ActiveAnalysis): Promise<void> {
+    try {
+      const title = await fetchYouTubeTitle(analysis.url);
+      if (this.analysis?.id !== analysis.id) return;
+      this.analysis = { ...this.analysis, title };
+      if (this.analysis.status === "processing") {
+        storeActiveAnalysis(analysisToStorage(this.analysis), this.storage);
+      }
+      this.emit();
+    } catch {
+      // A missing title is valid; the UI will use a neutral fallback.
+    }
   }
 
   private async request<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
@@ -167,6 +184,7 @@ function analysisToStorage(analysis: ActiveAnalysis) {
     startedAt: analysis.startedAt,
     expiresAt: analysis.expiresAt,
     ownerUserId: analysis.ownerUserId,
+    title: analysis.title,
   };
 }
 

@@ -1,6 +1,7 @@
 import type { AnalysisResponse } from "@shared/api";
 
-export type ActiveAnalysisStatus = "processing" | "complete" | "failed" | "stopped";
+export type ActiveAnalysisStatus =
+  "processing" | "complete" | "failed" | "stopped";
 
 export interface ActiveAnalysis {
   id: string;
@@ -10,12 +11,19 @@ export interface ActiveAnalysis {
   startedAt: number;
   expiresAt: number;
   ownerUserId: string | null;
+  title?: string;
   response?: AnalysisResponse;
 }
 
 export type ActiveAnalysisStorageRecord = Pick<
   ActiveAnalysis,
-  "id" | "url" | "analysisToken" | "startedAt" | "expiresAt" | "ownerUserId"
+  | "id"
+  | "url"
+  | "analysisToken"
+  | "startedAt"
+  | "expiresAt"
+  | "ownerUserId"
+  | "title"
 >;
 
 export function toActiveAnalysisStorageRecord(
@@ -28,5 +36,6 @@ export function toActiveAnalysisStorageRecord(
     startedAt: analysis.startedAt,
     expiresAt: analysis.expiresAt,
     ownerUserId: analysis.ownerUserId,
+    title: analysis.title,
   };
 }

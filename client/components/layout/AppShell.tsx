@@ -11,6 +11,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { ActiveAnalysisStrip } from "@/components/analysis/ActiveAnalysisStrip";
+import { useActiveAnalysis } from "@/analysis/AnalysisProvider";
 import { cn } from "@/lib/utils";
 
 const focusRing =
@@ -52,12 +53,14 @@ function PrimaryNavLink({
   Icon,
   onNavigate,
   className,
+  badge,
 }: {
   to: string;
   label: string;
   Icon: LucideIcon;
   onNavigate?: () => void;
   className?: string;
+  badge?: boolean;
 }) {
   return (
     <NavLink
@@ -76,6 +79,14 @@ function PrimaryNavLink({
     >
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       {label}
+      {badge ? (
+        <span
+          className="inline-flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground"
+          aria-label="result ready"
+        >
+          !
+        </span>
+      ) : null}
     </NavLink>
   );
 }
@@ -128,6 +139,7 @@ export function BrandMark({ className }: { className?: string }) {
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { status } = useAuth();
+  const activeAnalysis = useActiveAnalysis();
   const accessDenied = status === "accessDenied";
   const visibleLinks = accessDenied
     ? primaryLinks.filter((link) => link.to !== "/saved-songs")
@@ -166,6 +178,9 @@ function Header() {
             <PrimaryNavLink
               key={link.to}
               {...link}
+              badge={
+                link.to === "/analyze" && activeAnalysis?.status === "complete"
+              }
               className="px-2 py-2 sm:px-3"
             />
           ))}
@@ -195,6 +210,9 @@ function Header() {
             <PrimaryNavLink
               key={link.to}
               {...link}
+              badge={
+                link.to === "/analyze" && activeAnalysis?.status === "complete"
+              }
               className="px-3 py-3 text-base"
               onNavigate={() => setMenuOpen(false)}
             />

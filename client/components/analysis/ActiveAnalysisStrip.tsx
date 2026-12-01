@@ -22,6 +22,9 @@ export function ActiveAnalysisStrip() {
         <span className="font-medium text-foreground">
           Analysis in progress
         </span>
+        <span className="text-muted-foreground">
+          {analysis.title ?? "Analyzing YouTube video"}
+        </span>
         <span className="text-muted-foreground">{shortUrl(analysis.url)}</span>
         <Link
           to="/analyze"

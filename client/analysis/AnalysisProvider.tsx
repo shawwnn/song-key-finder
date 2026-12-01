@@ -55,7 +55,16 @@ function AnalysisCompletionToast({ manager }: { manager: AnalysisManager }) {
     if (analysis?.status !== "complete" || announcedId.current === analysis.id)
       return;
     announcedId.current = analysis.id;
-    toast("Analysis complete");
+    toast("Analysis complete", {
+      description: "Your result is ready to view on Analyze.",
+      action: {
+        label: "View result",
+        onClick: () => {
+          window.history.pushState({}, "", "/analyze");
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        },
+      },
+    });
   }, [analysis]);
 
   return null;

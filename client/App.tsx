@@ -22,11 +22,11 @@ registerServiceWorker();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <AnalysisProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AnalysisProvider>
             <Routes>
               <Route element={<AppShell />}>
                 <Route path="/" element={<Index />} />
@@ -36,9 +36,9 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </AnalysisProvider>
+          </AnalysisProvider>
+        </BrowserRouter>
+      </TooltipProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

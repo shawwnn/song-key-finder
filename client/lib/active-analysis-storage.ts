@@ -19,6 +19,7 @@ const recordSchema = z.object({
   startedAt: z.number().int().positive(),
   expiresAt: z.number().int().positive(),
   ownerUserId: z.string().uuid().nullable(),
+  title: z.string().min(1).max(500).optional(),
 });
 
 function browserStorage(): StorageLike | null {
@@ -32,7 +33,10 @@ export function storeActiveAnalysis(
   if (!storage) return false;
 
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, ...record }));
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: STORAGE_VERSION, ...record }),
+    );
     return true;
   } catch {
     return false;
@@ -68,6 +72,7 @@ export function readActiveAnalysis(
       startedAt: parsed.data.startedAt,
       expiresAt: parsed.data.expiresAt,
       ownerUserId: parsed.data.ownerUserId ?? null,
+      title: parsed.data.title,
     };
     return { status: "ready", value };
   } catch {
@@ -80,7 +85,9 @@ export function readActiveAnalysis(
   }
 }
 
-export function clearActiveAnalysis(storage: StorageLike | null = browserStorage()): void {
+export function clearActiveAnalysis(
+  storage: StorageLike | null = browserStorage(),
+): void {
   if (!storage) return;
   try {
     storage.removeItem(STORAGE_KEY);

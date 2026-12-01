@@ -362,6 +362,19 @@ export default function Analyze() {
               YouTube video.
             </p>
           </div>
+          <div className="rounded-lg border border-border bg-background/60 p-4">
+            <p className="font-medium text-foreground">
+              {activeAnalysis?.title ?? "Analyzed YouTube video"}
+            </p>
+            <a
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1 block break-all text-sm text-primary underline underline-offset-4"
+            >
+              {url}
+            </a>
+          </div>
           <KeyResult musicalKey={toMusicalKey(result.key)} />
           {result.key.confidence !== undefined && (
             <p className="text-sm text-muted-foreground">
