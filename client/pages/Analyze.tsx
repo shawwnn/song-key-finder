@@ -187,6 +187,13 @@ export default function Analyze() {
     setResult(undefined);
   };
   const reset = () => {
+    if (
+      analysisManager.hasUnsavedCompletedResult() &&
+      !window.confirm(
+        "If you leave this page, you will lose this analysis result. Save it first if you want to keep it.",
+      )
+    )
+      return;
     analysisManager.stop();
     clearPendingSavedSong();
     setRestoredPendingSong(undefined);
@@ -398,6 +405,7 @@ export default function Analyze() {
             <SaveAnalysisResult
               song={resultSong}
               onOpenChange={setIsSaveFormOpen}
+              onSaved={() => analysisManager.markResultSaved()}
             />
           ) : (
             <p className="text-sm text-muted-foreground">

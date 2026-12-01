@@ -16,11 +16,21 @@ export class AnalysisManager {
   private analysis: ActiveAnalysis | null = null;
   private controller: AbortController | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private resultSaved = false;
   private readonly listeners = new Set<Listener>();
 
   constructor(private readonly storage?: StorageLike) {}
 
   getSnapshot = () => this.analysis;
+
+  hasUnsavedCompletedResult(): boolean {
+    return this.analysis?.status === "complete" && !this.resultSaved;
+  }
+
+  markResultSaved(): void {
+    this.resultSaved = true;
+    this.emit();
+  }
 
   subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
@@ -68,6 +78,7 @@ export class AnalysisManager {
       response,
     };
     this.analysis = analysis;
+    this.resultSaved = false;
     if (analysis.status === "processing") {
       storeActiveAnalysis(analysisToStorage(analysis), this.storage);
       void this.poll(analysis);
@@ -84,6 +95,7 @@ export class AnalysisManager {
     this.controller = null;
     this.timer = null;
     this.analysis = null;
+    this.resultSaved = false;
     clearActiveAnalysis(this.storage);
     this.emit();
   }
@@ -94,6 +106,7 @@ export class AnalysisManager {
     this.controller = null;
     this.timer = null;
     this.analysis = null;
+    this.resultSaved = false;
     this.emit();
   }
 

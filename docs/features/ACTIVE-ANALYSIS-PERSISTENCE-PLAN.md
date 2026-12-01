@@ -737,3 +737,23 @@ Remaining Phase 0 work is technical verification and compliance recording:
 - record any material technical decision in `docs/DECISION-LOG.md`;
 - update this document with implementation evidence before Phase 0 is marked fully complete.
 
+## Result-loss guard and Analyze Smart fill
+
+The completed result remains in the application manager while the user is on the
+Analyze flow, but a completed unsaved result is intentionally treated as
+discardable if the user leaves, refreshes, closes the tab, or chooses Analyze
+another. The application now warns in plain language before those actions:
+
+> If you leave this page, you will lose this analysis result. Save it first if you want to keep it.
+
+The warning is cleared after the existing Save key flow succeeds. The Analyze
+result save form also reuses the existing Saved Songs Smart fill behavior: it
+reads the YouTube oEmbed metadata and fills the song title, with confirmation
+before replacing a title the user already entered.
+
+Verification recorded for this refinement:
+
+- `pnpm typecheck` passed.
+- `pnpm test` passed: 83 tests.
+- `git diff --check` passed.
+
