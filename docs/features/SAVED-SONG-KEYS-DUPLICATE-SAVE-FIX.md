@@ -33,4 +33,4 @@ After a signed-out user returned from Google OAuth, the restored save form showe
 
 ## Development-only rollout note
 
-The migration was applied through the connected Supabase SQL Editor and returned `Success. No rows returned.` A follow-up index query confirmed `saved_songs_idempotency_key_uidx` on `public.saved_songs(idempotency_key)`. The application code is ready for the migrated database. Production application deployment remains a separate step; this task does not claim that the public host is updated until the Git push and deployment checks complete.
+The migration was applied through the connected Supabase SQL Editor and returned `Success. No rows returned.` A follow-up index query confirmed `saved_songs_idempotency_key_uidx` on `public.saved_songs(idempotency_key)`. Render service `song-key-finder-portfolio` is connected to `main` and auto-deployed commit `660d633`. The public site is live at https://song-key-finder-portfolio.onrender.com and its `/api/ping` endpoint returned `{"message":"ping"}` during the deployment smoke check.
