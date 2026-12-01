@@ -35,7 +35,12 @@ export function AuthControl() {
 
   if (status === "loading") {
     return (
-      <Button variant="ghost" size="sm" disabled aria-label="Checking sign-in status">
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled
+        aria-label="Checking sign-in status"
+      >
         Checking session…
       </Button>
     );
@@ -44,11 +49,23 @@ export function AuthControl() {
   const signedIn = status === "signedIn";
 
   return (
-    <div className="relative flex w-full max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
+    <div
+      className="relative flex w-full max-w-full flex-wrap items-center"
+      style={{ columnGap: "0.5rem", rowGap: "0.25rem" }}
+    >
       {signedIn ? (
-        <div className="hidden text-right leading-tight sm:block" aria-label="Signed-in account">
-          <p className="max-w-44 truncate text-xs font-medium text-foreground">{user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? "Signed-in account"}</p>
-          <p className="max-w-44 truncate text-[11px] text-muted-foreground">{user?.email ?? ""}</p>
+        <div
+          className="block min-w-0 text-right leading-tight"
+          aria-label="Signed-in account"
+        >
+          <p className="max-w-32 truncate text-xs font-medium text-foreground sm:max-w-44">
+            {user?.user_metadata?.full_name ??
+              user?.user_metadata?.name ??
+              "Signed-in account"}
+          </p>
+          <p className="max-w-32 truncate text-[11px] text-muted-foreground sm:max-w-44">
+            {user?.email ?? ""}
+          </p>
         </div>
       ) : null}
       <Button
@@ -58,11 +75,24 @@ export function AuthControl() {
         disabled={isSubmitting}
         onClick={signedIn ? handleSignOut : handleSignIn}
       >
-        {signedIn ? <LogOut aria-hidden="true" /> : <LogIn aria-hidden="true" />}
-        {isSubmitting ? (signedIn ? "Signing out…" : "Signing in…") : signedIn ? "Sign out" : "Sign in"}
+        {signedIn ? (
+          <LogOut aria-hidden="true" />
+        ) : (
+          <LogIn aria-hidden="true" />
+        )}
+        {isSubmitting
+          ? signedIn
+            ? "Signing out…"
+            : "Signing in…"
+          : signedIn
+            ? "Sign out"
+            : "Sign in"}
       </Button>
       {error ? (
-        <p role="alert" className="min-w-0 flex-1 text-right text-xs text-destructive">
+        <p
+          role="alert"
+          className="min-w-0 flex-1 text-right text-xs text-destructive"
+        >
           {error}
         </p>
       ) : null}

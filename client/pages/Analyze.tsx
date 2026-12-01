@@ -98,14 +98,15 @@ export default function Analyze() {
     if (phase === "complete" || phase === "error") resultRef.current?.focus();
   }, [phase]);
   useEffect(() => {
-    if (phase !== "processing") return;
-    const started = Date.now();
-    const timer = window.setInterval(
-      () => setElapsed(Math.floor((Date.now() - started) / 1000)),
-      1000,
-    );
+    if (phase !== "processing" || !activeAnalysis?.startedAt) return;
+    const updateElapsed = () =>
+      setElapsed(
+        Math.max(0, Math.floor((Date.now() - activeAnalysis.startedAt) / 1000)),
+      );
+    updateElapsed();
+    const timer = window.setInterval(updateElapsed, 1000);
     return () => window.clearInterval(timer);
-  }, [phase]);
+  }, [activeAnalysis?.startedAt, phase]);
   useEffect(() => {
     if (
       status !== "signedIn" ||

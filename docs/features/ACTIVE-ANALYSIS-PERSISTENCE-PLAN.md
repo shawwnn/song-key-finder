@@ -131,14 +131,14 @@ Not included unless separately approved:
 
 ## Phase status overview
 
-| Phase | Purpose | Status | Exit evidence required |
-| --- | --- | --- | --- |
-| 0 | Product, security, and architecture decisions | Decision checkpoint complete; technical verification pending | Technical findings and approvals recorded |
-| 1 | Analysis state-manager foundation | Not started | Unit tests and focused client verification |
-| 2 | Multi-analysis user experience | Not started | Responsive and accessible UI verification |
-| 3 | Browser persistence and restoration | Not started | Storage tests and refresh/navigation verification |
-| 4 | Server ownership and concurrency enforcement | Not started | API/auth/security tests, if approved |
-| 5 | Integration hardening and release review | Not started | Full checks, edge-case review, documentation, approval |
+| Phase | Purpose                                       | Status                                                       | Exit evidence required                                 |
+| ----- | --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------ |
+| 0     | Product, security, and architecture decisions | Decision checkpoint complete; technical verification pending | Technical findings and approvals recorded              |
+| 1     | Analysis state-manager foundation             | Not started                                                  | Unit tests and focused client verification             |
+| 2     | Multi-analysis user experience                | Not started                                                  | Responsive and accessible UI verification              |
+| 3     | Browser persistence and restoration           | Not started                                                  | Storage tests and refresh/navigation verification      |
+| 4     | Server ownership and concurrency enforcement  | Not started                                                  | API/auth/security tests, if approved                   |
+| 5     | Integration hardening and release review      | Not started                                                  | Full checks, edge-case review, documentation, approval |
 
 Never mark a phase complete without recording the commands, tests, manual checks, limitations, and product-owner approval where applicable.
 
@@ -170,16 +170,16 @@ The UI must also remain readable at desktop widths without horizontal scrolling.
 
 ### Phase breakdown
 
-| Phase | Scope | Production-code budget | Exit gate |
-| --- | --- | ---: | --- |
-| P0 | Branch, PRD, contract, and implementation checklist | 0 lines | Plan reviewed and branch verified |
-| P1 | Shared analysis types and validated browser-storage utility | ≤200 lines | Pure unit tests pass; no UI behavior changed |
-| P2 | Application-level analysis manager and polling lifecycle | ≤200 lines | One active record, route persistence, cleanup tests |
-| P3A | Server auth verification and token ownership primitives | ≤200 lines | Auth verifier and token-store tests |
-| P3B | Analyze-route ownership and active-slot enforcement | ≤200 lines | Isolation, expiry, limit, and provider-busy tests |
-| P4 | App-shell status strip and Analyze-page active state | ≤200 lines | Responsive/accessibility review and UI tests |
-| P5 | Replacement, sign-out/resume, completion toast, and Save handoff | ≤200 lines | End-to-end state transitions and Saved Songs regression tests |
-| P6 | Hardening, documentation evidence, and release review | ≤200 lines | Full checks, diff review, limitations, approval |
+| Phase | Scope                                                            | Production-code budget | Exit gate                                                     |
+| ----- | ---------------------------------------------------------------- | ---------------------: | ------------------------------------------------------------- |
+| P0    | Branch, PRD, contract, and implementation checklist              |                0 lines | Plan reviewed and branch verified                             |
+| P1    | Shared analysis types and validated browser-storage utility      |             ≤200 lines | Pure unit tests pass; no UI behavior changed                  |
+| P2    | Application-level analysis manager and polling lifecycle         |             ≤200 lines | One active record, route persistence, cleanup tests           |
+| P3A   | Server auth verification and token ownership primitives          |             ≤200 lines | Auth verifier and token-store tests                           |
+| P3B   | Analyze-route ownership and active-slot enforcement              |             ≤200 lines | Isolation, expiry, limit, and provider-busy tests             |
+| P4    | App-shell status strip and Analyze-page active state             |             ≤200 lines | Responsive/accessibility review and UI tests                  |
+| P5    | Replacement, sign-out/resume, completion toast, and Save handoff |             ≤200 lines | End-to-end state transitions and Saved Songs regression tests |
+| P6    | Hardening, documentation evidence, and release review            |             ≤200 lines | Full checks, diff review, limitations, approval               |
 
 ### Phase sequencing rules
 
@@ -463,10 +463,10 @@ This phase is required only if Phase 0 approves a true per-user server-enforced 
 
 Record new cases here during implementation before deciding whether they require code, tests, documentation, or a scope decision.
 
-| ID | Date | Observation or edge case | Impact | Decision/action | Status |
-| --- | --- | --- | --- | --- | --- |
-| E-001 | 2026-11-25 | Server analysis tokens are stored in memory, so restart/deploy may invalidate browser-restored analyses. | Refresh restoration cannot guarantee continuity. | Treat as an explicit limitation unless durable job state is separately approved. | Open |
-| E-002 | 2026-11-25 | Provider concurrency may be shared across all SongKeyFinder users. | Two jobs per user could exceed the upstream quota. | Re-verify provider semantics before promising per-user concurrency. | Open |
+| ID    | Date       | Observation or edge case                                                                                 | Impact                                             | Decision/action                                                                  | Status |
+| ----- | ---------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------- | ------ |
+| E-001 | 2026-11-25 | Server analysis tokens are stored in memory, so restart/deploy may invalidate browser-restored analyses. | Refresh restoration cannot guarantee continuity.   | Treat as an explicit limitation unless durable job state is separately approved. | Open   |
+| E-002 | 2026-11-25 | Provider concurrency may be shared across all SongKeyFinder users.                                       | Two jobs per user could exceed the upstream quota. | Re-verify provider semantics before promising per-user concurrency.              | Open   |
 
 ## UX refinement notes from browser review
 
@@ -539,22 +539,22 @@ This is a UI-context requirement only. It must not add a provider job request, a
 
 Add dated entries as work progresses. Include files, reason, evidence, and whether the change affects an approved decision.
 
-| Date | Change | Files/area | Evidence | Decision impact |
-| --- | --- | --- | --- | --- |
-| 2026-11-25 | Created living plan before implementation. | `docs/features/ACTIVE-ANALYSIS-PERSISTENCE-PLAN.md` | Repository inspection completed; no feature files changed. | Phase 0 remains open. |
-| 2026-12-01 | Completed P1 shared active-analysis types and validated browser storage boundary. | `client/lib/active-analysis.ts`, `client/lib/active-analysis-storage.ts`, focused storage tests | `pnpm typecheck`; `pnpm test -- client/lib/active-analysis-storage.spec.ts` (80 tests passed); fixed-width check passed; production code stayed under the 200-line phase budget. | No UI or API behavior changed. |
-| 2026-12-01 | Completed P2 application-level analysis manager and polling lifecycle. | `client/analysis/analysis-manager.ts`, `client/analysis/AnalysisProvider.tsx`, `client/App.tsx`, manager tests | `pnpm typecheck`; focused manager/storage tests (82 tests passed); fixed-width check passed; production code stayed under the 200-line phase budget. | Analyze UI still uses its existing local flow until a later integration phase. |
-| 2026-12-01 | Completed P3A/P3B authenticated analysis ownership and one-active-slot enforcement. | `server/auth/verify-user.ts`, `server/analysis/token-store.ts`, `server/routes/analyze.ts`, route tests | `pnpm typecheck`; focused server tests (83 tests passed); fixed-width check passed; P3A and P3B were committed separately under the 200-line phase rule. | Anonymous requests remain allowed; authenticated tokens are user-owned. |
-| 2026-12-01 | Completed P4 app-shell status strip and connected Analyze to the application-level manager. | `client/components/analysis/ActiveAnalysisStrip.tsx`, `client/components/layout/AppShell.tsx`, `client/pages/Analyze.tsx`, manager/auth-aware polling updates | `pnpm typecheck`; focused Analyze/app-shell tests (83 tests passed); `git diff --check`; fixed-width check passed. | Existing result and Saved Songs UI remain in place; completion/replacement refinements continue in P5. |
-| 2026-12-01 | Completed P5 replacement confirmation, completion feedback, sign-out privacy pause/resume, and existing Save-flow preservation. | `client/pages/Analyze.tsx`, `client/analysis/AnalysisProvider.tsx`, `client/analysis/analysis-manager.ts` | `pnpm typecheck`; focused manager/Analyze/app-shell tests (83 tests passed); `git diff --check`; fixed-width check passed. | Active analysis is hidden and polling pauses on identity changes; existing explicit Saved Songs handoff remains unchanged. |
+| Date       | Change                                                                                                                          | Files/area                                                                                                                                                    | Evidence                                                                                                                                                                         | Decision impact                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-25 | Created living plan before implementation.                                                                                      | `docs/features/ACTIVE-ANALYSIS-PERSISTENCE-PLAN.md`                                                                                                           | Repository inspection completed; no feature files changed.                                                                                                                       | Phase 0 remains open.                                                                                                      |
+| 2026-12-01 | Completed P1 shared active-analysis types and validated browser storage boundary.                                               | `client/lib/active-analysis.ts`, `client/lib/active-analysis-storage.ts`, focused storage tests                                                               | `pnpm typecheck`; `pnpm test -- client/lib/active-analysis-storage.spec.ts` (80 tests passed); fixed-width check passed; production code stayed under the 200-line phase budget. | No UI or API behavior changed.                                                                                             |
+| 2026-12-01 | Completed P2 application-level analysis manager and polling lifecycle.                                                          | `client/analysis/analysis-manager.ts`, `client/analysis/AnalysisProvider.tsx`, `client/App.tsx`, manager tests                                                | `pnpm typecheck`; focused manager/storage tests (82 tests passed); fixed-width check passed; production code stayed under the 200-line phase budget.                             | Analyze UI still uses its existing local flow until a later integration phase.                                             |
+| 2026-12-01 | Completed P3A/P3B authenticated analysis ownership and one-active-slot enforcement.                                             | `server/auth/verify-user.ts`, `server/analysis/token-store.ts`, `server/routes/analyze.ts`, route tests                                                       | `pnpm typecheck`; focused server tests (83 tests passed); fixed-width check passed; P3A and P3B were committed separately under the 200-line phase rule.                         | Anonymous requests remain allowed; authenticated tokens are user-owned.                                                    |
+| 2026-12-01 | Completed P4 app-shell status strip and connected Analyze to the application-level manager.                                     | `client/components/analysis/ActiveAnalysisStrip.tsx`, `client/components/layout/AppShell.tsx`, `client/pages/Analyze.tsx`, manager/auth-aware polling updates | `pnpm typecheck`; focused Analyze/app-shell tests (83 tests passed); `git diff --check`; fixed-width check passed.                                                               | Existing result and Saved Songs UI remain in place; completion/replacement refinements continue in P5.                     |
+| 2026-12-01 | Completed P5 replacement confirmation, completion feedback, sign-out privacy pause/resume, and existing Save-flow preservation. | `client/pages/Analyze.tsx`, `client/analysis/AnalysisProvider.tsx`, `client/analysis/analysis-manager.ts`                                                     | `pnpm typecheck`; focused manager/Analyze/app-shell tests (83 tests passed); `git diff --check`; fixed-width check passed.                                                       | Active analysis is hidden and polling pauses on identity changes; existing explicit Saved Songs handoff remains unchanged. |
 
 ## Product-owner approvals
 
 Record approvals here rather than inferring them from implementation progress.
 
 | Date | Approval | Scope | Evidence/reference |
-| --- | --- | --- | --- |
-|  |  |  |  |
+| ---- | -------- | ----- | ------------------ |
+|      |          |       |                    |
 
 ## Current next question
 
@@ -757,3 +757,26 @@ Verification recorded for this refinement:
 - `pnpm test` passed: 83 tests.
 - `git diff --check` passed.
 
+## Follow-up: account identity and authoritative elapsed time
+
+### Phase A — signed-in identity visibility
+
+- [ ] Show the signed-in user's display name and email in the account control.
+- [ ] Keep both values visible and readable in desktop and mobile layouts.
+- [ ] Preserve sign-in, sign-out, access-denied, and loading behavior.
+
+### Phase B — authoritative analysis timer
+
+- [ ] Record `startedAt` on the server immediately after the provider accepts the job.
+- [ ] Return that timestamp with the analysis submission response.
+- [ ] Persist and restore the timestamp with the active analysis record.
+- [ ] Calculate elapsed time from `Date.now() - startedAt`, not page mount time.
+- [ ] Verify that route changes and refresh do not reset the displayed counter.
+
+### Follow-up acceptance criteria
+
+- [ ] A signed-in user can see the expected name and email on desktop and mobile.
+- [ ] The processing counter begins at the provider-accepted job start and continues across routes.
+- [ ] No new framework, service, queue, or dependency is introduced.
+- [ ] Changed code remains human-readable and is checked for excessive line width.
+- [ ] Relevant checks pass before merge and Render deployment.

@@ -113,9 +113,11 @@ export function createAnalyzeHandlers(
 
     try {
       const job = await provider.submitUrl(parsed.data.url);
+      const startedAt = Date.now();
       const response: AnalysisResponse = {
         status: "processing",
-        analysisToken: tokens.issue(job.providerJobId, Date.now(), ownerUserId),
+        analysisToken: tokens.issue(job.providerJobId, startedAt, ownerUserId),
+        startedAt,
       };
       return res.status(202).json(response);
     } catch (error) {

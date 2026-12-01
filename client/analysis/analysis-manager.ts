@@ -58,6 +58,7 @@ export class AnalysisManager {
     ownerUserId: string | null,
   ): Promise<ActiveAnalysis> {
     this.stop();
+    const fallbackStartedAt = Date.now();
     const response = await this.request<AnalysisResponse>("/api/analyze", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -66,14 +67,14 @@ export class AnalysisManager {
     if (response.status === "failed" || !response.analysisToken) {
       throw response.error ?? new Error("The analysis service is unavailable.");
     }
-    const now = Date.now();
+    const startedAt = response.startedAt ?? fallbackStartedAt;
     const analysis: ActiveAnalysis = {
       id: createId(),
       url,
       status: response.status === "complete" ? "complete" : "processing",
       analysisToken: response.analysisToken,
-      startedAt: now,
-      expiresAt: now + 2 * 60 * 60 * 1000,
+      startedAt,
+      expiresAt: startedAt + 2 * 60 * 60 * 1000,
       ownerUserId,
       response,
     };

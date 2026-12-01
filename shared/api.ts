@@ -33,6 +33,8 @@ export interface AnalysisCandidate extends AnalysisKey {}
 export interface AnalysisResponse {
   status: AnalysisStatus;
   analysisToken: string;
+  /** Timestamp when the provider accepted the analysis job. */
+  startedAt?: number;
   key?: AnalysisKey;
   alternatives?: AnalysisCandidate[];
   error?: {
