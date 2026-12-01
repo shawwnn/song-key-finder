@@ -510,11 +510,25 @@ A small navbar badge or exclamation marker was proposed as an alternative comple
 
 Preferred direction: use an actionable Sonner completion notification first. Reconsider a badge only if browser review shows that the notification is still too easy to miss.
 
+### Cross-page source context requirement
+
+When the user is on any page other than Analyze while an analysis is active, the persistent status strip should provide enough source context to identify what is being analyzed:
+
+- show the YouTube title when it is reliably available;
+- show the shortened YouTube reference URL;
+- make the reference URL usable as an external link when appropriate;
+- keep the link safe and restricted to the already validated YouTube source;
+- use a neutral fallback such as “Analyzing YouTube video” when no reliable title is available;
+- never invent, infer, or display an unverified title as fact.
+
+This is a UI-context requirement only. It must not add a provider job request, audio fetch, or new analysis input. Reuse the existing YouTube title/oEmbed capability if it can provide the title safely and without blocking analysis.
+
 ### Next UX refinement acceptance criteria
 
 - [ ] Completion Sonner is visually noticeable without being disruptive.
 - [ ] Completion Sonner includes an accessible “View result” action to Analyze.
 - [ ] The result view identifies the analyzed YouTube source.
+- [ ] The cross-page active strip shows the available YouTube title and reference URL.
 - [ ] A reliable title is shown when available; no title is fabricated.
 - [ ] The YouTube link is visible and usable.
 - [ ] Explicit Save result remains available without automatic saving.
