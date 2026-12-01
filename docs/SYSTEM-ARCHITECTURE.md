@@ -7,7 +7,7 @@
 - Shared code: `shared/` for types used by client and server.
 - Repository: one Git repository with `client/`, `server/`, and `shared/`. Do not create `apps/web`, `apps/api`, or a FastAPI service.
 - Analysis provider: Magic Chords (D-007), called only by the Express backend through a provider adapter. The in-house audio engine is not part of Phase 4.
-- Hosting: candidates are Vercel and Netlify (D-006). Final selection is a Phase 8 product-owner decision. Neither has been verified for the Express server, asynchronous polling, request timeouts, or upload size limits.
+- Hosting: Render Web Service `song-key-finder-portfolio` is the established deployment platform (D-017). It tracks `main` and serves `https://song-key-finder-portfolio.onrender.com`.
 
 The Python, FastAPI, librosa, and `apps/` structure in D-004 are superseded by D-005. The in-house engine deliverables that appeared in the previous Phase 4 are superseded by D-007.
 
@@ -105,11 +105,11 @@ Error responses use `{ "error": { "code": "...", "message": "..." } }`. Stable c
 - Whether a publicly accessible SongKeyFinder deployment fits within these terms is unresolved. A product-owner decision and legal review are required before public deployment.
 
 ## Hosting
-- Candidates: Vercel and Netlify (D-006).
-- The starter `netlify.toml` builds the client with `npm run build:client` and routes `/api/*` to `netlify/functions/api.ts`, which wraps the Express app with `serverless-http`. This is not verified for this application.
-- No Vercel configuration exists.
-- Builder's `builder.config.json` specifies `pnpm run build` and output `dist/spa`. It does not establish how Express runs in production.
-- To verify on the selected host: Express compatibility, polling behavior, request timeouts, request body size limits, temporary storage, environment variables, and outgoing IP behavior (relevant to the shared quota).
+- Selected platform: Render Web Service `song-key-finder-portfolio` (D-017).
+- Repository and branch: `shawwnn/song-key-finder`, `main`, with auto-deploy enabled.
+- Live URL: `https://song-key-finder-portfolio.onrender.com`.
+- The integrated Express server is built and started by the existing repository scripts; `/api/ping` was verified on the live service.
+- Continue to verify polling behavior, request timeouts, request body size limits, temporary storage, environment variables, and outgoing IP behavior as release work.
 
 ## Unresolved items
 These cannot be verified from the repository or the provider documentation. They are not guessed.
@@ -123,7 +123,7 @@ These cannot be verified from the repository or the provider documentation. They
 8. **Token secret:** The secret for encrypting access tokens must be provided by the deployment environment. Its name and deployment setup are not yet defined.
 9. **Environment file tracking:** `.gitignore` contains `!.env`, which re-includes `.env` in version control. The tracked `.env` holds a Builder key and a ping message. The Phase 1 secrets item remains open per the product owner's deferral. Revisit before any provider or token secret is stored locally.
 10. **CORS:** The current starter uses wildcard CORS. It must be restricted before deployment of any analysis endpoint.
-11. **Hosting:** Vercel and Netlify are unverified for this application (see Hosting).
+11. **Hosting:** Render is selected and live; timeout, environment, quota, and full production-journey verification remain release checks.
 
 ## Architecture decisions requiring approval
 - Database, persistent storage, or authentication (none in the MVP).

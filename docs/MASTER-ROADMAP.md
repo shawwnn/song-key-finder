@@ -46,7 +46,8 @@ Build and validate the user experience before completing the audio engine, while
 **Exit gate:** installed launch works on the selected host, deep links resolve, static shell/offline behavior is truthful, private API data is not unintentionally cached, and browser-level checks are documented.
 
 ### Phase 8 — Deployment
-**Deliverables:** production frontend and API on the selected host (candidates: Vercel or Netlify, see D-006), environment configuration, health monitoring, CORS, resource limits, verified polling and request-timeout behavior, shared Magic Chords quota accepted by the product owner, operational notes.
+**Status:** DEPLOYED TO RENDER; operational and release gates remain.
+**Deliverables:** production frontend and API on Render service `song-key-finder-portfolio`, environment configuration, health monitoring, CORS, resource limits, verified polling and request-timeout behavior, shared Magic Chords quota accepted by the product owner, operational notes.
 **Exit gate:** production end-to-end test succeeds using real audio.
 
 ### Phase 9 — MVP release

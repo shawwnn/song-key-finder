@@ -12,7 +12,7 @@ The implementation deliberately keeps analysis, authentication, Supabase, and pr
 
 ## Audit scope and evidence
 
-The review covered the repository structure, app entry point, HTML shell, routing, shared layout, public assets, Vite and Netlify configuration, server production entry point, current tests, and release documentation.
+The review covered the repository structure, app entry point, HTML shell, routing, shared layout, public assets, Vite and Render deployment, server production entry point, current tests, and release documentation.
 
 Checks run on 2026-12-01:
 
@@ -33,7 +33,7 @@ The production client build also reports a performance warning: the main JavaScr
 | Install icons and branding | Implemented | 192px, 512px, maskable 512px, and Apple touch PNGs are generated from the existing Dark Studio mark. | Keep `BrandMark` and `public/songkeyfinder-favicon.svg` as the logo references; visually verify installed icons on target platforms. |
 | Service worker | Implemented baseline | `public/sw.js` is registered in production and uses a versioned static-shell cache. `/api/*` and cross-origin requests are excluded. | Browser-test update, activation, and cache invalidation behavior. |
 | Offline behavior | Implemented baseline | `public/offline.html`, navigation fallback, and a global online/offline notice explain that analysis and saved-song syncing require a connection. | Verify offline navigation and reconnection behavior in a real browser. |
-| SPA/deep-link deployment | Partial pass | `server/node-build.ts` serves `index.html` for non-API routes, and `netlify.toml` now has an explicit `/*` fallback after `/api/*`. | Verify direct routes on the selected production host; the local production server has been checked. |
+| SPA/deep-link deployment | Partial pass | `server/node-build.ts` serves `index.html` for non-API routes on the Render-hosted Express service. | Verify direct routes on the live Render service; the local production server has been checked. |
 | Network/data caching | Partial pass | `fetch`-based analysis and Supabase-backed saved songs are online-dependent. Session storage is used only for a pending saved-song flow. | Keep provider/API responses network-only by default. If offline saved-song viewing is later desired, document privacy, invalidation, and sign-out deletion behavior before caching. |
 | Performance | Needs work | The client build emits a 684 kB minified main JS chunk warning. Global CSS imports Google Fonts from a remote origin. | Treat route-level code splitting and font loading as a later performance pass. Prefer a local/system font fallback or an explicit font cache policy before claiming offline completeness. |
 | Accessibility | Good baseline, verification incomplete | Labels, `aria` states, focus-visible rings, a skip link, semantic navigation, and reduced-motion utility classes are present. | Run Lighthouse or axe plus keyboard and screen-reader checks. Verify the mobile menu focus behavior and focus return after closing. |
@@ -58,7 +58,7 @@ Add the manifest link and theme metadata to `index.html`. Produce the required i
 
 ### PWA-2 — Deployment and route verification — configuration implemented
 
-Add the selected host's explicit SPA fallback, then verify `/`, `/analyze`, `/saved-songs`, and an installed app launch URL in a production-like build. Keep `/api/*` routing separate from the SPA fallback.
+Use the existing Render service's Express SPA fallback, then verify `/`, `/analyze`, `/saved-songs`, and an installed app launch URL in a production-like build. Keep `/api/*` routing separate from the SPA fallback.
 
 ### PWA-3 — Minimal offline shell — implemented baseline
 

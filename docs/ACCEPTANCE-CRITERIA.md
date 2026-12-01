@@ -92,8 +92,8 @@ A phase is complete only when its deliverables are demonstrated, relevant checks
 
 ## Phase 8 — Deployment
 
-- [ ] Host selected from the candidates (Vercel or Netlify, D-006) and verified for Express server compatibility.
-- [ ] Frontend and API are deployed.
+- [x] Render selected as the deployment host; service `song-key-finder-portfolio` tracks `main` and is verified for Express compatibility.
+- [x] Frontend and API are deployed; the live site and `/api/ping` have been verified.
 - [ ] Production environment variables are correct.
 - [ ] Production CORS and health checks work.
 - [ ] Real audio completes the production journey.

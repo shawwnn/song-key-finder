@@ -62,4 +62,4 @@ Verification on 2026-12-01: `pnpm test` passed with 77 tests across 19 test file
 - `.env` is tracked and must be reviewed before adding provider or token secrets.
 - The starter demo endpoint and example shared type remain in the server code.
 - Browser-level PWA installation, offline, accessibility, and update-behavior checks remain outstanding; see `docs/PWA-READINESS-AUDIT.md`.
-- Netlify now has an explicit SPA fallback in `netlify.toml`; verify it on the selected production deployment.
+- Render is the selected deployment platform and the Express production server owns the SPA fallback; verify direct routes on the live Render service.

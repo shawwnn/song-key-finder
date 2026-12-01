@@ -338,7 +338,7 @@ Example:
 
 - **Standard build**: Run `pnpm build` and verify the production output.
 - **Production start**: Use `pnpm start` if that script is defined in the repository.
-- **Candidate hosts**: Vercel and Netlify (decision D-006), subject to compatibility with the integrated Express server and any future audio-processing requirements. The final platform requires product-owner approval.
+- **Deployment host**: Render service `song-key-finder-portfolio` (`main` branch), at `https://song-key-finder-portfolio.onrender.com`. This is the established deployment path for the integrated Express server. Do not open or configure Netlify or Vercel for this repository unless the product owner approves a hosting change.
 - Do not assume a frontend-only deployment configuration can host all server or audio-processing behavior.
 - Verify runtime compatibility, upload-size limits, request timeouts, temporary-storage behavior, environment variables, and processing constraints before selecting or changing production infrastructure.
 - Obtain explicit product-owner approval before production deployment or infrastructure changes.

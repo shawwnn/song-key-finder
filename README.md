@@ -139,6 +139,16 @@ pnpm build        # Build the client and Express server
 pnpm start        # Start the production server after building
 ```
 
+## Deployment
+
+Render is the only established deployment path for this repository. The existing Render Web Service `song-key-finder-portfolio` tracks `main` and runs the integrated Express server.
+
+- Live URL: <https://song-key-finder-portfolio.onrender.com>
+- Health check: <https://song-key-finder-portfolio.onrender.com/api/ping>
+- Pushed commits to `main` are deployed by Render's existing auto-deploy configuration.
+
+Do not add or use Netlify or Vercel deployment configuration for this repository without a new product-owner hosting decision.
+
 Environment configuration is documented in `.env.example`:
 
 ```env

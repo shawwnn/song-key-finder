@@ -18,7 +18,8 @@ This runbook records the actual Google Cloud, Supabase, and local application co
 | Google OAuth test-user access | Complete | Google Auth Platform → Audience reported `2 users (2 test, 0 other)` for the two approved accounts used in RLS verification |
 | Real local sign-in, callback, session restore, and sign-out | Complete | Approved test user signed in from `/analyze`, returned with `Sign out` visible, retained the session after refresh, and returned to `Sign in` after sign-out |
 | Anonymous and two-user RLS behavior | Pending | Must verify own-row success and anonymous/cross-user denial against the hosted database |
-| Production URLs and OAuth publication | Not started | Requires separate hosting and production-release approval |
+| Render deployment | Complete | Existing Render Web Service `song-key-finder-portfolio` tracks `main` at `https://song-key-finder-portfolio.onrender.com`; `/api/ping` was verified |
+| Production URLs and OAuth publication | Not started | Add the approved Render HTTPS origin to Google Cloud and Supabase, then complete production-release approval |
 
 G3 is therefore **partially complete**, not passed. Configuration is complete; behavior and security evidence are not.
 
@@ -78,7 +79,7 @@ Configured Supabase URL values:
 | Site URL | `http://localhost:8080` | Default local destination after authentication |
 | Redirect URL allowlist | `http://localhost:8080/**` | Allows approved routes under the local app, including future saved-song review routes |
 
-The localhost address intentionally uses HTTP because it runs only on the developer's machine. A production deployment must use an approved HTTPS origin and must be added separately to both Google Cloud and Supabase.
+The localhost address intentionally uses HTTP because it runs only on the developer's machine. The established production deployment uses the approved Render HTTPS origin, which must be added separately to both Google Cloud and Supabase before production OAuth is enabled.
 
 ### Local application: browser-safe configuration
 
@@ -121,4 +122,4 @@ Before calling G3 complete:
 
 1. Use two distinct authenticated users plus an anonymous client to verify the RLS matrix before treating the database boundary as passed.
 
-Do not configure production URLs, publish the OAuth app, commit, push, or deploy without the applicable product-owner gate.
+Do not configure production OAuth URLs or publish the OAuth app without the applicable product-owner gate. Render deployment is already established: pushes to `main` use the existing Render auto-deploy configuration.

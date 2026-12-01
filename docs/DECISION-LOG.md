@@ -105,12 +105,20 @@ Record material decisions here. Newest decisions go at the top. Only decisions e
 - Rationale: The product owner approved this direction to validate the product path before building and evaluating an in-house engine.
 - Approver: Product owner (instruction dated 2026-11-16).
 
-## D-006 — Candidate hosting platforms: Vercel and Netlify
+## D-017 — Render is the established deployment platform
+- Date: 2026-12-01
+- Status: ACTIVE
+- Decision: Use the existing Render Web Service `song-key-finder-portfolio` as the only deployment path for SongKeyFinder. It tracks `shawwnn/song-key-finder` on `main`, auto-deploys pushed commits, and serves `https://song-key-finder-portfolio.onrender.com`.
+- Evidence: Render shows the service as live and has successfully deployed commit `660d633` containing the duplicate-save implementation. The public site and `/api/ping` endpoint were verified after deployment.
+- Consequence: Future deployment work must use Render. Netlify/Vercel are not configured or approved for this repository; do not open their dashboards or add provider-specific files without a new hosting decision.
+- Approver: Product owner (instruction dated 2026-12-01).
+
+## D-006 — Historical candidate hosting shortlist (superseded by D-017)
 - Date: 2026-11-16
-- Status: APPROVED (candidate shortlist only; no hosting platform is selected or deployed)
-- Decision: Vercel and Netlify are the candidate platforms for production hosting in Phase 8. Selecting a platform and deploying to production each require a separate product-owner approval.
+- Status: SUPERSEDED
+- Decision: Vercel and Netlify were historical candidates for production hosting. This decision is retained for decision-log history only; it is not an active deployment instruction.
 - Rationale: The product owner stated that both platforms can be used in the future because of Builder.io. Builder's deploy rule (`.builder/rules/deploy-app.mdc`) describes deployment through Netlify or Vercel.
-- Consequence: Each candidate must be verified against the integrated Express server, upload-size limits, request timeouts, temporary-file handling, environment variables, and cost before selection. The repository already contains starter Netlify files (`netlify.toml` and `netlify/functions/api.ts`, which wraps the Express app with `serverless-http`); these have not been verified for this application. No Vercel configuration exists. Render, listed in D-004, is not a current candidate.
+- Consequence: D-017 selects Render instead. The former candidate files and deployment path were removed from the repository.
 - Approver: Product owner (instruction dated 2026-11-16).
 
 ## D-005 — Express-based application architecture
