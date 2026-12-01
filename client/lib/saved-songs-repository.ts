@@ -10,7 +10,8 @@ import {
 } from "@/lib/saved-song";
 import { supabase } from "@/lib/supabase";
 
-const SELECT_COLUMNS = "id,user_id,song_title,artist,key_tonic,mode,source_url,created_at";
+const SELECT_COLUMNS =
+  "id,user_id,song_title,artist,key_tonic,mode,source_url,created_at";
 const uuidSchema = z.string().uuid();
 
 export class SavedSongsUnavailableError extends Error {
@@ -21,7 +22,10 @@ export class SavedSongsUnavailableError extends Error {
 }
 
 export class SavedSongsRequestError extends Error {
-  constructor(message = "The saved-song request failed.", public readonly code?: string) {
+  constructor(
+    message = "The saved-song request failed.",
+    public readonly code?: string,
+  ) {
     super(message);
     this.name = "SavedSongsRequestError";
   }
@@ -49,12 +53,18 @@ export async function listSavedSongs(): Promise<SavedSong[]> {
 export async function createSavedSong(
   rawInput: unknown,
   userId: string,
+  idempotencyKey?: string,
 ): Promise<SavedSong> {
   const input = savedSongInputSchema.parse(rawInput);
   const validUserId = uuidSchema.parse(userId);
+  const validIdempotencyKey = idempotencyKey
+    ? uuidSchema.parse(idempotencyKey)
+    : undefined;
   const { data, error } = await client()
     .from("saved_songs")
-    .insert(toRowInput(input, validUserId))
+    .upsert(toRowInput(input, validUserId, validIdempotencyKey), {
+      onConflict: "idempotency_key",
+    })
     .select(SELECT_COLUMNS)
     .single();
 
@@ -96,7 +106,11 @@ export async function deleteSavedSong(id: string): Promise<void> {
   if (error || !data) throw new SavedSongsRequestError(undefined, error?.code);
 }
 
-function toRowInput(input: SavedSongInput, userId: string) {
+function toRowInput(
+  input: SavedSongInput,
+  userId: string,
+  idempotencyKey?: string,
+) {
   return {
     user_id: userId,
     song_title: input.songTitle,
@@ -104,5 +118,6 @@ function toRowInput(input: SavedSongInput, userId: string) {
     key_tonic: input.keyTonic,
     mode: input.mode,
     source_url: input.sourceUrl,
+    ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
   };
 }

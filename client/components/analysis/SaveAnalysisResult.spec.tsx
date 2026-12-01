@@ -2,11 +2,20 @@
 
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readPendingSavedSong, storePendingSavedSong } from "@/lib/pending-saved-song";
+import {
+  readPendingSavedSong,
+  storePendingSavedSong,
+} from "@/lib/pending-saved-song";
 
 const authMocks = vi.hoisted(() => ({
   value: {
@@ -26,7 +35,11 @@ vi.mock("@/lib/saved-songs-repository", () => ({
 
 import { SaveAnalysisResult } from "./SaveAnalysisResult";
 
-const song = { keyTonic: "F" as const, mode: "Minor" as const, sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" };
+const song = {
+  keyTonic: "F" as const,
+  mode: "Minor" as const,
+  sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+};
 
 function renderSave(restored = false) {
   return render(
@@ -42,7 +55,11 @@ afterEach(() => {
   cleanup();
   sessionStorage.clear();
   vi.clearAllMocks();
-  authMocks.value = { status: "signedIn", user: { id: "00000000-0000-4000-8000-000000000001" }, signInWithGoogle: vi.fn() };
+  authMocks.value = {
+    status: "signedIn",
+    user: { id: "00000000-0000-4000-8000-000000000001" },
+    signInWithGoogle: vi.fn(),
+  };
 });
 
 describe("SaveAnalysisResult", () => {
@@ -53,16 +70,32 @@ describe("SaveAnalysisResult", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save to library" }));
     expect(screen.getByRole("status")).toHaveTextContent("Enter a song title.");
 
-    fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "Test analysis" } });
+    fireEvent.change(screen.getByLabelText("Song title"), {
+      target: { value: "Test analysis" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Save to library" }));
-    await waitFor(() => expect(repositoryMocks.createSavedSong).toHaveBeenCalledWith({
-      songTitle: "Test analysis",
-      artist: null,
-      keyTonic: "F",
-      mode: "Minor",
-      sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-    }, "00000000-0000-4000-8000-000000000001"));
-    expect(screen.getByRole("status")).toHaveTextContent("Song saved to your library.");
+    await waitFor(() =>
+      expect(repositoryMocks.createSavedSong).toHaveBeenCalledWith(
+        {
+          songTitle: "Test analysis",
+          artist: null,
+          keyTonic: "F",
+          mode: "Minor",
+          sourceUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        },
+        "00000000-0000-4000-8000-000000000001",
+        expect.any(String),
+      ),
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Song saved to your library.",
+    );
+    const savedButton = screen.getByRole("button", {
+      name: "Saved to library",
+    });
+    expect(savedButton).toBeDisabled();
+    fireEvent.click(savedButton);
+    expect(repositoryMocks.createSavedSong).toHaveBeenCalledOnce();
   });
 
   it("stores a short-lived handoff and starts Google sign-in when signed out", async () => {
@@ -71,23 +104,67 @@ describe("SaveAnalysisResult", () => {
     renderSave();
     fireEvent.click(screen.getByRole("button", { name: "Save key" }));
 
-    await waitFor(() => expect(signInWithGoogle).toHaveBeenCalledWith("/analyze"));
-    expect(readPendingSavedSong()).toMatchObject({ status: "ready", value: { keyTonic: "F", mode: "Minor", sourceUrl: song.sourceUrl } });
+    await waitFor(() =>
+      expect(signInWithGoogle).toHaveBeenCalledWith("/analyze"),
+    );
+    expect(readPendingSavedSong()).toMatchObject({
+      status: "ready",
+      value: {
+        keyTonic: "F",
+        mode: "Minor",
+        sourceUrl: song.sourceUrl,
+        idempotencyKey: expect.any(String),
+      },
+    });
     expect(repositoryMocks.createSavedSong).not.toHaveBeenCalled();
   });
 
+  it("locks a restored OAuth save after success", async () => {
+    repositoryMocks.createSavedSong.mockResolvedValue({});
+    storePendingSavedSong(song);
+    renderSave(true);
+    fireEvent.change(screen.getByLabelText("Song title"), {
+      target: { value: "Restored analysis" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save to library" }));
+
+    expect(
+      await screen.findByText("Song saved to your library."),
+    ).toBeInTheDocument();
+    const savedButton = screen.getByRole("button", {
+      name: "Saved to library",
+    });
+    expect(savedButton).toBeDisabled();
+    fireEvent.click(savedButton);
+    expect(repositoryMocks.createSavedSong).toHaveBeenCalledOnce();
+  });
+
   it("does not offer a broken sign-in path when the feature is unconfigured", () => {
-    authMocks.value = { status: "unconfigured", user: null, signInWithGoogle: vi.fn() };
+    authMocks.value = {
+      status: "unconfigured",
+      user: null,
+      signInWithGoogle: vi.fn(),
+    };
     renderSave();
     fireEvent.click(screen.getByRole("button", { name: "Save key" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Saved Songs is not configured in this environment yet.");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Saved Songs is not configured in this environment yet.",
+    );
   });
 
   it("hides the save action for an access-denied account", () => {
-    authMocks.value = { status: "accessDenied", user: null, signInWithGoogle: vi.fn() };
+    authMocks.value = {
+      status: "accessDenied",
+      user: null,
+      signInWithGoogle: vi.fn(),
+    };
     renderSave();
-    expect(screen.queryByRole("button", { name: "Save key" })).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Saving is unavailable");
+    expect(
+      screen.queryByRole("button", { name: "Save key" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Saving is unavailable",
+    );
   });
 
   it("clears a restored handoff when the user cancels", () => {

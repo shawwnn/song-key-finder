@@ -26,7 +26,11 @@ describe("pending saved-song handoff", () => {
     const storage = new MemoryStorage();
     expect(
       storePendingSavedSong(
-        { keyTonic: "F#", mode: "Minor", sourceUrl: "https://youtu.be/dQw4w9WgXcQ" },
+        {
+          keyTonic: "F#",
+          mode: "Minor",
+          sourceUrl: "https://youtu.be/dQw4w9WgXcQ",
+        },
         storage,
         1_000,
       ),
@@ -38,6 +42,9 @@ describe("pending saved-song handoff", () => {
         keyTonic: "F#",
         mode: "Minor",
         sourceUrl: "https://youtu.be/dQw4w9WgXcQ",
+        idempotencyKey: expect.stringMatching(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+        ),
         expiresAt: 1_000 + PENDING_SAVE_LIFETIME_MS,
       },
     });
@@ -45,7 +52,11 @@ describe("pending saved-song handoff", () => {
 
   it("discards expired and malformed handoffs", () => {
     const storage = new MemoryStorage();
-    storePendingSavedSong({ keyTonic: "C", mode: "Major", sourceUrl: null }, storage, 0);
+    storePendingSavedSong(
+      { keyTonic: "C", mode: "Major", sourceUrl: null },
+      storage,
+      0,
+    );
     expect(readPendingSavedSong(storage, PENDING_SAVE_LIFETIME_MS)).toEqual({
       status: "expired",
     });
@@ -57,7 +68,10 @@ describe("pending saved-song handoff", () => {
 
   it("clears the handoff after save or cancel", () => {
     const storage = new MemoryStorage();
-    storePendingSavedSong({ keyTonic: "C", mode: "Major", sourceUrl: null }, storage);
+    storePendingSavedSong(
+      { keyTonic: "C", mode: "Major", sourceUrl: null },
+      storage,
+    );
     clearPendingSavedSong(storage);
     expect(readPendingSavedSong(storage)).toEqual({ status: "missing" });
   });
@@ -75,7 +89,10 @@ describe("pending saved-song handoff", () => {
       },
     };
     expect(
-      storePendingSavedSong({ keyTonic: "C", mode: "Major", sourceUrl: null }, storage),
+      storePendingSavedSong(
+        { keyTonic: "C", mode: "Major", sourceUrl: null },
+        storage,
+      ),
     ).toBe(false);
     expect(readPendingSavedSong(storage)).toEqual({ status: "invalid" });
   });

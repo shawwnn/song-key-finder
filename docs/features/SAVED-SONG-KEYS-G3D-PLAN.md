@@ -54,29 +54,29 @@ Signing in is an invitation to continue; it never writes a song record by itself
 
 ### Recovery and edge cases
 
-| Situation | Honest behavior |
-| --- | --- |
-| Google sign-in cancelled or fails | The analysis result remains available while still on the page; show an action error. No record is created. |
-| Return after 15 minutes | Explain that the pending save expired; provide a link to Saved Songs to add it manually. |
-| Session storage unavailable or malformed | Explain that the result could not be carried across sign-in; offer manual add. |
-| User cancels the post-sign-in form | Clear the pending item; no record is created. |
-| Save request fails | Keep the entered title and result visible; show retry feedback. |
-| User starts a new analysis or resets result | Clear any pending save for that abandoned result. |
-| Result lacks usable key/mode | Do not show Save key. This is defensive; the current completed-result condition already requires a key. |
-| Auth is not configured | Do not offer a broken sign-in path; explain that saving is unavailable in this environment. |
+| Situation                                   | Honest behavior                                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Google sign-in cancelled or fails           | The analysis result remains available while still on the page; show an action error. No record is created. |
+| Return after 15 minutes                     | Explain that the pending save expired; provide a link to Saved Songs to add it manually.                   |
+| Session storage unavailable or malformed    | Explain that the result could not be carried across sign-in; offer manual add.                             |
+| User cancels the post-sign-in form          | Clear the pending item; no record is created.                                                              |
+| Save request fails                          | Keep the entered title and result visible; show retry feedback.                                            |
+| User starts a new analysis or resets result | Clear any pending save for that abandoned result.                                                          |
+| Result lacks usable key/mode                | Do not show Save key. This is defensive; the current completed-result condition already requires a key.    |
+| Auth is not configured                      | Do not offer a broken sign-in path; explain that saving is unavailable in this environment.                |
 
 ## Existing code fit
 
-| Existing piece | G3d use |
-| --- | --- |
-| `client/pages/Analyze.tsx` | Owns the completed result, current URL, reset flow, and new result-save state. |
-| `client/auth/AuthProvider.tsx` | Supplies `signedIn`, `signedOut`, `loading`, and `unconfigured`; starts Google OAuth with a supplied return path. |
-| `client/lib/pending-saved-song.ts` | Already validates, writes, reads, expires, and clears the limited sign-in handoff data. |
-| `client/lib/saved-songs-repository.ts` | Existing typed `createSavedSong` function performs the RLS-protected insert. |
-| `client/lib/saved-song.ts` | Existing shared validation rules for title/key/mode/URL. |
-| `client/components/saved-songs/AddSavedSongForm.tsx` | UI and validation reference only; G3d should not duplicate database rules. |
+| Existing piece                                       | G3d use                                                                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `client/pages/Analyze.tsx`                           | Owns the completed result, current URL, reset flow, and new result-save state.                                    |
+| `client/auth/AuthProvider.tsx`                       | Supplies `signedIn`, `signedOut`, `loading`, and `unconfigured`; starts Google OAuth with a supplied return path. |
+| `client/lib/pending-saved-song.ts`                   | Already validates, writes, reads, expires, and clears the limited sign-in handoff data.                           |
+| `client/lib/saved-songs-repository.ts`               | Existing typed `createSavedSong` function performs the RLS-protected insert.                                      |
+| `client/lib/saved-song.ts`                           | Existing shared validation rules for title/key/mode/URL.                                                          |
+| `client/components/saved-songs/AddSavedSongForm.tsx` | UI and validation reference only; G3d should not duplicate database rules.                                        |
 
-No Express route, new database table, new provider, migration, or secret is required.
+No Express route, new database table, new provider, or secret is required. The duplicate-save protection adds one versioned migration to the existing table.
 
 ## Proposed file-level tasks
 
@@ -116,14 +116,14 @@ No Express route, new database table, new provider, migration, or secret is requ
 
 ## Risks and controls
 
-| Risk | Control |
-| --- | --- |
-| A sign-in redirect loses React memory | Use the existing bounded `sessionStorage` helper, not in-memory component state. |
-| An OAuth return is mistaken for permission to save | Require title entry and Save to library after return. |
-| A stale analysis is saved later | Expire the handoff after 15 minutes and clear it on cancel/reset. |
-| A user thinks detected key is guaranteed | Keep the existing uncertainty/alternatives copy visible; call it an estimate. |
-| Duplicate records from repeated clicks | Disable the save control while the request is pending; rely on the existing RLS-protected insert. |
-| Scope grows into a second form system | Reuse existing validation and repository boundaries; keep only title editing in this result-specific flow. |
+| Risk                                               | Control                                                                                                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A sign-in redirect loses React memory              | Use the existing bounded `sessionStorage` helper, not in-memory component state.                                                                         |
+| An OAuth return is mistaken for permission to save | Require title entry and Save to library after return.                                                                                                    |
+| A stale analysis is saved later                    | Expire the handoff after 15 minutes and clear it on cancel/reset.                                                                                        |
+| A user thinks detected key is guaranteed           | Keep the existing uncertainty/alternatives copy visible; call it an estimate.                                                                            |
+| Duplicate records from repeated clicks or retries  | Lock the result form after success, guard duplicate submit events, carry one idempotency key through OAuth, and use a unique database index with upsert. |
+| Scope grows into a second form system              | Reuse existing validation and repository boundaries; keep only title editing in this result-specific flow.                                               |
 
 ## Explicit non-goals
 

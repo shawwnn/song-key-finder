@@ -21,17 +21,18 @@ Supabase documents the `redirectTo` URL and the project's redirect allowlist for
 
 ## One table
 
-| Column | Purpose |
-| --- | --- |
-| `id` UUID primary key | Record identifier |
-| `user_id` UUID, non-null, references `auth.users(id)` | Owner |
-| `song_title` text, non-null | User-supplied title |
-| `key_tonic` text, non-null | Musical tonic |
-| `mode` text, non-null | Major or Minor |
-| `source_url` text, nullable | Optional YouTube reference |
-| `created_at` timestamp | Stable ordering |
+| Column                                                | Purpose                    |
+| ----------------------------------------------------- | -------------------------- |
+| `id` UUID primary key                                 | Record identifier          |
+| `user_id` UUID, non-null, references `auth.users(id)` | Owner                      |
+| `song_title` text, non-null                           | User-supplied title        |
+| `key_tonic` text, non-null                            | Musical tonic              |
+| `mode` text, non-null                                 | Major or Minor             |
+| `source_url` text, nullable                           | Optional YouTube reference |
+| `idempotency_key` UUID, non-null, unique               | One save-flow retry key    |
+| `created_at` timestamp                                | Stable ordering            |
 
-There are no profile, source-kind, edit-history, confidence, audio, provider-job, or update-history columns. No automatic expiry; records remain while the account exists. Account deletion is not a feature. The initial migration limits trimmed titles to 200 characters, URLs to 2048 characters, and modes to Major/Minor. Verify the practical tonic spelling list against the UI/provider before applying the migration. An optional URL is normalized to null when blank and is a reference, not a new analysis input.
+There are no profile, source-kind, edit-history, confidence, audio, provider-job, or update-history columns. The idempotency key is not a user-facing identity and does not prevent intentional separate saves with different keys. No automatic expiry; records remain while the account exists. Account deletion is not a feature. The initial migration limits trimmed titles to 200 characters, URLs to 2048 characters, and modes to Major/Minor. Verify the practical tonic spelling list against the UI/provider before applying the migration. An optional URL is normalized to null when blank and is a reference, not a new analysis input.
 
 Index `user_id` plus `created_at` for the personal list. The public schema grants only required table operations to `authenticated`, and none to `anon`. Enable RLS in the same migration that creates the table; do not expose a policy-free interval. Avoid a service-role key for ordinary saved-song CRUD.
 
@@ -48,23 +49,23 @@ The UI may fill `user_id` from the session, but RLS must reject a forged differe
 
 ## Edge-case contract
 
-| Case | Required outcome |
-| --- | --- |
-| Google sign-in succeeds | Return to review; never save automatically |
-| Google sign-in canceled/fails | Keep anonymous result page usable; show retry/manual-entry path |
-| Pending result missing, invalid, or older than 15 minutes | Discard it and open manual entry with a clear explanation |
-| Pending mode missing | Do not invent Major/Minor; use manual entry |
-| Session expires while editing/saving | Preserve form values in memory, request sign-in, and do not claim success |
-| User changes Google account | Clear prior user's saved-song query cache; save only after the current user reviews |
-| Supabase is unconfigured or unavailable | Anonymous Analyze still works; saved-song controls show an actionable unavailable state |
-| Blank optional URL | Store null |
-| Invalid/non-HTTPS/non-YouTube URL | Reject before saving; database also limits the stored value to an HTTPS YouTube host |
-| Whitespace-only or overlong title | Reject; store only trimmed valid titles |
-| Double click or request in progress | Disable repeat submission; one confirmed action should produce one request |
-| Network outcome is uncertain | Refresh own list before retrying; duplicates are allowed and can be deleted, so do not silently create a second row |
-| Edit/delete another user's guessed ID | RLS denies it; UI state remains unchanged and reports failure |
-| Sign out on a private page | Clear user-scoped query state and show the signed-out prompt without leaking the prior list |
-| Migration/app rollback | Roll back app behavior without automatically dropping stored rows |
+| Case                                                      | Required outcome                                                                                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Google sign-in succeeds                                   | Return to review; never save automatically                                                                                                                                           |
+| Google sign-in canceled/fails                             | Keep anonymous result page usable; show retry/manual-entry path                                                                                                                      |
+| Pending result missing, invalid, or older than 15 minutes | Discard it and open manual entry with a clear explanation                                                                                                                            |
+| Pending mode missing                                      | Do not invent Major/Minor; use manual entry                                                                                                                                          |
+| Session expires while editing/saving                      | Preserve form values in memory, request sign-in, and do not claim success                                                                                                            |
+| User changes Google account                               | Clear prior user's saved-song query cache; save only after the current user reviews                                                                                                  |
+| Supabase is unconfigured or unavailable                   | Anonymous Analyze still works; saved-song controls show an actionable unavailable state                                                                                              |
+| Blank optional URL                                        | Store null                                                                                                                                                                           |
+| Invalid/non-HTTPS/non-YouTube URL                         | Reject before saving; database also limits the stored value to an HTTPS YouTube host                                                                                                 |
+| Whitespace-only or overlong title                         | Reject; store only trimmed valid titles                                                                                                                                              |
+| Double click or request in progress                       | Disable repeat submission; one confirmed action should produce one request                                                                                                           |
+| Network outcome is uncertain                              | Retry the same save flow with its stable idempotency key; the database returns the existing row instead of creating a second one. Separate intentional saves still receive new keys. |
+| Edit/delete another user's guessed ID                     | RLS denies it; UI state remains unchanged and reports failure                                                                                                                        |
+| Sign out on a private page                                | Clear user-scoped query state and show the signed-out prompt without leaking the prior list                                                                                          |
+| Migration/app rollback                                    | Roll back app behavior without automatically dropping stored rows                                                                                                                    |
 
 ## Implementation slices and evidence
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LoaderCircle, WandSparkles } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -20,6 +20,7 @@ import {
   clearPendingSavedSong,
   storePendingSavedSong,
 } from "@/lib/pending-saved-song";
+import { createIdempotencyKey } from "@/lib/idempotency";
 import {
   savedSongInputSchema,
   type KeyMode,
@@ -34,6 +35,7 @@ export interface AnalysisSongToSave {
   keyTonic: KeyTonic;
   mode: KeyMode;
   sourceUrl: string | null;
+  idempotencyKey?: string;
 }
 
 interface SaveAnalysisResultProps {
@@ -58,8 +60,13 @@ export function SaveAnalysisResult({
   const [artist, setArtist] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasSaved, setHasSaved] = useState(false);
   const [isSmartFilling, setIsSmartFilling] = useState(false);
   const [confirmingSmartFill, setConfirmingSmartFill] = useState(false);
+  const [idempotencyKey] = useState(
+    () => song.idempotencyKey ?? createIdempotencyKey(),
+  );
+  const submitGuardRef = useRef(false);
 
   useEffect(() => {
     onOpenChange?.(isOpen);
@@ -84,7 +91,7 @@ export function SaveAnalysisResult({
       return;
     }
 
-    if (!storePendingSavedSong(song)) {
+    if (!storePendingSavedSong({ ...song, idempotencyKey })) {
       setFeedback(
         "We could not carry this result through sign-in. You can add it manually in Saved Songs.",
       );
@@ -100,7 +107,7 @@ export function SaveAnalysisResult({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!user) return;
+    if (!user || hasSaved || submitGuardRef.current) return;
 
     const parsed = savedSongInputSchema.safeParse({
       songTitle: title,
@@ -117,10 +124,12 @@ export function SaveAnalysisResult({
       return;
     }
 
+    submitGuardRef.current = true;
     setIsSaving(true);
     setFeedback(null);
     try {
-      await createSavedSong(parsed.data, user.id);
+      await createSavedSong(parsed.data, user.id, idempotencyKey);
+      setHasSaved(true);
       clearPendingSavedSong();
       await queryClient.invalidateQueries({
         queryKey: ["saved-songs", user.id],
@@ -129,6 +138,7 @@ export function SaveAnalysisResult({
       setFeedback("Song saved to your library.");
       onSaved?.();
     } catch (error) {
+      submitGuardRef.current = false;
       setFeedback(savedSongErrorFeedback(error));
     } finally {
       setIsSaving(false);
@@ -167,6 +177,19 @@ export function SaveAnalysisResult({
   }
 
   if (!isOpen) {
+    if (hasSaved) {
+      return (
+        <div>
+          <p role="status" className="text-sm text-muted-foreground">
+            Song saved to your library.
+          </p>
+          <Button asChild type="button" variant="secondary" className="mt-3">
+            <Link to="/saved-songs">View Saved Songs</Link>
+          </Button>
+        </div>
+      );
+    }
+
     return (
       <div>
         <Button
@@ -215,6 +238,7 @@ export function SaveAnalysisResult({
           className="mt-2"
           maxLength={200}
           autoComplete="off"
+          disabled={hasSaved}
           aria-invalid={
             feedback?.startsWith("Enter a song title.") ? true : undefined
           }
@@ -232,6 +256,7 @@ export function SaveAnalysisResult({
           className="mt-2"
           maxLength={200}
           autoComplete="off"
+          disabled={hasSaved}
         />
       </div>
       <Button
@@ -242,7 +267,7 @@ export function SaveAnalysisResult({
         onClick={() =>
           title.trim() ? setConfirmingSmartFill(true) : void runSmartFill()
         }
-        disabled={isSmartFilling}
+        disabled={isSmartFilling || hasSaved}
       >
         {isSmartFilling ? (
           <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -257,10 +282,14 @@ export function SaveAnalysisResult({
         </p>
       ) : null}
       <div className="mt-5 flex flex-wrap gap-3">
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? "Saving…" : "Save to library"}
+        <Button type="submit" disabled={isSaving || hasSaved}>
+          {isSaving
+            ? "Saving…"
+            : hasSaved
+              ? "Saved to library"
+              : "Save to library"}
         </Button>
-        {feedback === "Song saved to your library." ? (
+        {hasSaved ? (
           <Button asChild type="button" variant="secondary">
             <Link to="/saved-songs">View Saved Songs</Link>
           </Button>
@@ -271,7 +300,7 @@ export function SaveAnalysisResult({
           onClick={cancel}
           disabled={isSaving}
         >
-          Cancel
+          {hasSaved ? "Close" : "Cancel"}
         </Button>
       </div>
       <Dialog open={confirmingSmartFill} onOpenChange={setConfirmingSmartFill}>
