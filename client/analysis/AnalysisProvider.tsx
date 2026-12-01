@@ -4,20 +4,45 @@ import {
   useEffect,
   useRef,
   useSyncExternalStore,
+  useState,
   type ReactNode,
 } from "react";
 
 import { AnalysisManager } from "./analysis-manager";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/AuthProvider";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const AnalysisContext = createContext<AnalysisManager | null>(null);
+const LeaveAnalysisContext = createContext<(() => Promise<boolean>) | null>(
+  null,
+);
 
 export function AnalysisProvider({ children }: { children: ReactNode }) {
   const manager = useRef<AnalysisManager>();
   const previousIdentity = useRef<string | null | undefined>(undefined);
+  const leaveResolver = useRef<((allowed: boolean) => void) | null>(null);
+  const [leaveRequested, setLeaveRequested] = useState(false);
   const { status, user } = useAuth();
   if (!manager.current) manager.current = new AnalysisManager();
+
+  const requestLeave = () => {
+    if (!manager.current?.hasUnsavedCompletedResult())
+      return Promise.resolve(true);
+    setLeaveRequested(true);
+    return new Promise<boolean>((resolve) => {
+      leaveResolver.current = resolve;
+    });
+  };
 
   useEffect(() => {
     return () => manager.current?.stop();
@@ -61,15 +86,13 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       const destination = new URL(link.href, window.location.href);
       if (destination.origin !== window.location.origin) return;
       if (destination.pathname === window.location.pathname) return;
-      if (!window.confirm(message)) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
       event.preventDefault();
       event.stopPropagation();
-      window.history.pushState({}, "", destination.href);
-      window.dispatchEvent(new PopStateEvent("popstate"));
+      void requestLeave().then((allowed) => {
+        if (!allowed) return;
+        window.history.pushState({}, "", destination.href);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     document.addEventListener("click", handleClick, true);
@@ -77,12 +100,42 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("beforeunload", handleBeforeUnload);
       document.removeEventListener("click", handleClick, true);
     };
-  }, []);
+  }, [requestLeave]);
+
+  const resolveLeave = (allowed: boolean) => {
+    setLeaveRequested(false);
+    leaveResolver.current?.(allowed);
+    leaveResolver.current = null;
+  };
 
   return (
     <AnalysisContext.Provider value={manager.current}>
-      <AnalysisCompletionToast manager={manager.current} />
-      {children}
+      <LeaveAnalysisContext.Provider value={requestLeave}>
+        <AnalysisCompletionToast manager={manager.current} />
+        {children}
+        <AlertDialog
+          open={leaveRequested}
+          onOpenChange={(open) => !open && resolveLeave(false)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
+              <AlertDialogDescription>
+                If you leave this page, you will lose this analysis result. Save
+                it first if you want to keep it.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => resolveLeave(false)}>
+                Stay
+              </AlertDialogCancel>
+              <AlertDialogAction onClick={() => resolveLeave(true)}>
+                Leave page
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </LeaveAnalysisContext.Provider>
     </AnalysisContext.Provider>
   );
 }
@@ -119,6 +172,15 @@ export function useAnalysisManager(): AnalysisManager {
   if (!manager)
     throw new Error("useAnalysisManager must be used inside AnalysisProvider.");
   return manager;
+}
+
+export function useConfirmAnalysisLeave(): () => Promise<boolean> {
+  const requestLeave = useContext(LeaveAnalysisContext);
+  if (!requestLeave)
+    throw new Error(
+      "useConfirmAnalysisLeave must be used inside AnalysisProvider.",
+    );
+  return requestLeave;
 }
 
 export function useActiveAnalysis() {

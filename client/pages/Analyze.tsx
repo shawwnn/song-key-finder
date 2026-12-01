@@ -35,6 +35,7 @@ import {
 } from "@/lib/analysis-copy";
 import {
   useActiveAnalysis,
+  useConfirmAnalysisLeave,
   useAnalysisManager,
 } from "@/analysis/AnalysisProvider";
 
@@ -65,6 +66,7 @@ function toSongToSave(
 export default function Analyze() {
   const { status, user } = useAuth();
   const analysisManager = useAnalysisManager();
+  const confirmAnalysisLeave = useConfirmAnalysisLeave();
   const activeAnalysis = useActiveAnalysis();
   const [url, setUrl] = useState("");
   const [touched, setTouched] = useState(false);
@@ -186,14 +188,8 @@ export default function Analyze() {
     setPhase("idle");
     setResult(undefined);
   };
-  const reset = () => {
-    if (
-      analysisManager.hasUnsavedCompletedResult() &&
-      !window.confirm(
-        "If you leave this page, you will lose this analysis result. Save it first if you want to keep it.",
-      )
-    )
-      return;
+  const reset = async () => {
+    if (!(await confirmAnalysisLeave())) return;
     analysisManager.stop();
     clearPendingSavedSong();
     setRestoredPendingSong(undefined);
