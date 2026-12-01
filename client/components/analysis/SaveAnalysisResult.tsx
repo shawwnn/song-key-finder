@@ -103,6 +103,10 @@ export function SaveAnalysisResult({ song, restored = false, onCancelRestored, o
     }
   }
 
+  if (status === "accessDenied") {
+    return <p role="status" className="text-sm text-muted-foreground">Saving is unavailable for this Google account.</p>;
+  }
+
   if (!isOpen) {
     return (
       <div>

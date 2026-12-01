@@ -83,6 +83,13 @@ describe("SaveAnalysisResult", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Saved Songs is not configured in this environment yet.");
   });
 
+  it("hides the save action for an access-denied account", () => {
+    authMocks.value = { status: "accessDenied", user: null, signInWithGoogle: vi.fn() };
+    renderSave();
+    expect(screen.queryByRole("button", { name: "Save key" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Saving is unavailable");
+  });
+
   it("clears a restored handoff when the user cancels", () => {
     storePendingSavedSong(song);
     renderSave(true);

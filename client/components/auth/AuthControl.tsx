@@ -41,26 +41,6 @@ export function AuthControl() {
     );
   }
 
-  if (status === "accessDenied") {
-    return (
-      <div className="flex w-full max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <Button
-          variant="secondary"
-          size="sm"
-          className="shrink-0 px-2 sm:px-3.5"
-          disabled={isSubmitting}
-          onClick={handleSignIn}
-        >
-          <LogIn aria-hidden="true" />
-          {isSubmitting ? "Trying again…" : "Try again"}
-        </Button>
-        <p role="alert" className="min-w-0 flex-1 text-right text-xs text-destructive">
-          This Google account is not approved for SongKeyFinder.
-        </p>
-      </div>
-    );
-  }
-
   const signedIn = status === "signedIn";
 
   return (

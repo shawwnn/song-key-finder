@@ -73,7 +73,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         else {
           deniedSession.current = true;
           setAuthState({ status: "accessDenied", user: null });
-          await supabase.auth.signOut();
+          try {
+            await supabase.auth.signOut();
+          } catch {
+            // Keep the access-denied state visible even if Safari interrupts sign-out.
+          }
         }
       } catch {
         if (active) setAuthState({ status: "signedOut", user: null });

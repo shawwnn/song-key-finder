@@ -2,6 +2,7 @@ import { AudioLines, Bookmark, ExternalLink, type LucideIcon } from "lucide-reac
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
+import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,19 @@ function MenuIcon({ open }: { open: boolean }) {
 
 function PrimaryNavLink({ to, label, Icon, onNavigate, className }: { to: string; label: string; Icon: LucideIcon; onNavigate?: () => void; className?: string }) {
   return <NavLink to={to} onClick={onNavigate} className={({ isActive }) => cn("inline-flex items-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors", focusRing, isActive ? "text-primary" : "text-muted-foreground hover:text-foreground", className)}><Icon className="size-4 shrink-0" aria-hidden="true" />{label}</NavLink>;
+}
+
+function AccessDeniedBanner() {
+  return (
+    <div className="border-t border-destructive/20 bg-destructive/5">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
+        <p role="alert" className="text-sm text-destructive">
+          This Google account is not approved for SongKeyFinder. Use Sign in to choose an approved account.
+        </p>
+        <AuthControl />
+      </div>
+    </div>
+  );
 }
 
 export function BrandMark({ className }: { className?: string }) {
@@ -58,6 +72,11 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { status } = useAuth();
+  const accessDenied = status === "accessDenied";
+  const visibleLinks = accessDenied
+    ? primaryLinks.filter((link) => link.to !== "/saved-songs")
+    : primaryLinks;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -84,10 +103,11 @@ function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex sm:gap-2">{primaryLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-2 py-2 sm:px-3" />)}<AuthControl /></nav>
+        <nav aria-label="Primary" className="hidden items-center gap-1 sm:flex sm:gap-2">{visibleLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-2 py-2 sm:px-3" />)}{accessDenied ? null : <AuthControl />}</nav>
         <button type="button" aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((open) => !open)} className={cn("flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 sm:hidden", focusRing)}><MenuIcon open={menuOpen} /></button>
       </div>
-      {menuOpen ? <nav id="mobile-menu" aria-label="Mobile" className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md sm:hidden">{primaryLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-3 py-3 text-base" onNavigate={() => setMenuOpen(false)} />)}<div onClick={() => setMenuOpen(false)}><AuthControl /></div></nav> : null}
+      {menuOpen ? <nav id="mobile-menu" aria-label="Mobile" className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md sm:hidden">{visibleLinks.map((link) => <PrimaryNavLink key={link.to} {...link} className="px-3 py-3 text-base" onNavigate={() => setMenuOpen(false)} />)}{accessDenied ? null : <div onClick={() => setMenuOpen(false)}><AuthControl /></div>}</nav> : null}
+      {accessDenied ? <AccessDeniedBanner /> : null}
     </header>
   );
 }

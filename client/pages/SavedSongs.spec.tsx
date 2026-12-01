@@ -6,7 +6,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const authMocks = vi.hoisted(() => ({
-  status: "signedOut" as "unconfigured" | "loading" | "signedOut" | "signedIn",
+  status: "signedOut" as "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied",
 }));
 
 vi.mock("@/auth/AuthProvider", () => ({
@@ -61,6 +61,13 @@ describe("SavedSongs access states", () => {
     expect(screen.getByRole("heading", { name: "Saved Songs" })).toBeInTheDocument();
     expect(screen.getByText("Your saved song keys will appear here.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Add a song key" })).toBeInTheDocument();
+  });
+
+  it("handles a rejected account without leaving the page undefined", () => {
+    authMocks.status = "accessDenied";
+    renderPage();
+    expect(screen.getByRole("heading", { name: "Saved Songs unavailable" })).toBeInTheDocument();
+    expect(screen.getByText(/approved for SongKeyFinder/)).toBeInTheDocument();
   });
 
   it("explains when saved songs are unavailable", () => {

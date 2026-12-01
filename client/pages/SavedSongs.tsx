@@ -26,6 +26,12 @@ export default function SavedSongs() {
       description: "Sign in with Google to keep your own song keys here.",
       action: <AuthControl />,
     },
+    accessDenied: {
+      eyebrow: "Your library",
+      title: "Saved Songs unavailable",
+      description: "Use the Sign in button above to choose a Google account approved for SongKeyFinder.",
+      action: null,
+    },
     signedIn: {
       eyebrow: "Your library",
       title: "Saved Songs",
