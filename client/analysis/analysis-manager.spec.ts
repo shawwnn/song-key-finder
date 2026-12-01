@@ -42,7 +42,10 @@ describe("AnalysisManager", () => {
     );
 
     const manager = new AnalysisManager(storage);
-    expect(manager.restore()).toMatchObject({ id: "analysis-1", status: "processing" });
+    expect(manager.restore(null)).toMatchObject({
+      id: "analysis-1",
+      status: "processing",
+    });
     manager.stop();
     expect(manager.getSnapshot()).toBeNull();
   });
@@ -53,9 +56,12 @@ describe("AnalysisManager", () => {
       "fetch",
       vi.fn().mockImplementation(() =>
         Promise.resolve(
-          new Response(JSON.stringify({ status: "processing", analysisToken: "token" }), {
-            status: 202,
-          }),
+          new Response(
+            JSON.stringify({ status: "processing", analysisToken: "token" }),
+            {
+              status: 202,
+            },
+          ),
         ),
       ),
     );
@@ -63,6 +69,8 @@ describe("AnalysisManager", () => {
     const first = await manager.start("https://youtu.be/first01", null);
     const second = await manager.start("https://youtu.be/second", null);
     expect(second.id).not.toBe(first.id);
-    expect(manager.getSnapshot()).toMatchObject({ url: "https://youtu.be/second" });
+    expect(manager.getSnapshot()).toMatchObject({
+      url: "https://youtu.be/second",
+    });
   });
 });

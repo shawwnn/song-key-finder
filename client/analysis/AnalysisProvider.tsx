@@ -8,28 +8,71 @@ import {
 } from "react";
 
 import { AnalysisManager } from "./analysis-manager";
+import { toast } from "sonner";
+import { useAuth } from "@/auth/AuthProvider";
 
 const AnalysisContext = createContext<AnalysisManager | null>(null);
 
 export function AnalysisProvider({ children }: { children: ReactNode }) {
   const manager = useRef<AnalysisManager>();
+  const previousIdentity = useRef<string | null | undefined>(undefined);
+  const { status, user } = useAuth();
   if (!manager.current) manager.current = new AnalysisManager();
 
   useEffect(() => {
-    manager.current?.restore();
     return () => manager.current?.stop();
   }, []);
 
-  return <AnalysisContext.Provider value={manager.current}>{children}</AnalysisContext.Provider>;
+  useEffect(() => {
+    const identity = status === "signedIn" ? (user?.id ?? null) : null;
+    if (
+      previousIdentity.current !== undefined &&
+      previousIdentity.current !== identity
+    ) {
+      manager.current?.pause();
+    }
+    previousIdentity.current = identity;
+    manager.current?.restore(identity);
+  }, [status, user?.id]);
+
+  return (
+    <AnalysisContext.Provider value={manager.current}>
+      <AnalysisCompletionToast manager={manager.current} />
+      {children}
+    </AnalysisContext.Provider>
+  );
+}
+
+function AnalysisCompletionToast({ manager }: { manager: AnalysisManager }) {
+  const analysis = useSyncExternalStore(
+    manager.subscribe.bind(manager),
+    manager.getSnapshot,
+    () => null,
+  );
+  const announcedId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (analysis?.status !== "complete" || announcedId.current === analysis.id)
+      return;
+    announcedId.current = analysis.id;
+    toast("Analysis complete");
+  }, [analysis]);
+
+  return null;
 }
 
 export function useAnalysisManager(): AnalysisManager {
   const manager = useContext(AnalysisContext);
-  if (!manager) throw new Error("useAnalysisManager must be used inside AnalysisProvider.");
+  if (!manager)
+    throw new Error("useAnalysisManager must be used inside AnalysisProvider.");
   return manager;
 }
 
 export function useActiveAnalysis() {
   const manager = useAnalysisManager();
-  return useSyncExternalStore(manager.subscribe.bind(manager), manager.getSnapshot, () => null);
+  return useSyncExternalStore(
+    manager.subscribe.bind(manager),
+    manager.getSnapshot,
+    () => null,
+  );
 }

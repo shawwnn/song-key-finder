@@ -13,6 +13,14 @@ import { UrlInput } from "@/components/analysis/UrlInput";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   readPendingSavedSong,
   clearPendingSavedSong,
 } from "@/lib/pending-saved-song";
@@ -68,6 +76,7 @@ export default function Analyze() {
   });
   const [elapsed, setElapsed] = useState(0);
   const [stopped, setStopped] = useState(false);
+  const [replacementUrl, setReplacementUrl] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const cancelledRef = useRef(false);
   const controllerRef = useRef<AbortController>();
@@ -129,16 +138,13 @@ export default function Analyze() {
       setPhase("error");
     }
   }, [activeAnalysis]);
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setTouched(true);
-    if (validation.status !== "valid") return;
+  async function startAnalysis(nextUrl: string) {
     setStopped(false);
     setPhase("processing");
     setElapsed(0);
     try {
       await analysisManager.start(
-        url,
+        nextUrl,
         status === "signedIn" ? (user?.id ?? null) : null,
       );
     } catch (caught) {
@@ -156,6 +162,22 @@ export default function Analyze() {
       setPhase("error");
     }
   }
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setTouched(true);
+    if (validation.status !== "valid") return;
+    if (activeAnalysis?.status === "processing") {
+      setReplacementUrl(url);
+      return;
+    }
+    await startAnalysis(url);
+  }
+  const confirmReplacement = async () => {
+    if (!replacementUrl) return;
+    const nextUrl = replacementUrl;
+    setReplacementUrl(null);
+    await startAnalysis(nextUrl);
+  };
   const stopAnalysis = () => {
     analysisManager.stop();
     clearPendingSavedSong();
@@ -175,6 +197,28 @@ export default function Analyze() {
   const resultSong = result?.key ? toSongToSave(result.key, url) : null;
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-12 sm:px-8 sm:pt-20">
+      <Dialog
+        open={replacementUrl !== null}
+        onOpenChange={(open) => !open && setReplacementUrl(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Analysis in progress</DialogTitle>
+            <DialogDescription>
+              One song is already being analyzed. Would you like to wait or
+              replace it with this new song?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setReplacementUrl(null)}>
+              Wait
+            </Button>
+            <Button onClick={() => void confirmReplacement()}>
+              Replace analysis
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <h1
         className={cn(
           "font-display text-4xl font-semibold tracking-tight",

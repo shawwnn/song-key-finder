@@ -26,9 +26,16 @@ export class AnalysisManager {
     return () => this.listeners.delete(listener);
   }
 
-  restore(now = Date.now()): ActiveAnalysis | null {
+  restore(
+    currentUserId: string | null,
+    now = Date.now(),
+  ): ActiveAnalysis | null {
+    if (this.analysis) return this.analysis;
     const saved = readActiveAnalysis(this.storage, now);
     if (saved.status !== "ready") return null;
+    if (saved.value.ownerUserId && saved.value.ownerUserId !== currentUserId) {
+      return null;
+    }
     this.analysis = { ...saved.value, status: "processing" };
     this.emit();
     void this.poll(this.analysis);
@@ -76,6 +83,15 @@ export class AnalysisManager {
     this.timer = null;
     this.analysis = null;
     clearActiveAnalysis(this.storage);
+    this.emit();
+  }
+
+  pause(): void {
+    this.controller?.abort();
+    if (this.timer) clearTimeout(this.timer);
+    this.controller = null;
+    this.timer = null;
+    this.analysis = null;
     this.emit();
   }
 
