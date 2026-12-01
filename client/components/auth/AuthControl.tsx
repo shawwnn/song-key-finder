@@ -41,6 +41,14 @@ export function AuthControl() {
     );
   }
 
+  if (status === "accessDenied") {
+    return (
+      <p role="alert" className="text-right text-xs text-destructive">
+        This Google account is not approved for SongKeyFinder.
+      </p>
+    );
+  }
+
   const signedIn = status === "signedIn";
 
   return (

@@ -11,8 +11,9 @@ import {
 } from "react";
 
 import { supabase } from "@/lib/supabase";
+import type { AuthAccessResponse } from "@shared/api";
 
-export type AuthStatus = "unconfigured" | "loading" | "signedOut" | "signedIn";
+export type AuthStatus = "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied";
 
 interface AuthActionResult {
   error?: string;
@@ -44,14 +45,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     let active = true;
 
-    const applySession = (session: Session | null) => {
+    const applySession = async (session: Session | null) => {
       if (!active) return;
       const nextUserId = session?.user?.id ?? null;
       if (previousUserId.current !== nextUserId) {
         queryClient.removeQueries({ queryKey: ["saved-songs"] });
         previousUserId.current = nextUserId;
       }
-      setAuthState(stateFromSession(session));
+      if (!session?.user) {
+        setAuthState({ status: "signedOut", user: null });
+        return;
+      }
+      setAuthState({ status: "loading", user: null });
+      try {
+        const response = await fetch("/api/auth/access", {
+          headers: { authorization: `Bearer ${session.access_token}` },
+        });
+        const access = (await response.json()) as AuthAccessResponse;
+        if (!active) return;
+        if (access.allowed) setAuthState(stateFromSession(session));
+        else {
+          setAuthState({ status: "accessDenied", user: null });
+          await supabase.auth.signOut();
+        }
+      } catch {
+        if (active) setAuthState({ status: "signedOut", user: null });
+      }
     };
 
     void supabase.auth.getSession().then(({ data, error }) => {
@@ -59,11 +78,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (active) setAuthState({ status: "signedOut", user: null });
         return;
       }
-      applySession(data.session);
+      void applySession(data.session);
     });
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      applySession(session);
+      void applySession(session);
     });
 
     return () => {

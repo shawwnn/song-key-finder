@@ -48,6 +48,7 @@ afterEach(() => {
 
 describe("AuthProvider", () => {
   it("restores the session and clears private query state when the user changes", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ allowed: true }) }));
     authMocks.getSession.mockResolvedValue({
       data: { session: null },
       error: null,
@@ -74,7 +75,7 @@ describe("AuthProvider", () => {
     } as Session;
     act(() => authMocks.callback?.("SIGNED_IN", session));
 
-    expect(screen.getByText(`signedIn:${session.user.id}`)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(`signedIn:${session.user.id}`)).toBeInTheDocument());
     expect(removeQueries).toHaveBeenCalledWith({ queryKey: ["saved-songs"] });
   });
 
