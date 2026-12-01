@@ -37,3 +37,13 @@ has a working live Magic Chords integration, but it does not satisfy the full pu
 - [ ] Production host compatibility, timeouts, environment variables, and costs are verified.
 - [ ] Health checks, logging, rollback, and incident guidance are documented.
 - [ ] Product owner approves deployment and public release.
+
+## PWA readiness (only a release gate if approved in MVP scope)
+
+- [x] Manifest and theme metadata are present and served with the correct content type.
+- [x] 192px, 512px, and maskable install icons are generated from the existing navbar `BrandMark` reference.
+- [ ] Production SPA/deep-link fallback is verified on the selected host.
+- [x] A service worker and honest offline shell are implemented without caching analysis, authentication, tokens, or private API responses by default.
+- [ ] Browser-level installability, offline, keyboard, mobile, and contrast checks are documented.
+
+See `docs/PWA-READINESS-AUDIT.md` for the findings and staged low-change plan.

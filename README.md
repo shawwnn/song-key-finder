@@ -75,6 +75,10 @@ Magic Chords is the approved initial analysis provider.
 
 The provider is external to SongKeyFinder. SongKeyFinder does not claim to own, guarantee, or independently validate the provider's analysis accuracy.
 
+## PWA status
+
+The app now has an installable PWA baseline: manifest metadata, Dark Studio install icons, a production SPA fallback, a static-shell service worker, an offline fallback page, and an online/offline notice. Analysis, authentication, Supabase, and private API responses remain network-only. Browser-level installation and offline verification are still required before calling the PWA fully release-ready. The navbar `BrandMark` and `public/songkeyfinder-favicon.svg` remain the logo references. See [`docs/PWA-READINESS-AUDIT.md`](docs/PWA-READINESS-AUDIT.md) for the staged plan and remaining checks.
+
 ## API routes
 
 ### `GET /api/ping`
@@ -159,7 +163,7 @@ Set `ANALYSIS_PROVIDER=mock` only for local tests or development scenarios that 
 The implemented project currently verifies with:
 
 - TypeScript check passing.
-- 72 automated tests passing across 18 test files.
+- 77 automated tests passing across 19 test files.
 - Client and server production builds passing.
 - `git diff --check` passing.
 - A manual real-YouTube smoke test completing successfully through Magic Chords.
@@ -202,5 +206,6 @@ See these documents for the approved scope and release gates:
 - `docs/ACCEPTANCE-CRITERIA.md` — phase acceptance status.
 - `docs/MVP-RELEASE-CHECKLIST.md` — release requirements.
 - `docs/IMPLEMENTATION-INSPECTION-REPORT.md` — current implementation assessment.
+- `docs/PWA-READINESS-AUDIT.md` — PWA findings, logo reference, and staged implementation plan.
 
 SongKeyFinder is not affiliated with or endorsed by Magic Chords.

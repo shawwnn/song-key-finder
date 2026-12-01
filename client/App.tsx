@@ -12,8 +12,11 @@ import Analyze from "./pages/Analyze";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SavedSongs from "./pages/SavedSongs";
+import { registerServiceWorker } from "@/lib/register-service-worker";
 
 const queryClient = new QueryClient();
+
+registerServiceWorker();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

@@ -1,4 +1,4 @@
-import { AudioLines, Bookmark, ExternalLink, type LucideIcon } from "lucide-react";
+import { AudioLines, Bookmark, ExternalLink, WifiOff, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
@@ -146,6 +146,38 @@ function Footer() {
   );
 }
 
+function OfflineNotice() {
+  const [isOffline, setIsOffline] = useState(false);
+
+  useEffect(() => {
+    const updateStatus = () => setIsOffline(!navigator.onLine);
+    updateStatus();
+    window.addEventListener("online", updateStatus);
+    window.addEventListener("offline", updateStatus);
+    return () => {
+      window.removeEventListener("online", updateStatus);
+      window.removeEventListener("offline", updateStatus);
+    };
+  }, []);
+
+  if (!isOffline) return null;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="border-b border-warning/30 bg-warning/10 px-5 py-3 text-sm text-warning sm:px-8"
+    >
+      <div className="mx-auto flex max-w-6xl items-center gap-2">
+        <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+        <span>
+          You&apos;re offline. The app shell is available, but analysis and saved-song syncing require a connection.
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col">
@@ -159,7 +191,8 @@ export default function AppShell() {
         Skip to content
       </a>
       <Header />
-      <main id="main-content" className="flex flex-1 flex-col">
+      <OfflineNotice />
+      <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col">
         <Outlet />
       </main>
       <Footer />
