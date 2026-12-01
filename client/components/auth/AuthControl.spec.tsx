@@ -81,9 +81,14 @@ describe("AuthControl", () => {
     await waitFor(() => expect(authMocks.signOut).toHaveBeenCalledOnce());
   });
 
-  it("shows an access-denied message in the navbar", () => {
+  it("shows an access-denied message with a retry action in the navbar", async () => {
     authMocks.state.status = "accessDenied";
+    authMocks.signInWithGoogle.mockResolvedValue({});
     renderControl();
     expect(screen.getByRole("alert")).toHaveTextContent("not approved");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => {
+      expect(authMocks.signInWithGoogle).toHaveBeenCalledWith("/analyze?source=header");
+    });
   });
 });

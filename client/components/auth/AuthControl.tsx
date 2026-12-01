@@ -42,7 +42,23 @@ export function AuthControl() {
   }
 
   if (status === "accessDenied") {
-    return <p role="alert" className="max-w-56 text-right text-xs text-destructive">This Google account is not approved for SongKeyFinder.</p>;
+    return (
+      <div className="flex items-center gap-2">
+        <p role="alert" className="max-w-56 text-right text-xs text-destructive">
+          This Google account is not approved for SongKeyFinder.
+        </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="px-2 sm:px-3.5"
+          disabled={isSubmitting}
+          onClick={handleSignIn}
+        >
+          <LogIn aria-hidden="true" />
+          {isSubmitting ? "Trying again…" : "Try again"}
+        </Button>
+      </div>
+    );
   }
 
   const signedIn = status === "signedIn";
