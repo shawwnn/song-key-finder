@@ -113,9 +113,30 @@ The current application has:
 - Supabase user-specific session handling.
 - User-specific saved-song repository behavior designed around the authenticated user ID.
 
-The following safeguard is still pending before broader sharing:
+The application-level allowlist enforcement is implemented on the `feature/security-auth`
+branch. The server reads `AUTH_ALLOWED_EMAILS` from runtime configuration, validates the
+Supabase bearer token with Supabase Auth, and compares the authenticated email against the
+normalized allowlist. The browser receives only an allow/deny response. Rejected sessions
+are signed out and shown an access-denied message.
 
-- Application-level allowlist enforcement for approved tester email addresses.
+The variable must be configured independently in local, preview, and production runtime
+environments. It must not use a `VITE_` prefix, appear in `.env.example` with real values,
+or be committed to source control.
+
+### Verification gate
+
+- [x] Server-side allowlist endpoint added at `GET /api/auth/access`.
+- [x] Missing configuration fails closed with `AUTH_NOT_CONFIGURED`.
+- [x] Missing or invalid Supabase tokens return `AUTH_UNAUTHORIZED`.
+- [x] Unlisted authenticated emails return `AUTH_FORBIDDEN`.
+- [x] Client signs out rejected sessions and does not expose the allowlist.
+- [x] `pnpm typecheck` passed.
+- [x] `pnpm test` passed: 72 tests.
+- [x] `pnpm build` passed.
+
+This gate covers application-level access control. It does not replace Google OAuth test-user
+configuration, Supabase Auth rate limits, RLS verification, secret management, or production
+deployment review.
 
 ## References
 

@@ -11,6 +11,11 @@ export interface DemoResponse {
   message: string;
 }
 
+export interface AuthAccessResponse {
+  allowed: boolean;
+  code?: "AUTH_NOT_CONFIGURED" | "AUTH_UNAUTHORIZED" | "AUTH_FORBIDDEN";
+}
+
 export interface AnalyzeRequest {
   url: string;
 }

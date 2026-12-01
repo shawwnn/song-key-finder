@@ -1,10 +1,16 @@
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { createAnalyzeHandlers } from "./routes/analyze";
 import { MockAnalysisProvider } from "./providers/mock";
 import { MagicChordsProvider } from "./providers/magic-chords";
+import { handleAuthAccess } from "./routes/auth-access";
+
+// Local development keeps browser-safe and server-only values in .env.local.
+// Production hosting supplies environment variables directly; dotenv never overrides them.
+loadEnv({ path: ".env.local" });
+loadEnv();
 
 export function createServer(options: { analysisProvider?: import("./providers/types").AnalysisProvider } = {}) {
   const app = express();
@@ -23,6 +29,7 @@ export function createServer(options: { analysisProvider?: import("./providers/t
   });
 
   app.get("/api/demo", handleDemo);
+  app.get("/api/auth/access", handleAuthAccess);
   app.post("/api/analyze", analyze.submit);
   app.get("/api/analyze/:token", analyze.status);
 
