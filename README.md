@@ -99,6 +99,10 @@ Returns `202` with a SongKeyFinder analysis token when the provider job starts.
 
 Returns the current processing state or the completed mapped analysis. Provider job IDs are not returned to the browser.
 
+### `POST /api/analyze/:token/cancel`
+
+Stops tracking an active SongKeyFinder analysis and releases its application-level active slot. This does not claim that the upstream provider job was cancelled.
+
 ## Technology and structure
 
 - React 18

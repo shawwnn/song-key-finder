@@ -8,6 +8,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -115,5 +116,48 @@ describe("Analyze prototype flow", () => {
     await waitFor(() =>
       expect(screen.getByText("Try again later")).toBeInTheDocument(),
     );
+  });
+
+  it("asks for confirmation before stopping an active analysis", async () => {
+    renderAnalyze();
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          new Response(
+            JSON.stringify({ status: "processing", analysisToken: "token" }),
+            { status: 202 },
+          ),
+        ),
+    );
+
+    fireEvent.change(screen.getByLabelText("YouTube link"), {
+      target: { value: VALID_URL },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Stop analysis" }),
+      ).toBeInTheDocument(),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Stop analysis" }));
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Stop this analysis?");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Keep waiting" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Stop analysis" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Stop analysis" }));
+    fireEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", {
+        name: "Stop analysis",
+      }),
+    );
+    expect(screen.getByText(/This analysis was stopped/)).toBeInTheDocument();
   });
 });

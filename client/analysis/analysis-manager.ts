@@ -12,10 +12,20 @@ import { fetchYouTubeTitle } from "@/lib/youtube-title";
 
 type Listener = () => void;
 
+export class AnalysisCancelledError extends Error {
+  constructor() {
+    super("The analysis was cancelled.");
+    this.name = "AnalysisCancelledError";
+  }
+}
+
 export class AnalysisManager {
   private analysis: ActiveAnalysis | null = null;
   private controller: AbortController | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private lifecycle = 0;
+  private activeStartGeneration: number | null = null;
+  private readonly cancelledStartGenerations = new Set<number>();
   private resultSaved = false;
   private readonly listeners = new Set<Listener>();
 
@@ -57,13 +67,30 @@ export class AnalysisManager {
     url: string,
     ownerUserId: string | null,
   ): Promise<ActiveAnalysis> {
-    this.stop();
+    await this.stop();
+    const generation = this.lifecycle;
+    this.activeStartGeneration = generation;
     const fallbackStartedAt = Date.now();
-    const response = await this.request<AnalysisResponse>("/api/analyze", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url }),
-    });
+    let response: AnalysisResponse;
+    try {
+      response = await this.request<AnalysisResponse>("/api/analyze", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+    } catch (error) {
+      if (this.activeStartGeneration === generation)
+        this.activeStartGeneration = null;
+      throw error;
+    }
+    if (generation !== this.lifecycle) {
+      const shouldCancel = this.cancelledStartGenerations.delete(generation);
+      if (shouldCancel && response.analysisToken) {
+        void this.cancelServerAnalysis(response.analysisToken);
+      }
+      throw new AnalysisCancelledError();
+    }
+    this.activeStartGeneration = null;
     if (response.status === "failed" || !response.analysisToken) {
       throw response.error ?? new Error("The analysis service is unavailable.");
     }
@@ -89,9 +116,19 @@ export class AnalysisManager {
     return analysis;
   }
 
-  stop(): void {
+  async stop(): Promise<void> {
+    if (this.activeStartGeneration !== null) {
+      this.cancelledStartGenerations.add(this.activeStartGeneration);
+      this.activeStartGeneration = null;
+    }
+    this.lifecycle += 1;
+    const pendingSubmit = !this.analysis && Boolean(this.controller);
+    const tokenToCancel =
+      this.analysis?.status === "processing"
+        ? this.analysis.analysisToken
+        : null;
     if (!this.analysis && !this.controller && !this.timer) return;
-    this.controller?.abort();
+    if (!pendingSubmit) this.controller?.abort();
     if (this.timer) clearTimeout(this.timer);
     this.controller = null;
     this.timer = null;
@@ -99,9 +136,12 @@ export class AnalysisManager {
     this.resultSaved = false;
     clearActiveAnalysis(this.storage);
     this.emit();
+    if (tokenToCancel) await this.cancelServerAnalysis(tokenToCancel);
   }
 
   pause(): void {
+    this.lifecycle += 1;
+    this.activeStartGeneration = null;
     this.controller?.abort();
     if (this.timer) clearTimeout(this.timer);
     this.controller = null;
@@ -165,8 +205,13 @@ export class AnalysisManager {
     }
   }
 
-  private async request<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
-    this.controller = new AbortController();
+  private async request<T>(
+    input: RequestInfo,
+    init?: RequestInit,
+    trackController = true,
+  ): Promise<T> {
+    const controller = new AbortController();
+    if (trackController) this.controller = controller;
     const session = supabase
       ? await supabase.auth.getSession()
       : { data: { session: null } };
@@ -177,12 +222,29 @@ export class AnalysisManager {
         `Bearer ${session.data.session.access_token}`,
       );
     }
-    const response = await fetch(input, {
-      ...init,
-      headers,
-      signal: this.controller.signal,
-    });
-    return (await response.json()) as T;
+    try {
+      const response = await fetch(input, {
+        ...init,
+        headers,
+        signal: controller.signal,
+      });
+      return (await response.json()) as T;
+    } finally {
+      if (trackController && this.controller === controller)
+        this.controller = null;
+    }
+  }
+
+  private async cancelServerAnalysis(token: string): Promise<void> {
+    try {
+      await this.request<{ cancelled: boolean }>(
+        `/api/analyze/${encodeURIComponent(token)}/cancel`,
+        { method: "POST" },
+        false,
+      );
+    } catch {
+      // The local stop remains valid if the best-effort server cleanup fails.
+    }
   }
 
   private emit(): void {

@@ -32,6 +32,7 @@ export function createServer(options: { analysisProvider?: import("./providers/t
   app.get("/api/auth/access", handleAuthAccess);
   app.post("/api/analyze", analyze.submit);
   app.get("/api/analyze/:token", analyze.status);
+  app.post("/api/analyze/:token/cancel", analyze.cancel);
 
   return app;
 }

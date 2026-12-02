@@ -18,4 +18,16 @@ describe("AnalysisTokenStore", () => {
     expect(store.resolve(`${token}tampered`, 1_000_001)).toBeNull();
     expect(store.resolve("not-a-token", 1_000_001)).toBeNull();
   });
+
+  it("releases the owner slot when a token is cancelled", () => {
+    const store = new AnalysisTokenStore();
+    const owner = "user-1";
+    expect(store.reserveUser(owner)).toBe(true);
+    const token = store.issue("provider-job", 1_000_000, owner);
+
+    expect(store.reserveUser(owner)).toBe(false);
+    expect(store.cancel(token, 1_000_001)).toBe(true);
+    expect(store.reserveUser(owner)).toBe(true);
+    expect(store.cancel(token, 1_000_002)).toBe(false);
+  });
 });

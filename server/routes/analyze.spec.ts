@@ -129,4 +129,30 @@ describe("mocked analysis API", () => {
     expect(forbidden.statusCode).toBe(403);
     expect(forbidden.body.error.code).toBe("AUTH_FORBIDDEN");
   });
+
+  it("releases the active user slot when the analysis is cancelled", async () => {
+    const tokens = new AnalysisTokenStore();
+    const provider = new (await import("../providers/mock")).MockAnalysisProvider();
+    const handlers = createAnalyzeHandlers(provider, tokens, async () => userA);
+    const first = await invoke(handlers.submit, {
+      body: { url: "https://youtu.be/first01" },
+    });
+
+    const cancelled = await invoke(handlers.cancel, {
+      params: { token: first.body.analysisToken },
+    });
+    expect(cancelled.statusCode).toBe(200);
+    expect(cancelled.body).toEqual({ cancelled: true });
+
+    const second = await invoke(handlers.submit, {
+      body: { url: "https://youtu.be/second2" },
+    });
+    expect(second.statusCode).toBe(202);
+
+    const unavailable = await invoke(handlers.status, {
+      params: { token: first.body.analysisToken },
+    });
+    expect(unavailable.statusCode).toBe(404);
+    expect(unavailable.body.error.code).toBe("ANALYSIS_EXPIRED");
+  });
 });

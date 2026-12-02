@@ -45,7 +45,9 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    return () => manager.current?.stop();
+    return () => {
+      void manager.current?.stop();
+    };
   }, []);
 
   useEffect(() => {
@@ -98,7 +100,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       event.stopPropagation();
       void requestLeave().then((allowed) => {
         if (!allowed) return;
-        manager.current?.stop();
+        void manager.current?.stop();
         window.history.pushState({}, "", destination.href);
         window.dispatchEvent(new PopStateEvent("popstate"));
       });

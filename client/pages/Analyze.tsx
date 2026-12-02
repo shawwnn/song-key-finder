@@ -21,6 +21,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   readPendingSavedSong,
   clearPendingSavedSong,
 } from "@/lib/pending-saved-song";
@@ -38,6 +48,7 @@ import {
   useConfirmAnalysisLeave,
   useAnalysisManager,
 } from "@/analysis/AnalysisProvider";
+import { AnalysisCancelledError } from "@/analysis/analysis-manager";
 
 type Phase = "idle" | "processing" | "complete" | "error";
 const toMusicalKey = (
@@ -78,10 +89,10 @@ export default function Analyze() {
   });
   const [elapsed, setElapsed] = useState(0);
   const [stopped, setStopped] = useState(false);
+  const [isStopping, setIsStopping] = useState(false);
   const [replacementUrl, setReplacementUrl] = useState<string | null>(null);
+  const [stopConfirmationOpen, setStopConfirmationOpen] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
-  const cancelledRef = useRef(false);
-  const controllerRef = useRef<AbortController>();
   const [isSaveFormOpen, setIsSaveFormOpen] = useState(false);
   const [restoredPendingSong, setRestoredPendingSong] =
     useState<AnalysisSongToSave>();
@@ -151,6 +162,7 @@ export default function Analyze() {
         status === "signedIn" ? (user?.id ?? null) : null,
       );
     } catch (caught) {
+      if (caught instanceof AnalysisCancelledError) return;
       setError(
         typeof caught === "object" && caught && "code" in caught
           ? (caught as { code: string; message: string })
@@ -181,17 +193,23 @@ export default function Analyze() {
     setReplacementUrl(null);
     await startAnalysis(nextUrl);
   };
-  const stopAnalysis = () => {
-    analysisManager.stop();
-    clearPendingSavedSong();
-    setRestoredPendingSong(undefined);
-    setStopped(true);
+  const stopAnalysis = async () => {
+    setStopConfirmationOpen(false);
+    setIsStopping(true);
     setPhase("idle");
     setResult(undefined);
+    setStopped(true);
+    clearPendingSavedSong();
+    setRestoredPendingSong(undefined);
+    try {
+      await analysisManager.stop();
+    } finally {
+      setIsStopping(false);
+    }
   };
   const reset = async () => {
     if (!(await confirmAnalysisLeave())) return;
-    analysisManager.stop();
+    await analysisManager.stop();
     clearPendingSavedSong();
     setRestoredPendingSong(undefined);
     setPhase("idle");
@@ -223,6 +241,30 @@ export default function Analyze() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AlertDialog
+        open={stopConfirmationOpen}
+        onOpenChange={setStopConfirmationOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Stop this analysis?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You will not receive a result from this analysis. The upstream
+              service may still finish processing it, so keep waiting if you
+              only opened this by mistake.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep waiting</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={stopAnalysis}
+            >
+              Stop analysis
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <h1
         className={cn(
           "font-display text-4xl font-semibold tracking-tight",
@@ -291,10 +333,11 @@ export default function Analyze() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={validation.status !== "valid"}
+                disabled={validation.status !== "valid" || isStopping}
                 className="w-full sm:mt-[1.875rem] sm:w-auto"
               >
-                Analyze <ArrowRight aria-hidden="true" />
+                {isStopping ? "Stopping…" : "Analyze"}{" "}
+                {!isStopping && <ArrowRight aria-hidden="true" />}
               </Button>
             </div>
           </form>
@@ -319,7 +362,11 @@ export default function Analyze() {
                     Keep waiting
                   </Button>
                 )}
-                <Button variant="ghost" onClick={stopAnalysis}>
+                <Button
+                  variant="ghost"
+                  onClick={() => setStopConfirmationOpen(true)}
+                  disabled={isStopping}
+                >
                   Stop analysis
                 </Button>
               </div>

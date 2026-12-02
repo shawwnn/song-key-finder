@@ -61,4 +61,15 @@ export class AnalysisTokenStore {
     if (record?.ownerUserId) this.releaseUser(record.ownerUserId);
     this.records.delete(token);
   }
+
+  cancel(token: string, now = Date.now()): boolean {
+    const record = this.records.get(token);
+    if (!record || record.expiresAt <= now) {
+      if (record?.ownerUserId) this.releaseUser(record.ownerUserId);
+      this.records.delete(token);
+      return false;
+    }
+    this.complete(token);
+    return true;
+  }
 }

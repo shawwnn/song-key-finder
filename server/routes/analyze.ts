@@ -179,5 +179,36 @@ export function createAnalyzeHandlers(
     }
   };
 
-  return { submit, status };
+  const cancel: RequestHandler = async (req, res) => {
+    const token = typeof req.params.token === "string" ? req.params.token : "";
+    const record = tokens.get(token);
+    if (!record)
+      return sendError(
+        res,
+        404,
+        "ANALYSIS_EXPIRED",
+        "The analysis is no longer available.",
+      );
+    const auth = await verifyUser(req);
+    if (auth.status === "invalid") return authError(res);
+    if (!ownerMatches(auth, record.ownerUserId)) {
+      return sendError(
+        res,
+        403,
+        "AUTH_FORBIDDEN",
+        "This analysis is not available to this account.",
+      );
+    }
+    if (!tokens.cancel(token)) {
+      return sendError(
+        res,
+        404,
+        "ANALYSIS_EXPIRED",
+        "The analysis is no longer available.",
+      );
+    }
+    return res.status(200).json({ cancelled: true });
+  };
+
+  return { submit, status, cancel };
 }
