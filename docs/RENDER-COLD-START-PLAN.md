@@ -155,6 +155,7 @@ Completed on 2026-12-08:
 - Render Static Site created: `song-key-finder-ui`.
 - Static Site URL: `https://song-key-finder-ui.onrender.com`.
 - Static Site service ID: `srv-dcbtcq3rjlhs73clek3g`.
+- Static Site auto-deploy source is now the `main` branch.
 - Initial Static Site build succeeded with `pnpm install --frozen-lockfile && pnpm run build:client` and publish directory `dist/spa`.
 - The Static Site has `VITE_API_BASE_URL` set to the existing Web Service URL and has the existing browser-safe Supabase variables configured.
 - Render rewrite configured: `/*` → `/index.html` with action `Rewrite`.
