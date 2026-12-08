@@ -12,6 +12,7 @@ import Analyze from "./pages/Analyze";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SavedSongs from "./pages/SavedSongs";
+import AdminSavedSongs from "./pages/AdminSavedSongs";
 import { registerServiceWorker } from "@/lib/register-service-worker";
 import { AnalysisProvider } from "@/analysis/AnalysisProvider";
 
@@ -32,6 +33,7 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/analyze" element={<Analyze />} />
                 <Route path="/saved-songs" element={<SavedSongs />} />
+                <Route path="/admin/saved-songs" element={<AdminSavedSongs />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Route>

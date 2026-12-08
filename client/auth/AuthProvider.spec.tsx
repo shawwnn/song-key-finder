@@ -11,6 +11,7 @@ const authMocks = vi.hoisted(() => ({
   onAuthStateChange: vi.fn(),
   signInWithOAuth: vi.fn(),
   signOut: vi.fn(),
+  rpc: vi.fn(),
   unsubscribe: vi.fn(),
   callback: undefined as
     | ((event: string, session: Session | null) => void)
@@ -25,6 +26,7 @@ vi.mock("@/lib/supabase", () => ({
       signInWithOAuth: authMocks.signInWithOAuth,
       signOut: authMocks.signOut,
     },
+    rpc: authMocks.rpc,
   },
 }));
 
@@ -35,6 +37,7 @@ function AuthState() {
   return (
     <>
       <p>{`${auth.status}:${auth.user?.id ?? "none"}`}</p>
+      <p data-testid="admin-state">{String(auth.isAdmin)}</p>
       <button onClick={() => void auth.signInWithGoogle("/analyze")}>Sign in</button>
     </>
   );
@@ -43,6 +46,7 @@ function AuthState() {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  authMocks.rpc.mockReset();
   authMocks.callback = undefined;
 });
 
@@ -108,6 +112,30 @@ describe("AuthProvider", () => {
 
     await waitFor(() => expect(screen.getByText("accessDenied:none")).toBeInTheDocument());
     expect(screen.queryByText("signedOut:none")).not.toBeInTheDocument();
+  });
+
+  it("loads admin status without changing the normal auth decision", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ allowed: true }) }));
+    authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    authMocks.onAuthStateChange.mockImplementation((callback) => {
+      authMocks.callback = callback;
+      return { data: { subscription: { unsubscribe: authMocks.unsubscribe } } };
+    });
+    authMocks.rpc.mockResolvedValue({ data: true, error: null });
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider>
+          <AuthState />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+
+    const session = { user: { id: "00000000-0000-4000-8000-000000000003" }, access_token: "token" } as Session;
+    act(() => authMocks.callback?.("SIGNED_IN", session));
+
+    await waitFor(() => expect(screen.getByTestId("admin-state")).toHaveTextContent("true"));
+    expect(screen.getByText(`signedIn:${session.user.id}`)).toBeInTheDocument();
   });
 
   it("unsubscribes from auth events when the provider unmounts", async () => {

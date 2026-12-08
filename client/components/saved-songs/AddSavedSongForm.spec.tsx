@@ -45,7 +45,7 @@ describe("AddSavedSongForm", () => {
       keyTonic: "C",
       mode: "Major",
       sourceUrl: "https://youtu.be/dQw4w9WgXcQ",
-    }, "00000000-0000-4000-8000-000000000001"));
+    }, "00000000-0000-4000-8000-000000000001", expect.any(String)));
     expect(screen.getByRole("status")).toHaveTextContent("Song saved to your library.");
     expect(toastMocks.success).toHaveBeenCalledWith("Test song added");
   });

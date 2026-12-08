@@ -360,3 +360,11 @@ Example:
 - Never force-push, delete branches, or overwrite user work without explicit approval.
 - A task is complete only when its acceptance criteria are met, relevant checks are run or disclosed, unrelated changes are avoided, and necessary documentation is updated.
 - A phase is complete only when its phase-specific acceptance criteria in the project documentation are verified and the product owner approves moving forward.
+
+### Test Data and Credentials
+
+- Do not create a dummy Supabase Auth login or store a test password for saved-song admin testing.
+- Use deterministic fixture data and mocked UUIDs in repository tests, such as the fixtures in
+  `client/components/saved-songs/AdminSavedSongsList.spec.tsx`.
+- If hosted test data is needed, use an existing approved account or seed rows through an approved admin path;
+  never commit passwords, tokens, or other credentials to the repository, PRD, or test fixtures.
