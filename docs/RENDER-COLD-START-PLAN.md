@@ -143,10 +143,28 @@ Keep the existing `song-key-finder-portfolio` Web Service unchanged until the St
 
 ## Current repository state
 
-- Working branch: `codex/render-cold-start`.
+- Working branch: `codex/render-cold-start` (verification branch); the same tested commit is now fast-forwarded and pushed to `main`.
 - The existing homepage headline change is preserved in its own commit, `99938fd chore: update homepage headline`.
-- Code preparation is now in progress. The API-base helper, frontend API call updates, CORS configuration, and environment examples have been added locally.
-- No Render Static Site has been created, and no production deployment configuration has been changed yet.
+- Code preparation is complete in `c50741a feat: support separate static frontend API origin`.
+- The tested branch was merged into `main` at `638d2b7 Merge remote-tracking branch 'origin/main' into codex/render-cold-start`; the existing Web Service is deploying that commit.
+
+## Execution record
+
+Completed on 2026-12-08:
+
+- Render Static Site created: `song-key-finder-ui`.
+- Static Site URL: `https://song-key-finder-ui.onrender.com`.
+- Static Site service ID: `srv-dcbtcq3rjlhs73clek3g`.
+- Initial Static Site build succeeded with `pnpm install --frozen-lockfile && pnpm run build:client` and publish directory `dist/spa`.
+- The Static Site has `VITE_API_BASE_URL` set to the existing Web Service URL and has the existing browser-safe Supabase variables configured.
+- Render rewrite configured: `/*` → `/index.html` with action `Rewrite`.
+- Direct navigation to `/analyze` and `/admin/saved-songs` was verified on the Static Site.
+- The existing Web Service has `CORS_ORIGINS` set to the two production origins and the `main` deployment now returns `200 {"message":"ping"}` with `access-control-allow-origin: https://song-key-finder-ui.onrender.com`.
+- The cross-origin API check took longer while the free backend woke, confirming that only the backend request can still cold-start; the Static Site itself loaded immediately.
+
+Remaining release check:
+
+- Add `https://song-key-finder-ui.onrender.com` (and the required application routes) to the Supabase Auth redirect allowlist, then verify sign-in and saved-song access before sharing the new link as the primary user URL.
 
 ## References
 
