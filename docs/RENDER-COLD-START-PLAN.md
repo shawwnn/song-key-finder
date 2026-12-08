@@ -75,6 +75,10 @@ The current relative calls to `/api/*` would target the Static Site domain after
 
 Express must allow the Static Site origin through CORS. The current server uses wildcard CORS. Production CORS should be restricted to approved origins before the split is released.
 
+The current frontend API call sites are `client/analysis/analysis-manager.ts` and `client/auth/AuthProvider.tsx`. Saved-song CRUD uses Supabase directly in `client/lib/saved-songs-repository.ts`, so the Static Site must also receive `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as browser-safe build variables.
+
+Google sign-in builds its return URL from `window.location.origin`. After the move, the new Static Site origin must be added to the Supabase Auth redirect allowlist. The existing Google-to-Supabase callback remains the provider callback documented in the OAuth runbook. Verify the new application origin against the existing Google and Supabase configuration before enabling sign-in on the new URL.
+
 No second React codebase, backend framework, analysis engine, database, queue, or authentication system is part of this plan. Both Render services can use the same Git repository and frontend source.
 
 ## Planned Render setup
@@ -90,6 +94,21 @@ Create a new Render Static Site from the same repository and branch after the co
 
 Render Static Site rewrites can support SPA client-side routing. Any attempt to proxy `/api/*` through a Render rewrite must be verified before relying on it. The explicit API base URL approach is the planned implementation because the current client uses relative API paths.
 
+## Execution order
+
+1. Add the API-base helper and update the existing client API calls while preserving same-origin relative calls for local development when no public API base is configured.
+2. Add the Static Site API-base and Supabase variables to the environment example and document which values are public.
+3. Add an Express CORS allowlist that can include the current Web Service origin and the new Static Site origin. Keep the current origin available during the migration.
+4. Run the local checks and test the API calls against the local integrated Vite and Express development server.
+5. Create the Static Site from the feature branch to obtain its generated URL. Use `dist/spa` as its publish directory and configure the SPA rewrite.
+6. Set the Static Site's `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_PUBLISHABLE_KEY` values.
+7. Add the generated Static Site origin and its approved application routes to the Supabase Auth redirect allowlist. Verify the OAuth configuration using the existing runbook.
+8. Add the generated Static Site origin to the Express CORS allowlist and redeploy the API service when the production deployment gate is approved.
+9. Verify direct navigation to `/`, `/analyze`, `/saved-songs`, and an unknown route. Verify analysis submission, status polling, cancellation, results, errors, signed-out behavior, Google sign-in, and saved-song access.
+10. Test the initial page load after the existing Web Service has been idle. Share the new Static Site URL only after the full flow passes.
+
+An optional best-effort `GET /api/ping` warm-up can be added after the Static Site is visible. It may reduce the chance that a user submits an analysis before the backend wakes, but it is not required to remove the initial Render loading screen and does not guarantee an instant analysis request.
+
 ## Acceptance criteria
 
 - Opening the Static Site URL displays the complete React SPA without waiting for the Express Web Service to wake.
@@ -101,6 +120,18 @@ Render Static Site rewrites can support SPA client-side routing. Any attempt to 
 - Production CORS allows the Static Site origin and does not remain broadly open without an approved reason.
 - Existing users can still use the current Web Service URL during testing and rollback.
 - `pnpm typecheck`, `pnpm test`, `pnpm build`, and `git diff --check` are run before release. Results must be recorded accurately.
+
+## Pre-execution audit
+
+Completed on 2026-12-08 before implementation:
+
+- `pnpm typecheck` passed.
+- `pnpm test` passed with 21 test files and 87 tests.
+- `pnpm build` passed for both the client and server bundles.
+- The client output is `dist/spa` as planned.
+- The production client bundle is approximately 203 kB gzip. Vite reports a 701 kB minified JavaScript chunk warning. This is a follow-up performance opportunity, not the cause of Render's one-minute Web Service cold start.
+- No `render.yaml` or Static Site configuration exists yet.
+- The working tree is clean after the two local commits on `codex/render-cold-start`.
 
 ## Deployment gate
 
