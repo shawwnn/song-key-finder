@@ -2,6 +2,7 @@ import {
   AudioLines,
   Bookmark,
   ExternalLink,
+  ShieldCheck,
   WifiOff,
   type LucideIcon,
 } from "lucide-react";
@@ -21,6 +22,12 @@ const primaryLinks = [
   { to: "/analyze", label: "Analyze", Icon: AudioLines },
   { to: "/saved-songs", label: "Saved Songs", Icon: Bookmark },
 ] as const;
+
+const adminLink = {
+  to: "/admin/saved-songs",
+  label: "Admin",
+  Icon: ShieldCheck,
+} as const;
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -138,12 +145,13 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { status } = useAuth();
+  const { status, isAdmin } = useAuth();
   const activeAnalysis = useActiveAnalysis();
   const accessDenied = status === "accessDenied";
+  const allLinks = isAdmin ? [...primaryLinks, adminLink] : primaryLinks;
   const visibleLinks = accessDenied
-    ? primaryLinks.filter((link) => link.to !== "/saved-songs")
-    : primaryLinks;
+    ? allLinks.filter((link) => link.to !== "/saved-songs")
+    : allLinks;
 
   useEffect(() => {
     if (!menuOpen) return;

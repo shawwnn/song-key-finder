@@ -55,7 +55,12 @@ export function normalizeYouTubeReference(value: unknown): string | null {
 
 const rawSavedSongInputSchema = z.object({
   songTitle: z.string().trim().min(1, "Enter a song title.").max(200, "Keep the title under 200 characters."),
-  artist: z.string().trim().max(200, "Keep the artist under 200 characters.").nullish().transform((value) => value || null),
+  artist: z
+    .string()
+    .trim()
+    .max(200, "Keep the artist under 200 characters.")
+    .nullish()
+    .transform((value) => value || null),
   keyTonic: z.enum(KEY_TONICS, { error: "Choose a valid musical key." }),
   mode: z.enum(KEY_MODES, { error: "Choose Major or Minor." }),
   sourceUrl: z.unknown().optional(),
@@ -92,6 +97,7 @@ export interface SavedSong {
   mode: KeyMode;
   sourceUrl: string | null;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface SavedSongRow {
@@ -103,6 +109,7 @@ export interface SavedSongRow {
   mode: KeyMode;
   source_url: string | null;
   created_at: string;
+  updated_at?: string;
 }
 
 export function fromSavedSongRow(row: SavedSongRow): SavedSong {
@@ -115,5 +122,6 @@ export function fromSavedSongRow(row: SavedSongRow): SavedSong {
     mode: row.mode,
     sourceUrl: row.source_url,
     createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 }

@@ -22,24 +22,40 @@ interface AuthActionResult {
 interface AuthContextValue {
   status: AuthStatus;
   user: User | null;
+  isAdmin: boolean;
   signInWithGoogle: (returnPath?: string) => Promise<AuthActionResult>;
   signOut: () => Promise<AuthActionResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function stateFromSession(session: Session | null): Pick<AuthContextValue, "status" | "user"> {
+function stateFromSession(
+  session: Session | null,
+  isAdmin = false,
+): Pick<AuthContextValue, "status" | "user" | "isAdmin"> {
   return session?.user
-    ? { status: "signedIn", user: session.user }
-    : { status: "signedOut", user: null };
+    ? { status: "signedIn", user: session.user, isAdmin }
+    : { status: "signedOut", user: null, isAdmin: false };
+}
+
+async function readAdminStatus(): Promise<boolean> {
+  if (!supabase || typeof supabase.rpc !== "function") return false;
+  try {
+    const { data, error } = await supabase.rpc("current_user_is_saved_song_admin");
+    return !error && data === true;
+  } catch {
+    return false;
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const previousUserId = useRef<string | null>(null);
   const deniedSession = useRef(false);
-  const [authState, setAuthState] = useState<Pick<AuthContextValue, "status" | "user">>(
-    supabase ? { status: "loading", user: null } : { status: "unconfigured", user: null },
+  const [authState, setAuthState] = useState<Pick<AuthContextValue, "status" | "user" | "isAdmin">>(
+    supabase
+      ? { status: "loading", user: null, isAdmin: false }
+      : { status: "unconfigured", user: null, isAdmin: false },
   );
 
   useEffect(() => {
@@ -55,23 +71,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (!session?.user) {
         if (deniedSession.current) {
-          setAuthState({ status: "accessDenied", user: null });
+          setAuthState({ status: "accessDenied", user: null, isAdmin: false });
           return;
         }
-        setAuthState({ status: "signedOut", user: null });
+        setAuthState({ status: "signedOut", user: null, isAdmin: false });
         return;
       }
-      setAuthState({ status: "loading", user: null });
+      setAuthState({ status: "loading", user: null, isAdmin: false });
       try {
         const response = await fetch("/api/auth/access", {
           headers: { authorization: `Bearer ${session.access_token}` },
         });
         const access = (await response.json()) as AuthAccessResponse;
         if (!active) return;
-        if (access.allowed) setAuthState(stateFromSession(session));
-        else {
+        if (access.allowed) {
+          const isAdmin = await readAdminStatus();
+          if (active) setAuthState(stateFromSession(session, isAdmin));
+        } else {
           deniedSession.current = true;
-          setAuthState({ status: "accessDenied", user: null });
+          setAuthState({ status: "accessDenied", user: null, isAdmin: false });
           try {
             await supabase.auth.signOut();
           } catch {
@@ -80,7 +98,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         if (active) {
-          setAuthState(deniedSession.current ? { status: "accessDenied", user: null } : { status: "signedOut", user: null });
+          setAuthState(
+            deniedSession.current
+              ? { status: "accessDenied", user: null, isAdmin: false }
+              : { status: "signedOut", user: null, isAdmin: false },
+          );
         }
       }
     };
@@ -88,7 +110,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void supabase.auth.getSession().then(({ data, error }) => {
       if (error) {
         if (active) {
-          setAuthState(deniedSession.current ? { status: "accessDenied", user: null } : { status: "signedOut", user: null });
+          setAuthState(
+            deniedSession.current
+              ? { status: "accessDenied", user: null, isAdmin: false }
+              : { status: "signedOut", user: null, isAdmin: false },
+          );
         }
         return;
       }

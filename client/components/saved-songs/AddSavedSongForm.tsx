@@ -1,16 +1,24 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { LoaderCircle, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { KEY_MODES, KEY_TONICS, savedSongInputSchema } from "@/lib/saved-song";
+import { createIdempotencyKey } from "@/lib/idempotency";
 import { savedSongErrorFeedback } from "@/lib/saved-song-error";
-import {
-  createSavedSong,
-} from "@/lib/saved-songs-repository";
+import { createSavedSong } from "@/lib/saved-songs-repository";
 import { fetchYouTubeMetadata } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
 
@@ -32,7 +40,18 @@ const initialValues: FormValues = {
 
 type FieldErrors = Partial<Record<keyof FormValues, string>>;
 
-export function AddSavedSongForm({ userId, onSaved }: { userId: string; onSaved?: () => void }) {
+interface AddSavedSongFormProps {
+  userId: string;
+  onSaved?: () => void;
+  createSong?: typeof createSavedSong;
+}
+
+export function AddSavedSongForm({
+  userId,
+  onSaved,
+  createSong = createSavedSong,
+}: AddSavedSongFormProps) {
+  const idempotencyKey = useRef(createIdempotencyKey());
   const [values, setValues] = useState<FormValues>(initialValues);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -98,8 +117,9 @@ export function AddSavedSongForm({ userId, onSaved }: { userId: string; onSaved?
 
     setIsSaving(true);
     try {
-      await createSavedSong(parsed.data, userId);
+      await createSong(parsed.data, userId, idempotencyKey.current);
       setValues(initialValues);
+      idempotencyKey.current = createIdempotencyKey();
       setErrors({});
       setFeedback("Song saved to your library.");
       toast.success(`${parsed.data.songTitle} added`);

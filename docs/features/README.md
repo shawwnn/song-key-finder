@@ -3,6 +3,7 @@
 ## Current source of truth
 
 - [Saved Song Keys — final implementation record](./SAVED-SONG-KEYS-FINAL-IMPLEMENTATION.md) — current behavior, architecture, evidence, commits, and remaining verification.
+- [Admin Saved-Song Access PRD](./ADMIN-SAVED-SONG-ACCESS-PRD.md) — phased plan for admin authorization, UI, idempotency, and deduplication.
 
 ## Supporting records
 
