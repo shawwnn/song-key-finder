@@ -19,6 +19,8 @@ import { AdminSavedSongsList } from "./AdminSavedSongsList";
 const song = {
   id: "00000000-0000-4000-8000-000000000001",
   userId: "00000000-0000-4000-8000-000000000002",
+  ownerName: "Shawn Logan Angelo Lapuz",
+  ownerEmail: "shangel.lapuz@gmail.com",
   songTitle: "Blue in Green",
   artist: null,
   keyTonic: "D" as const,
@@ -44,7 +46,21 @@ describe("AdminSavedSongsList", () => {
   it("shows owner context for an admin-visible row", async () => {
     repositoryMocks.listAdminSavedSongs.mockResolvedValue([song]);
     renderList();
-    expect(await screen.findByText("Owner 00000000…")).toBeInTheDocument();
+    expect(await screen.findByText("Shawn Logan Angelo Lapuz")).toBeInTheDocument();
+    expect(screen.getByText("shangel.lapuz@gmail.com")).toBeInTheDocument();
+  });
+
+  it("searches by owner email without exposing the owner ID", async () => {
+    repositoryMocks.listAdminSavedSongs.mockResolvedValue([song]);
+    renderList();
+    const search = await screen.findByRole("textbox", {
+      name: "Search title, artist, owner name, or email",
+    });
+
+    fireEvent.change(search, { target: { value: "shangel.lapuz@gmail.com" } });
+
+    expect(screen.getByText("Blue in Green")).toBeInTheDocument();
+    expect(screen.queryByText(/00000000/)).not.toBeInTheDocument();
   });
 
   it("uses the admin update repository after validation", async () => {

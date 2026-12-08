@@ -31,6 +31,8 @@ describe("admin saved-song repository helpers", () => {
     const row = {
       id: "00000000-0000-4000-8000-000000000001",
       user_id: "00000000-0000-4000-8000-000000000002",
+      owner_name: "Shawn Logan Angelo Lapuz",
+      owner_email: "shangel.lapuz@gmail.com",
       song_title: "Blue in Green",
       artist: null,
       key_tonic: "D",
@@ -39,12 +41,10 @@ describe("admin saved-song repository helpers", () => {
       created_at: "2026-12-03T00:00:00.000Z",
       updated_at: "2026-12-03T00:00:00.000Z",
     };
-    const order = vi.fn().mockResolvedValue({ data: [row, row], error: null });
-    supabaseMocks.from.mockReturnValue({
-      select: vi.fn().mockReturnValue({ order }),
-    });
+    supabaseMocks.rpc.mockResolvedValue({ data: [row, row], error: null });
 
     await expect(listAdminSavedSongs()).resolves.toHaveLength(1);
+    expect(supabaseMocks.rpc).toHaveBeenCalledWith("admin_list_saved_songs");
   });
 
   it("sends a stable operation ID for an admin update", async () => {

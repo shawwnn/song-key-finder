@@ -112,6 +112,24 @@ export interface SavedSongRow {
   updated_at?: string;
 }
 
+export interface AdminSavedSong extends SavedSong {
+  ownerName: string | null;
+  ownerEmail: string | null;
+}
+
+export interface AdminSavedSongRow extends SavedSongRow {
+  owner_name: string | null;
+  owner_email: string | null;
+}
+
+export function fromAdminSavedSongRow(row: AdminSavedSongRow): AdminSavedSong {
+  return {
+    ...fromSavedSongRow(row),
+    ownerName: row.owner_name,
+    ownerEmail: row.owner_email,
+  };
+}
+
 export function fromSavedSongRow(row: SavedSongRow): SavedSong {
   return {
     id: row.id,

@@ -79,12 +79,13 @@ row tests. A retry returns the original result; it does not create another row o
 
 ### Phase 3 — Admin UI
 
-Add a separate `/admin/saved-songs` route. Show an admin badge, owner identity, title, artist, key, mode, timestamps,
-and explicit edit/delete actions. Add search, user filtering, pagination, loading, empty, forbidden, stale-session, and
-failure states. Reuse `Button`, `Input`, `AlertDialog`, existing feedback, and the saved-song form validation.
+Add a separate `/admin/saved-songs` route. Show an admin badge, owner name and email, title, artist, key, mode,
+timestamps, and explicit edit/delete actions. Database identifiers remain internal and are not shown in the UI. Add
+search, user filtering, pagination, loading, empty, forbidden, stale-session, and failure states. Reuse `Button`,
+`Input`, `AlertDialog`, existing feedback, and the saved-song form validation.
 
-Local status: separate route, admin-only navigation, owner context, create-on-behalf, edit, delete confirmation,
-search, filtering, pagination, and failure states are implemented. Browser QA remains required.
+Local status: separate route, admin-only navigation, readable owner identity, create-on-behalf, edit, delete
+confirmation, search, filtering, pagination, and failure states are implemented. Browser QA remains required.
 
 Exit criteria: no admin link or data is visible to a normal user, every mutation identifies the affected owner, and
 mobile/keyboard/accessibility checks pass.

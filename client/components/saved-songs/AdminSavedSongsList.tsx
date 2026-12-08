@@ -30,7 +30,7 @@ export function AdminSavedSongsList() {
     if (!needle) return query.data ?? [];
 
     return (query.data ?? []).filter((song) =>
-      [song.songTitle, song.artist ?? "", song.userId].some((value) =>
+      [song.songTitle, song.artist ?? "", song.ownerName ?? "", song.ownerEmail ?? ""].some((value) =>
         value.toLowerCase().includes(needle),
       ),
     );
@@ -75,7 +75,7 @@ export function AdminSavedSongsList() {
             All saved keys
           </h2>
           <div className="mt-4">
-            <Label htmlFor="admin-saved-song-search">Search title, artist, or owner ID</Label>
+            <Label htmlFor="admin-saved-song-search">Search title, artist, owner name, or email</Label>
             <Input
               id="admin-saved-song-search"
               value={search}

@@ -2,6 +2,9 @@ import { z } from "zod";
 
 import {
   fromSavedSongRow,
+  fromAdminSavedSongRow,
+  type AdminSavedSong,
+  type AdminSavedSongRow,
   savedSongInputSchema,
   type SavedSong,
   type SavedSongInput,
@@ -12,8 +15,6 @@ import { SavedSongsRequestError, SavedSongsUnavailableError } from "@/lib/saved-
 import { supabase } from "@/lib/supabase";
 
 const uuidSchema = z.string().uuid();
-const ADMIN_SELECT_COLUMNS = "id,user_id,song_title,artist,key_tonic,mode,source_url,created_at,updated_at";
-
 export interface AdminDeleteResult {
   deleted: boolean;
   replayed: boolean;
@@ -55,8 +56,8 @@ export async function createAdminRequestHash(value: unknown): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function dedupeSavedSongs(rows: SavedSong[]): SavedSong[] {
-  const unique = new Map<string, SavedSong>();
+export function dedupeSavedSongs<T extends SavedSong>(rows: T[]): T[] {
+  const unique = new Map<string, T>();
   for (const row of rows) if (!unique.has(row.id)) unique.set(row.id, row);
   return [...unique.values()];
 }
@@ -71,13 +72,10 @@ export async function isCurrentUserSavedSongAdmin(): Promise<boolean> {
   return data === true;
 }
 
-export async function listAdminSavedSongs(): Promise<SavedSong[]> {
-  const { data, error } = await client()
-    .from("saved_songs")
-    .select(ADMIN_SELECT_COLUMNS)
-    .order("created_at", { ascending: false });
+export async function listAdminSavedSongs(): Promise<AdminSavedSong[]> {
+  const { data, error } = await client().rpc("admin_list_saved_songs");
   if (error) throw requestError(error);
-  return dedupeSavedSongs(((data ?? []) as SavedSongRow[]).map(mapRow));
+  return dedupeSavedSongs(((data ?? []) as AdminSavedSongRow[]).map(fromAdminSavedSongRow));
 }
 
 export async function createSavedSongAsAdmin(

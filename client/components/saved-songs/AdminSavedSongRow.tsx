@@ -18,10 +18,10 @@ import { Button } from "@/components/ui/button";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import { deleteSavedSongAsAdmin } from "@/lib/admin-saved-songs-repository";
-import type { SavedSong } from "@/lib/saved-song";
+import type { AdminSavedSong } from "@/lib/saved-song";
 import { AdminSavedSongEditForm } from "@/components/saved-songs/AdminSavedSongEditForm";
 
-export function AdminSavedSongRow({ song }: { song: SavedSong }) {
+export function AdminSavedSongRow({ song }: { song: AdminSavedSong }) {
   const queryClient = useQueryClient();
   const deleteOperationId = useRef<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -35,7 +35,7 @@ export function AdminSavedSongRow({ song }: { song: SavedSong }) {
       deleteOperationId.current ??= createIdempotencyKey();
       await deleteSavedSongAsAdmin(song.id, deleteOperationId.current);
       await queryClient.invalidateQueries({ queryKey: ["admin-saved-songs"] });
-      toast.success(`${song.songTitle} deleted for ${song.userId.slice(0, 8)}`);
+      toast.success(`${song.songTitle} deleted for ${song.ownerName ?? song.ownerEmail ?? "the user"}`);
       deleteOperationId.current = null;
     } catch (error) {
       setFeedback(savedSongErrorFeedback(error));
@@ -61,10 +61,18 @@ export function AdminSavedSongRow({ song }: { song: SavedSong }) {
         <div className="flex items-baseline gap-3">
           <span className="font-display text-2xl font-semibold text-primary">{song.keyTonic}</span>
           <span className="text-sm font-medium text-primary">{song.mode}</span>
-          <span className="text-xs text-muted-foreground">Owner {song.userId.slice(0, 8)}…</span>
         </div>
         <p className="mt-1 break-words font-medium text-foreground">{song.songTitle}</p>
         {song.artist ? <p className="break-words text-sm text-muted-foreground">{song.artist}</p> : null}
+        <div className="mt-3 rounded-lg border border-border/70 bg-background/40 px-3 py-2">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Owner</p>
+          <p className="mt-1 text-sm font-medium text-foreground">
+            {song.ownerName ?? "Name unavailable"}
+          </p>
+          <p className="break-all text-sm text-muted-foreground">
+            {song.ownerEmail ?? "Email unavailable"}
+          </p>
+        </div>
         <p className="mt-2 text-xs text-muted-foreground">
           Created {new Date(song.createdAt).toLocaleString()}
         </p>
@@ -83,8 +91,8 @@ export function AdminSavedSongRow({ song }: { song: SavedSong }) {
             <AlertDialogHeader>
               <AlertDialogTitle>Delete another user&apos;s saved song?</AlertDialogTitle>
               <AlertDialogDescription>
-                This permanently removes “{song.songTitle}” from owner {song.userId.slice(0, 8)}…. This action is
-                recorded and cannot be undone.
+                This permanently removes “{song.songTitle}” from {song.ownerName ?? song.ownerEmail ?? "this user"}.
+                This action is recorded and cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
