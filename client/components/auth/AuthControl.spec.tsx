@@ -14,6 +14,11 @@ const authMocks = vi.hoisted(() => ({
   user: null as { email?: string; user_metadata?: { full_name?: string; name?: string } } | null,
 }));
 
+const readinessMocks = vi.hoisted(() => ({
+  state: "ready" as "idle" | "warming" | "ready" | "timedOut",
+  warmApi: vi.fn(),
+}));
+
 vi.mock("@/auth/AuthProvider", () => ({
   useAuth: () => ({
     ...authMocks.state,
@@ -21,6 +26,11 @@ vi.mock("@/auth/AuthProvider", () => ({
     signInWithGoogle: authMocks.signInWithGoogle,
     signOut: authMocks.signOut,
   }),
+}));
+
+vi.mock("@/lib/api-readiness", () => ({
+  useApiReadiness: () => readinessMocks.state,
+  warmApi: readinessMocks.warmApi,
 }));
 
 import { AuthControl } from "./AuthControl";
@@ -37,6 +47,7 @@ afterEach(() => {
   cleanup();
   authMocks.state.status = "signedOut";
   authMocks.user = null;
+  readinessMocks.state = "ready";
   vi.clearAllMocks();
 });
 
@@ -60,6 +71,12 @@ describe("AuthControl", () => {
     await waitFor(() => {
       expect(authMocks.signInWithGoogle).toHaveBeenCalledWith("/analyze?source=header");
     });
+  });
+
+  it("disables sign-in while the backend readiness ping is pending", () => {
+    readinessMocks.state = "warming";
+    renderControl();
+    expect(screen.getByRole("button", { name: "Preparing sign-in…" })).toBeDisabled();
   });
 
   it("shows a retryable error when sign-in cannot start", async () => {

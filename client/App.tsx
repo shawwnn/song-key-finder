@@ -15,34 +15,42 @@ import SavedSongs from "./pages/SavedSongs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
 import { registerServiceWorker } from "@/lib/register-service-worker";
 import { AnalysisProvider } from "@/analysis/AnalysisProvider";
+import { warmApi } from "@/lib/api-readiness";
+import { useEffect } from "react";
 
 const queryClient = new QueryClient();
 
 registerServiceWorker();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AnalysisProvider>
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route path="/" element={<Index />} />
-                <Route path="/analyze" element={<Analyze />} />
-                <Route path="/saved-songs" element={<SavedSongs />} />
-                <Route path="/admin/saved-songs" element={<AdminSavedSongs />} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
-          </AnalysisProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  useEffect(() => {
+    void warmApi();
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AnalysisProvider>
+              <Routes>
+                <Route element={<AppShell />}>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/analyze" element={<Analyze />} />
+                  <Route path="/saved-songs" element={<SavedSongs />} />
+                  <Route path="/admin/saved-songs" element={<AdminSavedSongs />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Routes>
+            </AnalysisProvider>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+};
 
 createRoot(document.getElementById("root")!).render(<App />);

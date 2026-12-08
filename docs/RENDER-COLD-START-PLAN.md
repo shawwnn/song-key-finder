@@ -167,6 +167,25 @@ Remaining release check:
 
 - Add `https://song-key-finder-ui.onrender.com` (and the required application routes) to the Supabase Auth redirect allowlist, then verify sign-in and saved-song access before sharing the new link as the primary user URL.
 
+## Follow-up problem/solution record
+
+The Static Site migration has two remaining user-facing concerns, documented in detail in [`STATIC-SITE-WARMUP-AUTH-PLAN.md`](STATIC-SITE-WARMUP-AUTH-PLAN.md):
+
+1. **Problem: backend cold start during login.** The Static Site can load immediately, but post-login `/api/auth/access` may wake the sleeping Web Service. **Solution:** start a non-blocking `/api/ping` warm-up when the Static Site renders, gate Sign in on the ping’s readiness result, and use an approximately 60-second maximum fallback rather than a fixed delay.
+2. **Problem: OAuth returns to the old website.** **Solution:** configure Supabase Auth to return to `https://song-key-finder-ui.onrender.com`; keep Google’s provider callback pointed at Supabase, and use the old Render URL only for API requests and temporary rollback.
+
+OAuth client preparation is implemented: the frontend supports `VITE_AUTH_REDIRECT_ORIGIN` and the Static Site has it set to `https://song-key-finder-ui.onrender.com`. The Supabase Auth URL Configuration is updated; production sign-in flow verification remains.
+
+The backend warm-up/readiness solution is also implemented in the client: the app starts a non-blocking `/api/ping`, shares one in-flight request, disables sign-in while the request is pending, and falls back after approximately 60 seconds. The latest client changes still need to be deployed to the Static Site.
+
+Completed dashboard configuration on 2026-12-08:
+
+- Render Static Site `song-key-finder-ui` has `VITE_AUTH_REDIRECT_ORIGIN=https://song-key-finder-ui.onrender.com`; the environment update deployed successfully.
+- Supabase Site URL is `https://song-key-finder-ui.onrender.com`.
+- Supabase allowed redirects include `https://song-key-finder-ui.onrender.com/**`, while the local and old Web Service URLs remain available for development and rollback.
+- Google’s provider callback remains the Supabase callback URL.
+- End-to-end Google sign-in from the Static Site is still the remaining verification step.
+
 ## References
 
 - Repository constraints and deployment gates: `AGENTS.md`.
