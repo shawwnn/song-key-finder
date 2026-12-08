@@ -144,8 +144,9 @@ Keep the existing `song-key-finder-portfolio` Web Service unchanged until the St
 ## Current repository state
 
 - Working branch: `codex/render-cold-start`.
-- `client/pages/Index.tsx` had an existing user change before this work began. It has been preserved.
-- No code or Render deployment configuration has been changed for this plan yet.
+- The existing homepage headline change is preserved in its own commit, `99938fd chore: update homepage headline`.
+- Code preparation is now in progress. The API-base helper, frontend API call updates, CORS configuration, and environment examples have been added locally.
+- No Render Static Site has been created, and no production deployment configuration has been changed yet.
 
 ## References
 
