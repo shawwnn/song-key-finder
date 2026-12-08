@@ -1,6 +1,7 @@
 import { config as loadEnv } from "dotenv";
 import express from "express";
 import cors from "cors";
+import type { CorsOptions } from "cors";
 import { handleDemo } from "./routes/demo";
 import { createAnalyzeHandlers } from "./routes/analyze";
 import { MockAnalysisProvider } from "./providers/mock";
@@ -12,13 +13,30 @@ import { handleAuthAccess } from "./routes/auth-access";
 loadEnv({ path: ".env.local" });
 loadEnv();
 
+function corsOptions(): CorsOptions {
+  const allowedOrigins = new Set(
+    (process.env.CORS_ORIGINS ?? "")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  );
+
+  if (allowedOrigins.size === 0) return { origin: false };
+
+  return {
+    origin(origin, callback) {
+      callback(null, !origin || allowedOrigins.has(origin));
+    },
+  };
+}
+
 export function createServer(options: { analysisProvider?: import("./providers/types").AnalysisProvider } = {}) {
   const app = express();
   const defaultProvider = process.env.ANALYSIS_PROVIDER === "mock" ? new MockAnalysisProvider() : new MagicChordsProvider();
   const analyze = createAnalyzeHandlers(options.analysisProvider ?? defaultProvider);
 
   // Middleware
-  app.use(cors());
+  app.use(cors(corsOptions()));
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 

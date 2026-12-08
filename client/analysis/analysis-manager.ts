@@ -7,6 +7,7 @@ import {
   type StorageLike,
 } from "@/lib/active-analysis-storage";
 import type { ActiveAnalysis } from "@/lib/active-analysis";
+import { apiUrl } from "@/lib/api-url";
 import { supabase } from "@/lib/supabase";
 import { fetchYouTubeTitle } from "@/lib/youtube-title";
 
@@ -73,7 +74,7 @@ export class AnalysisManager {
     const fallbackStartedAt = Date.now();
     let response: AnalysisResponse;
     try {
-      response = await this.request<AnalysisResponse>("/api/analyze", {
+      response = await this.request<AnalysisResponse>(apiUrl("/api/analyze"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ url }),
@@ -163,7 +164,7 @@ export class AnalysisManager {
       if (this.analysis?.id !== analysis.id) return;
       try {
         const response = await this.request<AnalysisResponse>(
-          `/api/analyze/${encodeURIComponent(analysis.analysisToken)}`,
+          apiUrl(`/api/analyze/${encodeURIComponent(analysis.analysisToken)}`),
         );
         if (this.analysis?.id !== analysis.id) return;
         if (response.status === "processing") return void this.poll(analysis);
@@ -238,7 +239,7 @@ export class AnalysisManager {
   private async cancelServerAnalysis(token: string): Promise<void> {
     try {
       await this.request<{ cancelled: boolean }>(
-        `/api/analyze/${encodeURIComponent(token)}/cancel`,
+        apiUrl(`/api/analyze/${encodeURIComponent(token)}/cancel`),
         { method: "POST" },
         false,
       );

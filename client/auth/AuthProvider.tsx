@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { supabase } from "@/lib/supabase";
+import { apiUrl } from "@/lib/api-url";
 import type { AuthAccessResponse } from "@shared/api";
 
 export type AuthStatus = "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied";
@@ -63,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setAuthState({ status: "loading", user: null });
       try {
-        const response = await fetch("/api/auth/access", {
+        const response = await fetch(apiUrl("/api/auth/access"), {
           headers: { authorization: `Bearer ${session.access_token}` },
         });
         const access = (await response.json()) as AuthAccessResponse;
