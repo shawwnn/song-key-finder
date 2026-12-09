@@ -184,7 +184,11 @@ Completed dashboard configuration on 2026-12-08:
 - Supabase Site URL is `https://song-key-finder-ui.onrender.com`.
 - Supabase allowed redirects include `https://song-key-finder-ui.onrender.com/**`, while the local and old Web Service URLs remain available for development and rollback.
 - Google’s provider callback remains the Supabase callback URL.
-- End-to-end Google sign-in from the Static Site is still the remaining verification step.
+- End-to-end Google sign-in from the Static Site was manually verified by the product owner; repeat the smoke check after future deploys.
+
+Manual human verification was subsequently confirmed by the product owner on 2026-12-09 (Asia/Manila). The OAuth/static-site issue is considered cleared; retain the repeatable automated and live smoke checks for future deployments.
+
+Release validation on 2026-12-09 also confirmed HTTP 200 responses for the Static Site root and direct routes. The first backend `/api/ping` request exceeded the 20-second smoke-test window, then a subsequent request returned `{"message":"ping"}` with HTTP 200 after the Web Service woke.
 
 ## References
 

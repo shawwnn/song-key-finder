@@ -268,6 +268,27 @@ The correct product claim is therefore “best-effort backend warm-up with a tru
 
 ## How to test
 
+## Manual verification record
+
+On 2026-12-09 (Asia/Manila), the product owner confirmed that the OAuth/static-site issue passed manual human testing. This closes the manual verification gate for the redirect and readiness behavior described in this plan.
+
+The automated checks and live endpoint smoke checks below remain the repeatable release evidence for future changes.
+
+## Release validation record
+
+On 2026-12-09 (Asia/Manila):
+
+- `pnpm test` passed: 26 test files, 108 tests.
+- `pnpm typecheck` passed.
+- `pnpm build` passed for the client and server bundles.
+- `git diff --check` passed.
+- Static Site `/`, `/analyze`, `/saved-songs`, and an unknown route each returned HTTP 200.
+- The first backend `/api/ping` smoke request did not complete within the 20-second check window, consistent with a sleeping free Web Service.
+- A subsequent backend `/api/ping` request returned `{"message":"ping"}` with HTTP 200 after the service woke.
+- Product-owner manual human verification cleared the OAuth/static-site issue.
+
+This evidence confirms the intended split behavior: the Static Site routes remain available while the backend can cold-start independently.
+
 ### Automated repository checks
 
 Run the commands defined in `package.json`:
