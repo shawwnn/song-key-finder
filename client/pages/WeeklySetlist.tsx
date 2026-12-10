@@ -1,10 +1,14 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 
 const sections = ["praise", "worship"] as const;
 
 export default function WeeklySetlist() {
   const sample = MOCK_WEEKLY_SETLIST;
+  const [titles, setTitles] = useState<Record<string, string>>({});
   return (
     <section className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
       <p className="text-sm text-primary">Sample week · {sample.serviceDate}</p>
@@ -17,12 +21,36 @@ export default function WeeklySetlist() {
               {sample[section].leader?.name ?? "Open slot"}
             </p>
             <ol className="mt-3 divide-y border-t">
-              {sample[section].slots.map((song, position) => (
-                <li key={position} className="flex justify-between gap-2 py-3">
-                  <span>{song?.title ?? "Awaiting song"}</span>
-                  <small>{song ? (song.key ?? "Key pending") : null}</small>
-                </li>
-              ))}
+              {sample[section].slots.map((song, position) => {
+                const slot = `${section}-${position}`;
+                const title = song?.title ?? titles[slot];
+                return (
+                  <li key={slot} className="flex justify-between gap-2 py-3">
+                    {title ? (
+                      <span>{title}</span>
+                    ) : (
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          const data = new FormData(event.currentTarget);
+                          const title = String(data.get("title") ?? "").trim();
+                          if (title) setTitles({ ...titles, [slot]: title });
+                        }}
+                      >
+                        <label htmlFor={slot}>Awaiting song</label>
+                        <Input
+                          id={slot}
+                          name="title"
+                          required
+                          maxLength={200}
+                        />
+                        <Button type="submit">Add approved song</Button>
+                      </form>
+                    )}
+                    {title && <small>{song?.key ?? "Key pending"}</small>}
+                  </li>
+                );
+              })}
             </ol>
           </Card>
         ))}
