@@ -3,12 +3,31 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
+import { formatSetlistMessage } from "@/lib/setlist-message";
 
 const sections = ["praise", "worship"] as const;
 
 export default function WeeklySetlist() {
   const sample = MOCK_WEEKLY_SETLIST;
   const [titles, setTitles] = useState<Record<string, string>>({});
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copySetlist() {
+    const songs = sections.flatMap((section) =>
+      sample[section].slots.map((song, position) => {
+        const title = titles[`${section}-${position}`];
+        return song ?? (title ? { title } : null);
+      }),
+    );
+    setCopyStatus("");
+    try {
+      await navigator.clipboard.writeText(formatSetlistMessage(songs));
+      setCopyStatus("Setlist copied.");
+    } catch {
+      setCopyStatus("Could not copy the setlist. Check clipboard permissions.");
+    }
+  }
+
   return (
     <section className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
       <p className="text-sm text-primary">Sample week · {sample.serviceDate}</p>
@@ -55,6 +74,12 @@ export default function WeeklySetlist() {
           </Card>
         ))}
       </div>
+      <Button className="mt-4" type="button" onClick={copySetlist}>
+        Copy setlist
+      </Button>
+      <p role="status" className="text-sm text-muted-foreground">
+        {copyStatus}
+      </p>
     </section>
   );
 }

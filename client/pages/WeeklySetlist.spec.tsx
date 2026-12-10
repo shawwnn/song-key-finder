@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import WeeklySetlist from "./WeeklySetlist";
 
-it("shows the four sample slots in service order with distinct pending states", () => {
+afterEach(() => void vi.unstubAllGlobals());
+
+it("fills the open slot and copies the whole setlist in service order", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
   render(<WeeklySetlist />);
   const headings = screen.getAllByRole("heading", { level: 2 });
   expect(headings.map((heading) => heading.textContent)).toEqual([
@@ -21,4 +25,18 @@ it("shows the four sample slots in service order with distinct pending states", 
   fireEvent.click(screen.getByRole("button", { name: "Add approved song" }));
   expected[1] = "Sunday SongKey pending";
   expect(values()).toEqual(expected);
+  const copy = screen.getByRole("button", { name: "Copy setlist" });
+  fireEvent.click(copy);
+  await screen.findByText("Setlist copied.");
+  expect(writeText).toHaveBeenCalledWith(
+    [
+      "Lift Our Voices",
+      "Sunday Song",
+      "Quiet in Your Presence — G — https://youtu.be/abc123def45",
+      "Your Faithfulness — D",
+    ].join("\n"),
+  );
+  writeText.mockRejectedValueOnce(new Error("Permission denied"));
+  fireEvent.click(copy);
+  await screen.findByText(/could not copy/i);
 });
