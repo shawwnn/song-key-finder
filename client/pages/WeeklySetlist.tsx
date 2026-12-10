@@ -15,9 +15,18 @@ export default function WeeklySetlist() {
   const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
 
+  const [reversed, setReversed] = useState<
+    Partial<Record<(typeof sections)[number], boolean>>
+  >({});
+  const positions = (section: (typeof sections)[number]) => {
+    const order = sample[section].slots.map((_, index) => index);
+    return reversed[section] ? order.reverse() : order;
+  };
+
   async function copySetlist() {
     const songs = sections.flatMap((section) =>
-      sample[section].slots.map((song, position) => {
+      positions(section).map((position) => {
+        const song = sample[section].slots[position];
         const title = titles[`${section}-${position}`];
         const key = keys[`${section}-${position}`];
         const youtubeUrl = song?.youtubeUrl ?? links[`${section}-${position}`];
@@ -49,7 +58,8 @@ export default function WeeklySetlist() {
               {sample[section].leader?.name ?? "Open slot"}
             </p>
             <ol className="mt-3 divide-y border-t">
-              {sample[section].slots.map((song, position) => {
+              {positions(section).map((position) => {
+                const song = sample[section].slots[position];
                 const slot = `${section}-${position}`;
                 const title = song?.title ?? titles[slot];
                 const key = song?.key ?? keys[slot];
@@ -132,6 +142,17 @@ export default function WeeklySetlist() {
                 );
               })}
             </ol>
+            <Button
+              type="button"
+              disabled={sample[section].slots.some(
+                (song, index) => !song && !titles[`${section}-${index}`],
+              )}
+              onClick={() =>
+                setReversed({ ...reversed, [section]: !reversed[section] })
+              }
+            >
+              Swap {section} songs
+            </Button>
           </Card>
         ))}
       </div>

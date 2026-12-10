@@ -21,6 +21,8 @@ it("fills the open slot and copies the whole setlist in service order", async ()
   const values = () => slots.map((slot) => slot.textContent);
   const expected = values();
   const input = screen.getByLabelText("Awaiting song");
+  const swap = screen.getByRole("button", { name: "Swap praise songs" });
+  expect(swap.hasAttribute("disabled")).toBe(true);
   fireEvent.change(input, { target: { value: " Sunday Song " } });
   fireEvent.click(screen.getByRole("button", { name: "Add approved song" }));
   expected[1] = "Sunday SongKey pendingSet keyAdd link";
@@ -35,13 +37,19 @@ it("fills the open slot and copies the whole setlist in service order", async ()
   fireEvent.change(link, { target: { value: url } });
   fireEvent.click(within(slots[1]).getByRole("button", { name: "Add link" }));
   expect(within(slots[1]).getByText("YouTube link added")).toBeTruthy();
+  fireEvent.click(swap);
+  expect(screen.getAllByRole("listitem")).toEqual([
+    slots[1],
+    slots[0],
+    ...slots.slice(2),
+  ]);
   const copy = screen.getByRole("button", { name: "Copy setlist" });
   fireEvent.click(copy);
   await screen.findByText("Setlist copied.");
   expect(writeText).toHaveBeenCalledWith(
     [
-      "Lift Our Voices — Am",
       `Sunday Song — ${url}`,
+      "Lift Our Voices — Am",
       "Quiet in Your Presence — G — https://youtu.be/abc123def45",
       "Your Faithfulness — D",
     ].join("\n"),
