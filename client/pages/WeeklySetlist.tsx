@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
+import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatSetlistMessage } from "@/lib/setlist-message";
 
 const sections = ["praise", "worship"] as const;
@@ -11,6 +12,7 @@ export default function WeeklySetlist() {
   const sample = MOCK_WEEKLY_SETLIST;
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [keys, setKeys] = useState<Record<string, string>>({});
+  const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
 
   async function copySetlist() {
@@ -18,10 +20,11 @@ export default function WeeklySetlist() {
       sample[section].slots.map((song, position) => {
         const title = titles[`${section}-${position}`];
         const key = keys[`${section}-${position}`];
+        const youtubeUrl = song?.youtubeUrl ?? links[`${section}-${position}`];
         return song
-          ? { ...song, key: song.key ?? key }
+          ? { ...song, key: song.key ?? key, youtubeUrl }
           : title
-            ? { title, key }
+            ? { title, key, youtubeUrl }
             : null;
       }),
     );
@@ -93,6 +96,38 @@ export default function WeeklySetlist() {
                         <Button type="submit">Set key</Button>
                       </form>
                     )}
+                    {title &&
+                      (song?.youtubeUrl || links[slot] ? (
+                        <small>YouTube link added</small>
+                      ) : (
+                        <form
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            const input = event.currentTarget
+                              .elements[0] as HTMLInputElement;
+                            try {
+                              const url = normalizeYouTubeReference(
+                                input.value,
+                              );
+                              if (url) setLinks({ ...links, [slot]: url });
+                            } catch {
+                              input.setCustomValidity(
+                                "Enter a valid YouTube video link.",
+                              );
+                              input.reportValidity();
+                            }
+                          }}
+                        >
+                          <Input
+                            name="reference"
+                            aria-label={`YouTube link for ${title}`}
+                            onInput={({ currentTarget }) =>
+                              currentTarget.setCustomValidity("")
+                            }
+                          />
+                          <Button type="submit">Add link</Button>
+                        </form>
+                      ))}
                   </li>
                 );
               })}
