@@ -1,15 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatSetlistMessage } from "@/lib/setlist-message";
+import { readWeeklySetlist } from "@/lib/weekly-setlist-repository";
 
 const sections = ["praise", "worship"] as const;
 
 export default function WeeklySetlist() {
-  const sample = MOCK_WEEKLY_SETLIST;
+  const [sample, setSample] = useState(MOCK_WEEKLY_SETLIST);
+  // prettier-ignore
+  useEffect(() => void readWeeklySetlist().then((value) => value && setSample(value)), []);
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -49,7 +52,10 @@ export default function WeeklySetlist() {
 
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <p className="text-sm text-primary">Sample week · {sample.serviceDate}</p>
+      <p className="text-sm text-primary">
+        {sample === MOCK_WEEKLY_SETLIST ? "Sample week" : "Saved week"} ·{" "}
+        {sample.serviceDate}
+      </p>
       <h1 className="font-display text-3xl font-semibold">Weekly Setlist</h1>
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {sections.map((section) => (
