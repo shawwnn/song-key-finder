@@ -1,0 +1,176 @@
+# Track Song Recency and Plan Your Repertoire
+
+Discussion draft based on `origin/main` at `d727aa0`.
+
+## Current implementation status
+
+As of 2026-12-11, the whole feature is not complete. We are in Milestone 1, **Record weekly setlists**, and have
+completed the local read-only foundation through commit `6ad2cdf` on branch `docs/song-recency-schema`.
+
+### Done locally
+
+- Option A responsive Praise and Worship cards with two slots per section.
+- Sample entry, pending-key, optional YouTube link, ordering, and Messenger copy flows.
+- Local `songs`, `setlists`, `setlist_items`, and team-access migrations, verified with temporary PGlite tests.
+- A saved-setlist read mapper that displays songs, keys, links, and open slots in the cards.
+- Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
+- Hosted Supabase has not been migrated or changed.
+
+### Still missing
+
+- Saving and editing setlists from the page.
+- Final write permissions: song leaders’ submissions, Shawn’s admin override, and later Pastora access.
+- Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
+- Original approved lineup plus correction history for song, singer, key, and post-service changes.
+- Milestone 2: calculate and display personal song recency from approved setlists and corrections.
+- Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
+
+**Next gate:** add local setlist editing and saving with the agreed permissions. Keep each phase under 50 changed code lines
+and do not apply migrations to hosted Supabase without separate approval.
+
+## What we’ve agreed so far
+
+- Saving a song is optional and personal. A leader can save a random discovery, an official song, or a particular version for its key or reference link.
+- The official repertoire is the pool a team can choose from. An official song stays available when it sits out a week.
+- Pastora assigns one Praise leader and one Worship leader by messaging them directly. Pastora does not have app access during the pilot. Each leader sends their picks to Pastora for approval in Messenger. Shawn is the bandleader.
+- The service order is fixed: two Praise slots, then two Worship slots. The assigned song leader can choose the order within their section. Show all four slots as soon as the week opens, including before the section leaders are assigned.
+- The biggest delays are waiting for assignments and waiting for approval. During the pilot, a leader can enter and share one approved song while finding a replacement for their other pick. The second slot stays open until the next approval. The leader shares updates in the Messenger group chat.
+- Fit the app around the existing Messenger routine. A leader can record their section and approved picks together when they have a song ready, and Shawn or a musician can add the key when it is known. The app is used when something is ready to record or the team needs to look up the setlist.
+- The assigned section leader is the main singer for both songs by default. Use the team’s real roster names. The team assigns backups verbally, so the first version tracks main singers.
+- Shawn or a musician supplies the key the band will play. Pastora can approve a song with its key still pending. Keep the key unset until Shawn or a musician enters it.
+- The band needs the setlist by Wednesday of service week. The song leaders build up the lineup in the existing Messenger group chat, including YouTube links when available. The app brings the recorded approvals, keys, and reference links together. Show “Open slot” until an assignment or song is recorded. Show “Awaiting song” once the leader is known, and “Key pending” when an approved song still needs a key.
+- A song title is enough to record or share an approved pick. The proposed Messenger copy is a plain-text song list with a title per entry, plus the key and YouTube link when available. Leaders can personalize the pasted message in Messenger.
+- Keep the first approved lineup recorded in the app visible. Record who changed what and when. An explanatory note is optional.
+- Plan the service ahead of Sunday. Shawn can record changes as admin after the service. If no correction is entered, the approved lineup remains the basis of recency and is labeled “Based on approved setlist.” The regular workflow requires no edits during the service.
+- Start with each leader’s own recency. A later team view can use the same setlist history to show when anyone on the team last led a song.
+
+## Selected design
+
+- **Option A UI.** Show a Praise card and a Worship card with two song slots and one leader each. Show key and link
+  details on the songs and use a readable label for an open slot or pending key.
+- **Option A schema.** Keep the two leader assignments on the weekly setlist record. The four song slots reference
+  that setlist and use stable song IDs for recency.
+- **Messenger handoff.** The wireframe is the weekly setlist. The draft copy workflow passes plain text straight
+  to the clipboard for a leader to paste and personalize in their existing group chat.
+
+## Proposed rollout
+
+| Milestone | Scope | Ready when |
+| --- | --- | --- |
+| 0. Agree on the workflow | Shawn walks through one sample week solo, trying both the Praise and Worship roles. Include a song with no YouTube link and a message he can paste and edit. | Shawn can run through a Wednesday lineup, confirm the Messenger handoff, and decide whether it is ready for the song leaders to try. The product owner approves the first implementation slice. |
+| 1. Record weekly setlists | Show two Praise slots followed by two Worship slots. Let leaders enter approved songs when ready, order the two songs in their section, and copy a song list for Messenger. Track recorded assignments, keys, and optional YouTube links. Preserve the first approved lineup recorded in the app and later changes. | A leader can enter and copy an approved song by title even when the key and link are missing. The app shows Praise first even if Worship posts first. Shawn can record a correction and trace it back to the first approved lineup. Verify the agreed permissions. |
+| 2. Track personal song recency | Use past weekly setlists and corrections to show each leader what they sang recently and which repertoire songs have been out of rotation longest. Label entries based on the setlist. | Correcting a song or singer updates the right leader’s history using the service date. Future and canceled services are excluded, and songs with no history are clearly identified. |
+
+Each milestone can contain several implementation phases. Review each phase’s results and get product-owner approval before advancing.
+
+## Draft phase gates
+
+This draft is for review. Each numbered gate is one implementation phase small enough to review locally. Cap source
+lines at 120 characters and each phase at 50 changed lines of code. The proposed count is additions plus deletions
+across source, tests, fixtures, and migrations. Split a phase before committing if its diff would exceed 50 lines.
+Review the diff and the actual check results before moving to the next phase.
+
+### One acceptance case from setlist to history
+
+In the sample week, Worship is entered first. Rara has one approved Praise song and one open slot. Her approved song
+has a title, with its key pending and its YouTube link omitted. The setlist still shows Praise first and can produce
+a pasteable message from the approved picks. Once Sunday has passed, the same song ID, service date, and lead singer
+are the basis of recency. If Shawn later records that Kiro led that song, the corrected entry counts for Kiro on that
+Sunday. The original approved lineup stays available.
+
+### First gates to review
+
+| Gate | Scope | Passes when |
+| --- | --- | --- |
+| 0. Agree on shared fields | On paper, map the page to the service date, section, slot, main singer, song ID, and optional key and link. Agree on the first Messenger copy scope. | Shawn can trace the example above from entered song to stored record to later recency. Planning only. |
+| 1. Define the sample setlist | Add the typed sample data for the four slots using the agreed fields. | The sample represents both approved songs and open slots, including a title with no key or link. Typecheck passes. |
+| 2. Show a read-only setlist | Render the sample week using the existing React app. | Praise appears before Worship even when Worship was entered first, and the open slot and pending key are easy to distinguish. |
+| 3. Enter an approved title | Let a leader add an approved title to an open slot in the sample UI. | The sample updates the right slot with a title alone. The untouched slots retain their values. |
+| 4. Format the Messenger message | Turn the agreed selection of approved entries into plain text. | The result includes song titles and includes keys and links when supplied. An open slot contributes no song. |
+| 5. Copy the message | Connect the plain-text result to the setlist page. | Shawn can paste the result into a draft message and edit it in his own style. |
+
+Run `pnpm typecheck` for TypeScript changes and the relevant `pnpm test` cases for behavior changes. For UI phases,
+walk through the sample case as part of the check. If the implementation and tests would exceed the cap, split the
+behavior into smaller slices and verify each slice before committing it.
+
+### What the later gates must prove
+
+- **Complete the sample UI.** Draft separate phases for key entry, optional reference links, and ordering within a
+  section. Shawn then walks through one sample week before deciding whether to try it with the leaders.
+- **Store the same setlist shape.** After the sample workflow is approved, draft separate phases for song identity,
+  setlist storage, team access, and connecting the page to reads and writes. Verify in an approved test environment
+  that the list survives a reload. Team data needs access rules in place before it becomes available to users.
+- **Preserve the approved lineup and corrections.** Verify that a correction updates the current record and leaves the
+  first approved lineup available. Keep corrections and their dates traceable.
+- **Show personal recency.** Draft the calculation and the display as separate phases. Verify that the sample song
+  appears for the correct singer and Sunday, including after a correction. Entries for future services, canceled
+  services, and open slots stay out of the history.
+
+## Gate verification record
+
+| Gate | Local commit | Verified |
+| --- | --- | --- |
+| 1. Typed sample | `a668221` | TypeScript, formatting, and the four-slot fixture. |
+| 2. Read-only page | `7a72a49` | TypeScript and the rendered slot order and pending states. |
+| 3. Approved title | `e13bb96` | Entry updates one slot and leaves the other three intact. |
+| 4. Message format | `1d5afb0` | Plain text includes available keys and links and omits open slots. |
+| 5. Copy setlist | `7eae203` | Full list copies in service order and clipboard failure is visible. |
+| 6. Set key | `96a6eda` | An entered key appears on the page and in the copied text. |
+| 7. YouTube reference | `253aea9` | Optional YouTube reference appears in the copied text. |
+| 8. Swap songs | `7e874e6` | Songs move with their keys and links within one section. |
+| Responsive review | `4a6310b` | Live page checked for overflow at 1440, 768, and 375 pixels. |
+| Song identity | `36736c3` | Temporary PostgreSQL verified generated IDs, title rules, and denied client access. |
+| Weekly setlist storage | `b238aa6` | Both SQL migrations ran in temporary PostgreSQL using PGlite. |
+| Team ownership and reads | `3db7e61` | PGlite verified that two teams see only their data, outsiders see nothing, and anonymous reads and client writes are denied. |
+| Saved setlist read | `6ad2cdf` | Saved rows map into the Praise and Worship cards; Vitest and typecheck passed. Hosted Supabase was not changed. |
+
+The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
+partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
+The [team access migration](../../supabase/migrations/202612100003_scope_weekly_setlists_to_teams.sql) requires
+a team for each setlist. It assumes the earlier setlist table is empty. Assign ownership before applying it to
+any environment with existing setlists. Client editing permissions belong to a later gate.
+These tests used a temporary database. Hosted Supabase remains a separate rollout decision.
+
+## Future plans
+
+- **Team access.** The director will handle Gmail access later. Use real display names on test roster entries during the prototype.
+- **Director’s assignment and approval tools.** Consider giving Pastora a dedicated view of which sections need a leader and which song picks are waiting for approval. Confirm what causes the delays before designing the tool.
+- **Email notifications.** The agreed triggers for Shawn as admin are the first setlist submission, a song change, and a singer change. Clarify which submission should trigger the email now that individual leaders submit picks for approval. Decide separately whether teammates receive emails and whether to send scheduled submission reminders.
+- **Scheduled setlist updates.** Revisit Monday–Wednesday updates if the team still needs help catching incomplete lists after trying the setlist page. Decide who receives an update and when it should stop.
+- **Team-wide song recency.** After the personal view is validated, use the same history to show when the team last sang each song, regardless of singer.
+- **Reusable setlist templates.** Save a lineup for a future service if the team needs it.
+
+## What exists today
+
+`saved_songs` is a user-owned record of a song and its key. It stores a title, optional artist and YouTube reference, key and mode, and save timestamps. The row ID identifies that personal record. The idempotency key identifies a save operation for retries. Owner-scoped access and the designated admin path apply to those rows. [Table definition](../../supabase/migrations/202611210001_create_saved_songs.sql), [retry key migration](../../supabase/migrations/202612010001_add_saved_song_idempotency.sql), [admin access design](./ADMIN-SAVED-SONG-ACCESS-PRD.md).
+
+## Recommended database shape
+
+Create a separate setlist backed by a shared song ID. Start with one shared setlist per service and one leader assignment per section. Each song uses its section’s leader as the planned main singer. The same song can be in several personal libraries, in the team’s repertoire, and on many setlists. Its identity belongs in one place. Each relationship records a different fact.
+
+| Proposed record | What it owns |
+| --- | --- |
+| `songs` | Stable song ID and shared title and identifying metadata. A particular recording or performance key can vary while the song ID stays the same. |
+| `saved_songs` | Existing personal record and version details. A future nullable `song_id` can link it to a shared song when the match is intentional. |
+| `team_repertoire` | Which songs are available to a team, with one membership per `team_id` and `song_id`. |
+| `setlists` | A team’s service date and its two leader assignments, `praise_leader_id` and `worship_leader_id`. Show progress from the individually approved song entries. |
+| `setlist_items` | Setlist, section, position within the pair, song ID, service key once set, and an optional YouTube reference. An approved song records who entered it and when. A slot can exist while its leader or song is pending. |
+| `setlist_changes` | Changes to the lineup, including song, key, and singer changes. Record who made each change, when, what changed, and whether it was a planning update or a correction to what happened. A short note can add context. |
+
+Pastora can approve one song while the other is open. The leader can enter the approved song and return later with the replacement.
+
+Derive recency from past services using their service date. Start from approved song entries and apply authorized changes and any corrections reported after the service. Open slots stay visible on the setlist and enter recency only once an actual song is recorded. Show “Based on approved setlist” for entries inferred from the plan and “Corrected after service” for entries updated to reflect what happened. Keep the time of the correction available in the change history. Use the main singer on each entry for personal recency. Marking a canceled service should exclude its lineup from recency.
+
+## Trade-off and migration
+
+Referencing `saved_songs.id` directly would be quick for a personal prototype. It ties shared history to one person’s editable, deletable save and gives the same song different identities across leaders. The shared-ID design adds catalog and team-access rules, but supports both personal and team recency on the existing database. The main implementation cost is deciding who can use or edit shared songs and testing those permissions along with the existing owner/admin access.
+
+Keep existing saves and their IDs. A team can add a song directly to its repertoire without a personal save, a key, or a YouTube link. Offer existing song matches during selection and let a leader enter a new title when there is no match. Let people link an older personal save deliberately, using title and artist as search hints. Defer any bulk reconciliation until matching rules are agreed. This lets the personal library continue working independently while links are introduced gradually.
+
+## Questions to settle for weekly setlists
+
+1. **Would earlier assignment visibility help?** Try letting leaders record their section with their approved picks first. Revisit earlier entry if the team wants to see assignments before any songs have been approved.
+2. **Which list is most useful to copy?** Try copying a leader’s section and the current whole list in the sample week to see which fits how leaders append songs in Messenger.
+3. **Who counts as everyone?** Confirm which people can see and edit shared songs and setlists. Personal saves are a separate feature.
+4. **When should older corrections get reviewed?** Shawn can record corrections as admin. Decide whether changes made weeks later should also be reviewed by Pastora and what cutoff would apply. Keep the first approved lineup and change history in either case.
+5. **What counts as one song for rotation?** A key change usually keeps the same song ID. Decide whether translations, covers, and medleys should count together or separately.
