@@ -14,6 +14,7 @@ export default function WeeklySetlist() {
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
 
   const [reversed, setReversed] = useState<
     Partial<Record<(typeof sections)[number], boolean>>
@@ -47,10 +48,10 @@ export default function WeeklySetlist() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
+    <section className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
       <p className="text-sm text-primary">Sample week · {sample.serviceDate}</p>
       <h1 className="font-display text-3xl font-semibold">Weekly Setlist</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {sections.map((section) => (
           <Card key={section} className="p-4">
             <h2 className="text-lg font-semibold capitalize">{section}</h2>
@@ -64,11 +65,14 @@ export default function WeeklySetlist() {
                 const title = song?.title ?? titles[slot];
                 const key = song?.key ?? keys[slot];
                 return (
-                  <li key={slot} className="flex justify-between gap-2 py-3">
+                  <li key={slot} className="min-w-0 space-y-2 py-3">
                     {title ? (
-                      <span>{title}</span>
+                      <h3 className="font-medium [overflow-wrap:anywhere]">
+                        {title}
+                      </h3>
                     ) : (
                       <form
+                        className="space-y-2"
                         onSubmit={(event) => {
                           event.preventDefault();
                           const data = new FormData(event.currentTarget);
@@ -86,9 +90,28 @@ export default function WeeklySetlist() {
                         <Button type="submit">Add approved song</Button>
                       </form>
                     )}
-                    {key && <small>{key}</small>}
+                    {title && (
+                      <small className="block text-muted-foreground">
+                        {key ?? "Key pending"}
+                      </small>
+                    )}
+                    {title && (!key || !(song?.youtubeUrl || links[slot])) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-expanded={editing === slot}
+                        onClick={() =>
+                          setEditing(editing === slot ? null : slot)
+                        }
+                      >
+                        {editing === slot ? "Done" : "Edit details"}
+                      </Button>
+                    )}
                     {title && !key && (
                       <form
+                        hidden={editing !== slot}
+                        className="space-y-2"
                         onSubmit={(event) => {
                           event.preventDefault();
                           const data = new FormData(event.currentTarget);
@@ -96,7 +119,6 @@ export default function WeeklySetlist() {
                           if (value) setKeys({ ...keys, [slot]: value });
                         }}
                       >
-                        <small>Key pending</small>
                         <Input
                           aria-label={`Key for ${title}`}
                           name="key"
@@ -108,9 +130,13 @@ export default function WeeklySetlist() {
                     )}
                     {title &&
                       (song?.youtubeUrl || links[slot] ? (
-                        <small>YouTube link added</small>
+                        <small className="block text-muted-foreground">
+                          YouTube link added
+                        </small>
                       ) : (
                         <form
+                          hidden={editing !== slot}
+                          className="space-y-2"
                           onSubmit={(event) => {
                             event.preventDefault();
                             const input = event.currentTarget
@@ -144,6 +170,8 @@ export default function WeeklySetlist() {
             </ol>
             <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={sample[section].slots.some(
                 (song, index) => !song && !titles[`${section}-${index}`],
               )}

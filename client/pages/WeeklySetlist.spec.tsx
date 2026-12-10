@@ -25,13 +25,15 @@ it("fills the open slot and copies the whole setlist in service order", async ()
   expect(swap.hasAttribute("disabled")).toBe(true);
   fireEvent.change(input, { target: { value: " Sunday Song " } });
   fireEvent.click(screen.getByRole("button", { name: "Add approved song" }));
-  expected[1] = "Sunday SongKey pendingSet keyAdd link";
+  expected[1] = "Sunday SongKey pendingEdit detailsSet keyAdd link";
   expect(values()).toEqual(expected);
+  fireEvent.click(within(slots[0]).getByText("Edit details"));
   const key = screen.getByRole("textbox", { name: "Key for Lift Our Voices" });
   fireEvent.change(key, { target: { value: "Am" } });
   fireEvent.click(within(slots[0]).getByRole("button", { name: "Set key" }));
-  expected[0] = "Lift Our VoicesAmAdd link";
+  expected[0] = "Lift Our VoicesAmDoneAdd link";
   expect(values()).toEqual(expected);
+  fireEvent.click(within(slots[1]).getByText("Edit details"));
   const url = "https://youtu.be/abcd1234efg";
   const link = screen.getByLabelText("YouTube link for Sunday Song");
   fireEvent.change(link, { target: { value: url } });
