@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import WeeklySetlist from "./WeeklySetlist";
 
@@ -23,14 +23,19 @@ it("fills the open slot and copies the whole setlist in service order", async ()
   const input = screen.getByLabelText("Awaiting song");
   fireEvent.change(input, { target: { value: " Sunday Song " } });
   fireEvent.click(screen.getByRole("button", { name: "Add approved song" }));
-  expected[1] = "Sunday SongKey pending";
+  expected[1] = "Sunday SongKey pendingSet key";
+  expect(values()).toEqual(expected);
+  const key = screen.getByRole("textbox", { name: "Key for Lift Our Voices" });
+  fireEvent.change(key, { target: { value: "Am" } });
+  fireEvent.click(within(slots[0]).getByRole("button", { name: "Set key" }));
+  expected[0] = "Lift Our VoicesAm";
   expect(values()).toEqual(expected);
   const copy = screen.getByRole("button", { name: "Copy setlist" });
   fireEvent.click(copy);
   await screen.findByText("Setlist copied.");
   expect(writeText).toHaveBeenCalledWith(
     [
-      "Lift Our Voices",
+      "Lift Our Voices — Am",
       "Sunday Song",
       "Quiet in Your Presence — G — https://youtu.be/abc123def45",
       "Your Faithfulness — D",

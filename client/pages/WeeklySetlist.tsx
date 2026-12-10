@@ -10,13 +10,19 @@ const sections = ["praise", "worship"] as const;
 export default function WeeklySetlist() {
   const sample = MOCK_WEEKLY_SETLIST;
   const [titles, setTitles] = useState<Record<string, string>>({});
+  const [keys, setKeys] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
 
   async function copySetlist() {
     const songs = sections.flatMap((section) =>
       sample[section].slots.map((song, position) => {
         const title = titles[`${section}-${position}`];
-        return song ?? (title ? { title } : null);
+        const key = keys[`${section}-${position}`];
+        return song
+          ? { ...song, key: song.key ?? key }
+          : title
+            ? { title, key }
+            : null;
       }),
     );
     setCopyStatus("");
@@ -43,6 +49,7 @@ export default function WeeklySetlist() {
               {sample[section].slots.map((song, position) => {
                 const slot = `${section}-${position}`;
                 const title = song?.title ?? titles[slot];
+                const key = song?.key ?? keys[slot];
                 return (
                   <li key={slot} className="flex justify-between gap-2 py-3">
                     {title ? (
@@ -66,7 +73,26 @@ export default function WeeklySetlist() {
                         <Button type="submit">Add approved song</Button>
                       </form>
                     )}
-                    {title && <small>{song?.key ?? "Key pending"}</small>}
+                    {key && <small>{key}</small>}
+                    {title && !key && (
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          const data = new FormData(event.currentTarget);
+                          const value = String(data.get("key") ?? "").trim();
+                          if (value) setKeys({ ...keys, [slot]: value });
+                        }}
+                      >
+                        <small>Key pending</small>
+                        <Input
+                          aria-label={`Key for ${title}`}
+                          name="key"
+                          required
+                          maxLength={12}
+                        />
+                        <Button type="submit">Set key</Button>
+                      </form>
+                    )}
                   </li>
                 );
               })}
