@@ -4,8 +4,8 @@ Discussion draft based on `origin/main` at `d727aa0`.
 
 ## Current implementation status
 
-As of 2026-12-11, the whole feature is not complete. We are in Milestone 1, **Record weekly setlists**, and have
-completed the local read-only foundation through commit `6ad2cdf` on branch `docs/song-recency-schema`.
+As of 2026-12-12, the whole feature is not complete. We are in Milestone 1, **Record weekly setlists**, and have
+completed the local setlist foundation and admin correction action on branch `docs/song-recency-schema`.
 
 ### Done locally
 
@@ -18,20 +18,21 @@ completed the local read-only foundation through commit `6ad2cdf` on branch `doc
 - Correction-history storage and a typed writer for planning or post-service changes, including before/after values.
 - Admin-only correction permission using the existing approved admin identity, with planning changes still available to team members.
 - Admin-only correction form for saved weeks with field, previous value, new value, and optional note.
+- Admin correction RPC applies a key or YouTube-link correction to an exact saved slot and records its history atomically.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Applying stored corrections to the current lineup while preserving the original approved lineup.
+- Song and singer correction mapping while preserving the original approved lineup.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** apply a recorded correction to its setlist slot while preserving the original approved lineup. Keep each
-phase under 50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
+**Next gate:** map song and singer corrections to exact setlist identities while preserving the original approved lineup.
+Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
 
 ## What we’ve agreed so far
 
@@ -136,12 +137,14 @@ behavior into smaller slices and verify each slice before committing it.
 | Correction-history writer | `78620a9` | Authenticated repository writer records the changed field and before/after values; unit test, typecheck, and focused Vitest passed. |
 | Admin correction permission | `e11600f` | Planning writes remain team-member scoped; correction writes require the existing admin RPC and admin RLS policy. |
 | Admin correction form | `5cee8e8` | Admins can record a saved-week correction with field, previous value, new value, and optional note; UI test passed. |
+| Admin correction RPC | `8eb5aa8` | PGlite changed an exact slot key and wrote one correction-history row; hosted Supabase was not changed. |
+| Applied correction UI | `9652ebc` | Typecheck, focused UI tests, formatting, and the 37-line diff budget passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
 The [team access migration](../../supabase/migrations/202612100003_scope_weekly_setlists_to_teams.sql) requires
 a team for each setlist. It assumes the earlier setlist table is empty. Assign ownership before applying it to
-any environment with existing setlist corrections. Applying corrections and Pastora-specific permissions belong to later gates.
+any environment with existing setlist corrections. Song/singer correction mapping and Pastora-specific permissions belong to later gates.
 These tests used a temporary database. Hosted Supabase remains a separate rollout decision.
 
 ## Future plans
