@@ -13,20 +13,21 @@ completed the local read-only foundation through commit `6ad2cdf` on branch `doc
 - Sample entry, pending-key, optional YouTube link, ordering, and Messenger copy flows.
 - Local `songs`, `setlists`, `setlist_items`, and team-access migrations, verified with temporary PGlite tests.
 - A saved-setlist read mapper that displays songs, keys, links, and open slots in the cards.
+- An authenticated approved-song title save path and team-member write policies, verified in temporary PGlite.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Saving and editing setlists from the page.
+- Saving key and YouTube-link edits and replacing existing slots from the page.
 - Final write permissions: song leaders’ submissions, Shawn’s admin override, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Original approved lineup plus correction history for song, singer, key, and post-service changes.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add local setlist editing and saving with the agreed permissions. Keep each phase under 50 changed code lines
-and do not apply migrations to hosted Supabase without separate approval.
+**Next gate:** persist key and YouTube-link edits. Keep each phase under 50 changed code lines and do not apply migrations
+to hosted Supabase without separate approval.
 
 ## What we’ve agreed so far
 
@@ -123,12 +124,14 @@ behavior into smaller slices and verify each slice before committing it.
 | Weekly setlist storage | `b238aa6` | Both SQL migrations ran in temporary PostgreSQL using PGlite. |
 | Team ownership and reads | `3db7e61` | PGlite verified that two teams see only their data, outsiders see nothing, and anonymous reads and client writes are denied. |
 | Saved setlist read | `6ad2cdf` | Saved rows map into the Praise and Worship cards; Vitest and typecheck passed. Hosted Supabase was not changed. |
+| Approved title save path | `0e5ed0e` | A temporary Vitest UI check confirmed that a stored setlist submits an approved title with its slot. |
+| Weekly setlist write policies | `f50b1df` | All local migrations executed in temporary PGlite; six relevant policies were present. Hosted Supabase was not changed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
 The [team access migration](../../supabase/migrations/202612100003_scope_weekly_setlists_to_teams.sql) requires
 a team for each setlist. It assumes the earlier setlist table is empty. Assign ownership before applying it to
-any environment with existing setlists. Client editing permissions belong to a later gate.
+any environment with existing setlists. Shawn’s override and Pastora-specific permissions belong to later gates.
 These tests used a temporary database. Hosted Supabase remains a separate rollout decision.
 
 ## Future plans
