@@ -15,21 +15,22 @@ completed the local read-only foundation through commit `6ad2cdf` on branch `doc
 - A saved-setlist read mapper that displays songs, keys, links, and open slots in the cards.
 - An authenticated approved-song title save path and team-member write policies, verified in temporary PGlite.
 - Exact-title saves reuse an existing catalog song ID instead of creating a duplicate row.
+- Correction-history storage and a typed writer for planning or post-service changes, including before/after values.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Shawn’s admin override and correction history for original versus actual lineup changes.
+- Shawn-only admin override UI and permission enforcement for applying corrections to the current lineup.
 - Final write permissions: song leaders’ submissions, Shawn’s admin override, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
-- Original approved lineup plus correction history for song, singer, key, and post-service changes.
+- Applying stored corrections to the current lineup while preserving the original approved lineup.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add Shawn’s admin override and correction history. Keep each phase under 50 changed code lines and do not
-apply migrations to hosted Supabase without separate approval.
+**Next gate:** add Shawn’s admin-only correction action and permission check. Keep each phase under 50 changed code lines
+and do not apply migrations to hosted Supabase without separate approval.
 
 ## What we’ve agreed so far
 
@@ -130,12 +131,14 @@ behavior into smaller slices and verify each slice before committing it.
 | Weekly setlist write policies | `f50b1df` | All local migrations executed in temporary PGlite; six relevant policies were present. Hosted Supabase was not changed. |
 | Key and link persistence | `a60ddc4` | Existing saved items persist key and YouTube-link edits; typecheck, focused Vitest, and a temporary UI check passed. |
 | Song identity reuse | `894a6c2` | Existing exact-title catalog rows are reused; duplicate-reuse test, typecheck, and focused Vitest passed. |
+| Correction-history storage | `9b6d77c` | Migration created planning/correction fields, before/after values, notes, timestamps, and two team-scoped RLS policies in PGlite. |
+| Correction-history writer | `78620a9` | Authenticated repository writer records the changed field and before/after values; unit test, typecheck, and focused Vitest passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
 The [team access migration](../../supabase/migrations/202612100003_scope_weekly_setlists_to_teams.sql) requires
 a team for each setlist. It assumes the earlier setlist table is empty. Assign ownership before applying it to
-any environment with existing setlists. Shawn’s override and Pastora-specific permissions belong to later gates.
+any environment with existing setlists. Shawn’s admin-only override and Pastora-specific permissions belong to later gates.
 These tests used a temporary database. Hosted Supabase remains a separate rollout decision.
 
 ## Future plans
