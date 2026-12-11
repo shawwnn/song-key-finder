@@ -93,6 +93,13 @@ export async function recordWeeklySetlistChange(input: {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Sign in to record the change.");
+  if (input.kind === "correction") {
+    const { data: admin, error: adminError } = await supabase.rpc(
+      "current_user_is_saved_song_admin",
+    );
+    if (adminError || admin !== true)
+      throw new Error("Only the setlist admin can record corrections.");
+  }
   const { error } = await supabase.from("setlist_changes").insert({
     setlist_id: input.setlistId,
     setlist_item_id: input.itemId ?? null,
