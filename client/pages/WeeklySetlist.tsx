@@ -8,6 +8,7 @@ import { formatSetlistMessage } from "@/lib/setlist-message";
 import {
   readWeeklySetlist,
   saveWeeklySetlistItem,
+  updateWeeklySetlistItem,
 } from "@/lib/weekly-setlist-repository";
 
 const sections = ["praise", "worship"] as const;
@@ -28,6 +29,19 @@ export default function WeeklySetlist() {
   const positions = (section: (typeof sections)[number]) => {
     const order = sample[section].slots.map((_, index) => index);
     return reversed[section] ? order.reverse() : order;
+  };
+  const persistDetails = (
+    section: (typeof sections)[number],
+    position: number,
+    details: { key?: string; youtubeUrl?: string },
+  ) => {
+    if (sample.id)
+      void updateWeeklySetlistItem(
+        sample.id,
+        section,
+        (position + 1) as 1 | 2,
+        details,
+      ).catch(() => setCopyStatus("Could not save setlist details."));
   };
 
   async function copySetlist() {
@@ -138,7 +152,10 @@ export default function WeeklySetlist() {
                           event.preventDefault();
                           const data = new FormData(event.currentTarget);
                           const value = String(data.get("key") ?? "").trim();
-                          if (value) setKeys({ ...keys, [slot]: value });
+                          if (value) {
+                            setKeys({ ...keys, [slot]: value });
+                            persistDetails(section, position, { key: value });
+                          }
                         }}
                       >
                         <Input
@@ -167,7 +184,12 @@ export default function WeeklySetlist() {
                               const url = normalizeYouTubeReference(
                                 input.value,
                               );
-                              if (url) setLinks({ ...links, [slot]: url });
+                              if (url) {
+                                setLinks({ ...links, [slot]: url });
+                                persistDetails(section, position, {
+                                  youtubeUrl: url,
+                                });
+                              }
                             } catch {
                               input.setCustomValidity(
                                 "Enter a valid YouTube video link.",

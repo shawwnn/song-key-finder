@@ -46,6 +46,29 @@ export async function saveWeeklySetlistItem(setlistId: string, section: "praise"
   if (itemError) throw new Error("Setlist item could not be saved.");
 }
 
+export async function updateWeeklySetlistItem(
+  setlistId: string,
+  section: "praise" | "worship",
+  position: 1 | 2,
+  details: { key?: string; youtubeUrl?: string },
+): Promise<void> {
+  if (!supabase) return;
+  const { data, error } = await supabase
+    .from("setlist_items")
+    .update({
+      ...(details.key !== undefined ? { service_key: details.key } : {}),
+      ...(details.youtubeUrl !== undefined
+        ? { youtube_url: details.youtubeUrl }
+        : {}),
+    })
+    .eq("setlist_id", setlistId)
+    .eq("section", section)
+    .eq("position", position)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) throw new Error("Setlist details could not be saved.");
+}
+
 const SETLIST_SELECT =
   "id,service_date,praise_leader_id,worship_leader_id," +
   "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";
