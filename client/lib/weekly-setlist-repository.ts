@@ -38,7 +38,17 @@ export async function saveWeeklySetlistItem(setlistId: string, section: "praise"
   if (!supabase) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Sign in to save the setlist.");
-  const { data: song, error } = await supabase.from("songs").insert({ title }).select("id").single();
+  const { data: existing, error: lookupError } = await supabase
+    .from("songs")
+    .select("id")
+    .eq("title", title)
+    .order("id")
+    .limit(1)
+    .maybeSingle();
+  if (lookupError) throw new Error("Song lookup failed.");
+  const { data: song, error } = existing
+    ? { data: existing, error: null }
+    : await supabase.from("songs").insert({ title }).select("id").single();
   if (error || !song) throw new Error("Song could not be saved.");
   const { error: itemError } = await supabase.from("setlist_items").upsert(
     { setlist_id: setlistId, section, position, song_id: song.id, entered_by: user.id },
