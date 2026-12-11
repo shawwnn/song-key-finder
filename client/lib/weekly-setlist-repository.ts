@@ -79,6 +79,33 @@ export async function updateWeeklySetlistItem(
   if (error || !data) throw new Error("Setlist details could not be saved.");
 }
 
+export async function recordWeeklySetlistChange(input: {
+  setlistId: string;
+  itemId?: string;
+  kind: "planning" | "correction";
+  field: "song" | "singer" | "key" | "youtube_url";
+  previousValue?: string;
+  nextValue?: string;
+  note?: string;
+}): Promise<void> {
+  if (!supabase) return;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Sign in to record the change.");
+  const { error } = await supabase.from("setlist_changes").insert({
+    setlist_id: input.setlistId,
+    setlist_item_id: input.itemId ?? null,
+    change_kind: input.kind,
+    changed_field: input.field,
+    previous_value: input.previousValue ?? null,
+    next_value: input.nextValue ?? null,
+    changed_by: user.id,
+    note: input.note ?? null,
+  });
+  if (error) throw new Error("Setlist change could not be recorded.");
+}
+
 const SETLIST_SELECT =
   "id,service_date,praise_leader_id,worship_leader_id," +
   "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";
