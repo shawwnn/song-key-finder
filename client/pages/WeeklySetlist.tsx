@@ -7,14 +7,14 @@ import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatSetlistMessage } from "@/lib/setlist-message";
 import {
+  applyWeeklySetlistCorrection,
   readWeeklySetlist,
-  recordWeeklySetlistChange,
   saveWeeklySetlistItem,
   updateWeeklySetlistItem,
 } from "@/lib/weekly-setlist-repository";
 
 const sections = ["praise", "worship"] as const;
-type CorrectionField = "song" | "singer" | "key" | "youtube_url";
+type CorrectionField = "key" | "youtube_url";
 
 function CorrectionForm({ setlistId }: { setlistId: string }) {
   const [status, setStatus] = useState("");
@@ -22,30 +22,36 @@ function CorrectionForm({ setlistId }: { setlistId: string }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     try {
-      await recordWeeklySetlistChange({
+      await applyWeeklySetlistCorrection({
         setlistId,
-        kind: "correction",
+        section: String(data.get("section")) as (typeof sections)[number],
+        position: Number(data.get("position")) as 1 | 2,
         field: String(data.get("field")) as CorrectionField,
         previousValue: String(data.get("previous") ?? "").trim() || undefined,
         nextValue: String(data.get("next") ?? "").trim(),
         note: String(data.get("note") ?? "").trim() || undefined,
       });
-      setStatus("Correction recorded.");
+      setStatus("Correction applied.");
     } catch {
-      setStatus("Could not record correction.");
+      setStatus("Could not apply correction.");
     }
   }
   // prettier-ignore
   return (<form className="mt-6 space-y-3 border-t pt-4" onSubmit={submit}>
     <h2 className="font-semibold">Admin correction</h2>
-    <select name="field" aria-label="Correction field" defaultValue="song">
-      <option value="song">Song</option><option value="singer">Singer</option>
+    <select name="section" aria-label="Correction section" defaultValue="praise">
+      <option value="praise">Praise</option><option value="worship">Worship</option>
+    </select>
+    <select name="position" aria-label="Correction slot" defaultValue="1">
+      <option value="1">Slot 1</option><option value="2">Slot 2</option>
+    </select>
+    <select name="field" aria-label="Correction field" defaultValue="key">
       <option value="key">Key</option><option value="youtube_url">YouTube link</option>
     </select>
     <Input name="previous" aria-label="Previous value" placeholder="Previous value" />
     <Input name="next" aria-label="New value" placeholder="New value" required />
     <Input name="note" aria-label="Correction note" placeholder="Optional note" />
-    <Button type="submit">Record correction</Button>
+    <Button type="submit">Apply correction</Button>
     <p role="status" className="text-sm text-muted-foreground">{status}</p>
   </form>);
 }
