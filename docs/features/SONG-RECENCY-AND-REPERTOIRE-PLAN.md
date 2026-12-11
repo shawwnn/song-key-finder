@@ -19,20 +19,22 @@ completed the local setlist foundation and admin correction action on branch `do
 - Admin-only correction permission using the existing approved admin identity, with planning changes still available to team members.
 - Admin-only correction form for saved weeks with field, previous value, new value, and optional note.
 - Admin correction RPC applies a key or YouTube-link correction to an exact saved slot and records its history atomically.
+- Identity correction RPC applies a replacement song or section leader by stable ID and records its history atomically.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Song and singer correction mapping while preserving the original approved lineup.
+- Human-readable song and singer choices for identity corrections in the repository and page.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** map song and singer corrections to exact setlist identities while preserving the original approved lineup.
-Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
+**Next gate:** connect identity corrections to human-readable repository and page controls while preserving the original
+approved lineup. Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase without
+separate approval.
 
 ## What we’ve agreed so far
 
@@ -139,12 +141,13 @@ behavior into smaller slices and verify each slice before committing it.
 | Admin correction form | `5cee8e8` | Admins can record a saved-week correction with field, previous value, new value, and optional note; UI test passed. |
 | Admin correction RPC | `8eb5aa8` | PGlite changed an exact slot key and wrote one correction-history row; hosted Supabase was not changed. |
 | Applied correction UI | `9652ebc` | Typecheck, focused UI tests, formatting, and the 37-line diff budget passed. |
+| Identity correction RPC | `cbbc221` | PGlite replaced a slot song and section leader and wrote two correction-history rows. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
 The [team access migration](../../supabase/migrations/202612100003_scope_weekly_setlists_to_teams.sql) requires
 a team for each setlist. It assumes the earlier setlist table is empty. Assign ownership before applying it to
-any environment with existing setlist corrections. Song/singer correction mapping and Pastora-specific permissions belong to later gates.
+any environment with existing setlist corrections. Human-readable identity controls and Pastora-specific permissions belong to later gates.
 These tests used a temporary database. Hosted Supabase remains a separate rollout decision.
 
 ## Future plans
