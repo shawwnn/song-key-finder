@@ -14,6 +14,7 @@ export function fromWeeklySetlistRow(row: any): WeeklySetlist {
   });
 
   return {
+    id: row.id,
     serviceDate: row.service_date,
     praise: section("praise", row.praise_leader_id),
     worship: section("worship", row.worship_leader_id),
@@ -32,6 +33,19 @@ export async function readWeeklySetlist(): Promise<WeeklySetlist | null> {
   return data ? fromWeeklySetlistRow(data) : null;
 }
 
+// prettier-ignore
+export async function saveWeeklySetlistItem(setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string): Promise<void> {
+  if (!supabase) return;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Sign in to save the setlist.");
+  const { data: song, error } = await supabase.from("songs").insert({ title }).select("id").single();
+  if (error || !song) throw new Error("Song could not be saved.");
+  const { error: itemError } = await supabase.from("setlist_items").upsert(
+    { setlist_id: setlistId, section, position, song_id: song.id, entered_by: user.id },
+    { onConflict: "setlist_id,section,position" });
+  if (itemError) throw new Error("Setlist item could not be saved.");
+}
+
 const SETLIST_SELECT =
-  "service_date,praise_leader_id,worship_leader_id," +
+  "id,service_date,praise_leader_id,worship_leader_id," +
   "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";

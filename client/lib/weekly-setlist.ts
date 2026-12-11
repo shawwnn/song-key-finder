@@ -11,6 +11,7 @@ interface SetlistSection {
 }
 
 export interface WeeklySetlist {
+  id?: string;
   serviceDate: string;
   praise: SetlistSection;
   worship: SetlistSection;

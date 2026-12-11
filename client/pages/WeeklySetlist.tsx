@@ -5,7 +5,10 @@ import { Input } from "@/components/ui/input";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatSetlistMessage } from "@/lib/setlist-message";
-import { readWeeklySetlist } from "@/lib/weekly-setlist-repository";
+import {
+  readWeeklySetlist,
+  saveWeeklySetlistItem,
+} from "@/lib/weekly-setlist-repository";
 
 const sections = ["praise", "worship"] as const;
 
@@ -83,7 +86,20 @@ export default function WeeklySetlist() {
                           event.preventDefault();
                           const data = new FormData(event.currentTarget);
                           const title = String(data.get("title") ?? "").trim();
-                          if (title) setTitles({ ...titles, [slot]: title });
+                          if (title) {
+                            if (sample.id)
+                              void saveWeeklySetlistItem(
+                                sample.id,
+                                section,
+                                (position + 1) as 1 | 2,
+                                title,
+                              ).catch(() =>
+                                setCopyStatus(
+                                  "Could not save the approved song.",
+                                ),
+                              );
+                            setTitles({ ...titles, [slot]: title });
+                          }
                         }}
                       >
                         <label htmlFor={slot}>Awaiting song</label>
