@@ -30,6 +30,8 @@ export function fromWeeklySetlistRow(row: any): WeeklySetlist {
 
 export async function readWeeklySetlist(): Promise<WeeklySetlist | null> {
   if (!supabase) return null;
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return null;
   const { data, error } = await supabase
     .from("setlists")
     .select(SETLIST_SELECT)
