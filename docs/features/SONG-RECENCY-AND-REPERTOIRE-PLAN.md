@@ -71,6 +71,33 @@ This is the single planning list for the remaining work. Messenger remains manua
 must stay within 50 changed code lines and 120-character lines, pass local checks, receive a local commit, and update
 this record.
 
+## Priority deliverables
+
+### Priority 1 — Complete one real weekly pilot
+
+**Priority:** highest. This is the next required deliverable for the current feature.
+
+**Purpose:** prove that the setlist, Messenger handoff, Sunday correction, and personal recency work with real data.
+
+**Done when:** one Wednesday-to-Sunday cycle is completed without losing the approved lineup or correction history.
+
+**Current state:** hosted seed and assignment smoke test are complete; actual approved songs and service results are still
+pending.
+
+### Priority 2 — Team-wide recency across all singers
+
+**Priority:** important follow-up, but not the immediate deliverable.
+
+**Purpose:** show when the whole team last performed each official song, regardless of singer, so forgotten songs can
+resurface across the team.
+
+**Dependency:** complete the real pilot first and confirm the song identity rules for translations, covers, medleys, and
+alternate versions.
+
+**Done when:** Shawn can view an oldest-first team repertoire list without confusing personal saves with official songs.
+
+**Decision:** do not build this next. Build it after the pilot exposes any real data or identity problems.
+
 ### Main topic 1 — Pilot account readiness
 
 **Problem:** the self-scope works for linked songleaders, but Rara and Kiro do not yet have real accounts.
