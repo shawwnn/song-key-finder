@@ -10,6 +10,7 @@ import { formatSetlistMessage } from "@/lib/setlist-message";
 import {
   applyWeeklySetlistCorrection,
   applyWeeklySetlistIdentityCorrection,
+  assignWeeklySetlistLeaders,
   listWeeklySetlistCorrectionMembers,
   listWeeklySetlistCorrectionSongs,
   readWeeklySetlist,
@@ -155,6 +156,47 @@ function RosterForm({
     <Input name="displayName" aria-label="Roster name" placeholder="True name" required />
     <Input name="authEmail" aria-label="Approved account email" placeholder="Optional approved account email" />
     <Button type="submit">Save roster member</Button>
+    <p role="status" className="text-sm text-muted-foreground">{status}</p>
+  </form>);
+}
+
+function LeaderAssignmentForm({
+  setlistId,
+  currentPraise,
+  currentWorship,
+  onAssigned,
+}: {
+  setlistId: string;
+  currentPraise?: string;
+  currentWorship?: string;
+  onAssigned: () => void;
+}) {
+  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  const [praise, setPraise] = useState(currentPraise ?? "");
+  const [worship, setWorship] = useState(currentWorship ?? "");
+  const [status, setStatus] = useState("");
+  useEffect(() => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers), [setlistId]);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      await assignWeeklySetlistLeaders(setlistId, praise || undefined, worship || undefined);
+      setStatus("Leaders assigned.");
+      onAssigned();
+    } catch {
+      setStatus("Could not assign leaders.");
+    }
+  }
+  return (<form className="mt-6 space-y-3 border-t pt-4" onSubmit={submit}>
+    <h2 className="font-semibold">Assign song leaders</h2>
+    <select aria-label="Praise leader" value={praise} onChange={(event) => setPraise(event.target.value)}>
+      <option value="">Praise: Open slot</option>
+      {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+    </select>
+    <select aria-label="Worship leader" value={worship} onChange={(event) => setWorship(event.target.value)}>
+      <option value="">Worship: Open slot</option>
+      {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+    </select>
+    <Button type="submit">Save assignments</Button>
     <p role="status" className="text-sm text-muted-foreground">{status}</p>
   </form>);
 }
@@ -439,6 +481,14 @@ export default function WeeklySetlist() {
       )}
       {isAdmin && sample.id && sample.teamId && (
         <RosterForm teamId={sample.teamId} setlistId={sample.id} />
+      )}
+      {isAdmin && sample.id && (
+        <LeaderAssignmentForm
+          setlistId={sample.id}
+          currentPraise={sample.praise.leader?.id}
+          currentWorship={sample.worship.leader?.id}
+          onAssigned={refresh}
+        />
       )}
       {isAdmin && sample.id && sample.teamId && (
         <RepertoireForm teamId={sample.teamId} />
