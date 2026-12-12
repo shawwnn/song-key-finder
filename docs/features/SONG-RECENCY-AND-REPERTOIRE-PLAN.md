@@ -320,7 +320,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Songleader personal self-scope | `5d5fa3e` | PGlite verified admin 1/self 1/other 0; focused self-scope UI test, typecheck, and formatting passed at 45 changed lines. |
 | Account-link preparation | `4c80836` | Focused roster payload test, existing setlist UI test, typecheck, and formatting passed. |
 | Roster email linking | `0222971`, `f67645a`, `91de038` | Protected email resolver, repository contract test, UI test, and typecheck passed. Hosted Supabase was not changed. |
-| Pilot runbook | pending | Wednesday-to-Sunday acceptance steps are documented; real execution awaits the two first sign-ins. |
+| Pilot runbook | `28fa17f` | Full Vitest (106 tests), typecheck, and diff checks passed; real execution awaits the two first sign-ins. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
