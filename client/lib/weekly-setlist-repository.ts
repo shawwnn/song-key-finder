@@ -279,6 +279,20 @@ export async function saveWeeklySetlistRosterMember(input: {
   if (error) throw new Error("Roster member could not be saved.");
 }
 
+export async function assignWeeklySetlistLeaders(
+  setlistId: string,
+  praiseMemberId?: string,
+  worshipMemberId?: string,
+): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc("admin_assign_setlist_leaders", {
+    p_setlist_id: setlistId,
+    p_praise_member_id: praiseMemberId ?? null,
+    p_worship_member_id: worshipMemberId ?? null,
+  });
+  if (error) throw new Error("Setlist leaders could not be assigned.");
+}
+
 export async function recordWeeklySetlistChange(input: {
   setlistId: string;
   itemId?: string;
