@@ -98,6 +98,46 @@ alternate versions.
 
 **Decision:** do not build this next. Build it after the pilot exposes any real data or identity problems.
 
+## Phase breakout for the two priority deliverables
+
+These phases are the return path for this feature. Finish Priority 1 first, record what was learned, then use those
+results to scope Priority 2. Each implementation phase remains under 50 changed code lines, uses 120-character lines,
+passes its relevant local checks, and receives a local commit.
+
+### Priority 1 phases — complete one real weekly pilot
+
+| Phase | Scope | Done when |
+| --- | --- | --- |
+| P1.1 | Access and account linking | Roster names and available accounts match. |
+| P1.2 | Open the week; four slots; two leaders. | Date and assignments are auditable. |
+| P1.3 | Record approved songs, pending keys, missing links, and open slots. | Show only known information. |
+| P1.4 | Copy the setlist and compare it with the Messenger post. | The manual handoff is complete. |
+| P1.5 | Record Sunday song or singer changes and an optional note. | The original and correction remain visible. |
+| P1.6 | Compare personal recency with the service result. | Credit the correct singer and date; record issues here. |
+
+**Priority 1 exit gate:** one Wednesday-to-Sunday cycle is complete, the original approved lineup is preserved, any
+Sunday changes are traceable, and personal recency reflects the recorded outcome. No Pastora app access or email is
+required to pass this pilot.
+
+### Priority 2 phases — add team-wide recency
+
+| Phase | Scope | Done when |
+| --- | --- | --- |
+| P2.1 | Define rules for translations, covers, medleys, and versions. | Shawn approves song identity grouping. |
+| P2.2 | Confirm official repertoire through Shawn’s admin path. | Official songs stay separate from personal saves. |
+| P2.3 | Aggregate history by song and service date. | Every song has a date and count; future slots are excluded. |
+| P2.4 | Add an oldest-first team list, including no-history songs. | Shawn can find forgotten songs across singers. |
+| P2.5 | Compare personal and team results using pilot data. | Neither view double-counts or mixes identities. |
+| P2.6 | Review access, hosted changes, and findings. | Owner approves real use or a correction phase. |
+
+**Priority 2 exit gate:** Shawn can view the official team repertoire oldest-first, understand why each date exists, and
+trust that personal saves, future plans, open slots, and different singers are not being mixed incorrectly.
+
+### Return checkpoint
+
+After P1.6, return to this section and record the real pilot result before starting P2.1. If the pilot reveals a data,
+identity, or workflow problem, add a sub-phase here and resolve it before expanding to team-wide recency.
+
 ### Main topic 1 — Pilot account readiness
 
 **Problem:** the self-scope works for linked songleaders, but Rara and Kiro do not yet have real accounts.
