@@ -24,20 +24,22 @@ completed the local setlist foundation and admin correction action on branch `do
 - Repository wrapper exposes the admin identity-correction action with stable replacement IDs.
 - Admin correction form offers readable song and singer choices and submits stable replacement IDs.
 - Saved weeks refresh after correction and show recorded original-lineup history.
+- Saved-setlist reads show roster display names, with a legacy fallback for older auth-only rows.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Showing named leaders on saved cards instead of the current “Assigned leader” placeholder.
+- Loading singer choices from the roster table, including members without accounts.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** connect named team members to the saved cards while preserving the original lineup history. Keep each
-phase under 50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
+**Next gate:** load singer choices from the roster table, including members without accounts, while preserving the
+original lineup history. Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase
+without separate approval.
 
 ## What we’ve agreed so far
 
@@ -149,6 +151,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Identity correction action | `954c0ed` | Typecheck and formatting passed for the stable-ID admin RPC wrapper. |
 | Identity correction controls | `aa91777` | Typecheck, focused setlist tests, temporary admin-flow test, and the 49-line diff budget passed. |
 | Correction refresh and history | `9b8ebe1` | Typecheck, formatting, focused setlist test, temporary history UI test, and the 50-line diff budget passed. |
+| Named saved-setlist leaders | `e9428c1` | Typecheck, formatting, focused setlist test, and temporary no-account roster mapper test passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
