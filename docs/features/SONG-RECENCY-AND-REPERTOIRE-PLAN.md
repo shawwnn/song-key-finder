@@ -53,12 +53,122 @@ completed the local setlist foundation and admin correction action on branch `do
 - Real account linking for Rara/Kiro, Pastora workflow, Sunday backup recording, and notifications remain; no pilot credentials or hosted rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
-- Milestone 2: decide whether personal recency should remain admin-only or gain leader self-scope.
+- Milestone 2: validate linked songleader self-scope and complete the first real weekly pilot.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
 **Next gate:** supply real Rara/Kiro account IDs and verify access before expanding the pilot; do not create dummy credentials.
 Keep each phase under 50 changed code lines and
 do not apply migrations to hosted Supabase without separate approval.
+
+## Remaining problems and phase map
+
+This is the single planning list for the remaining work. Messenger remains manual by design. Each implementation phase
+must stay within 50 changed code lines and 120-character lines, pass local checks, receive a local commit, and update
+this record.
+
+### Main topic 1 — Pilot account readiness
+
+**Problem:** the self-scope works for linked songleaders, but Rara and Kiro do not yet have real accounts.
+
+**Phases:**
+
+1. Receive real Auth account IDs; do not create dummy credentials.
+2. Link each account through Shawn’s roster form.
+3. Verify that each linked leader sees only their own history.
+
+**Done when:** Myra, Maizel, Rara, and Kiro have the intended account state and the access checks pass.
+
+**Current state:** linking path is ready; Rara and Kiro are waiting for real accounts.
+
+### Main topic 2 — First real weekly pilot
+
+**Problem:** the workflow has been tested with fixtures, but not yet through one real Wednesday planning cycle.
+
+**Phases:**
+
+1. Record the four weekly slots and leader assignments.
+2. Enter one approved song at a time, including one pending key and one missing link.
+3. Copy the setlist into Messenger and compare it with the group-chat post.
+4. Record any correction after Sunday and verify the recency result.
+
+**Done when:** the team can complete one week without losing the original approved lineup or the reason for a correction.
+
+**Current state:** local workflow is ready; real pilot execution is pending.
+
+### Main topic 3 — Approved plan versus what happened on Sunday
+
+**Problem:** backups are currently verbal, so recency may reflect the approved plan instead of the actual performer.
+
+**Phases:**
+
+1. Use the existing admin correction form for post-service song or singer changes.
+2. Confirm the optional note is enough to explain a Sunday change.
+3. Add an explicit actual-outcome status only if the pilot shows that corrections are not clear enough.
+
+**Done when:** Shawn can distinguish “based on approved setlist” from a recorded post-service correction.
+
+**Current state:** correction storage and controls exist; pilot validation remains.
+
+### Main topic 4 — Pastora assignment and approval bottleneck
+
+**Problem:** Pastora assigns leaders and approves songs through Messenger, which is the current delay point.
+
+**Phases:**
+
+1. Observe the real pilot and list the exact assignment and approval delays.
+2. Define Pastora’s role, permissions, assignment status, and approval status.
+3. Add a Pastora view for missing assignments and waiting approvals.
+4. Keep Messenger as a supported handoff until the app workflow is trusted.
+
+**Done when:** Pastora can reduce repeated Messenger follow-ups without losing the original approval record.
+
+**Current state:** future scope; no Pastora access has been added.
+
+### Main topic 5 — Repertoire and team-wide rotation
+
+**Problem:** personal recency is working, but the future team view must show rotation regardless of singer.
+
+**Phases:**
+
+1. Validate the official team repertoire during the pilot.
+2. Add team-wide last-performed dates and counts using the same setlist history.
+3. Decide how translations, covers, medleys, and alternate song identities count.
+4. Add team-wide oldest-first planning after the identity rules are approved.
+
+**Done when:** Shawn can find forgotten songs for the whole team without confusing a personal save with an official song.
+
+**Current state:** personal view and official repertoire source exist; team-wide view is future scope.
+
+### Main topic 6 — Notifications and schedule reminders
+
+**Problem:** Shawn wants reminders for submissions, changes, and incomplete weekly lists, but timing and recipients are
+not finalized.
+
+**Phases:**
+
+1. Record which events matter during the pilot without sending email.
+2. Decide recipients, Monday–Wednesday timing, stop conditions, and duplicate suppression.
+3. Add notification records and an auditable delivery status.
+4. Add email delivery only after the workflow is approved.
+
+**Done when:** notifications reduce follow-up work and never become a second source of truth.
+
+**Current state:** future plan; Messenger remains the communication channel.
+
+### Main topic 7 — Hosted rollout and operational readiness
+
+**Problem:** all work is local and hosted Supabase has not been changed.
+
+**Phases:**
+
+1. Review migrations, access rules, and the pilot acceptance cases.
+2. Approve the hosted migration plan and rollback plan.
+3. Apply migrations only with explicit approval.
+4. Verify hosted reads, writes, access boundaries, and cleanup behavior.
+
+**Done when:** the hosted environment matches the tested local schema and the product owner approves rollout.
+
+**Current state:** intentionally not started.
 
 ## What we’ve agreed so far
 
