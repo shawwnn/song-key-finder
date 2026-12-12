@@ -21,21 +21,22 @@ completed the local setlist foundation and admin correction action on branch `do
 - Admin correction RPC applies a key or YouTube-link correction to an exact saved slot and records its history atomically.
 - Identity correction RPC applies a replacement song or section leader by stable ID and records its history atomically.
 - Repository loaders expose shared song titles and named team members for correction choices.
+- Repository wrapper exposes the admin identity-correction action with stable replacement IDs.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Identity RPC wiring and human-readable song and singer controls on the page.
+- Human-readable song and singer correction controls on the page.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** connect the identity RPC and human-readable song and singer controls on the page while preserving the
-original approved lineup. Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase
-without separate approval.
+**Next gate:** connect human-readable song and singer correction controls on the page while preserving the original
+approved lineup. Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase without
+separate approval.
 
 ## What we’ve agreed so far
 
@@ -144,6 +145,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Applied correction UI | `9652ebc` | Typecheck, focused UI tests, formatting, and the 37-line diff budget passed. |
 | Identity correction RPC | `cbbc221` | PGlite replaced a slot song and section leader and wrote two correction-history rows. |
 | Correction choice loaders | `6cda272` | Typecheck and formatting passed for shared song and named member loaders; hosted Supabase was not changed. |
+| Identity correction action | `954c0ed` | Typecheck and formatting passed for the stable-ID admin RPC wrapper. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
