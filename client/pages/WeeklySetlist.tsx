@@ -12,6 +12,7 @@ import {
   listWeeklySetlistCorrectionMembers,
   listWeeklySetlistCorrectionSongs,
   readWeeklySetlist,
+  readPersonalSongRecency,
   readWeeklySetlistChanges,
   saveWeeklySetlistRosterMember,
   saveWeeklySetlistItem,
@@ -154,6 +155,24 @@ function RosterForm({
   </form>);
 }
 
+function RecencyBulletin({ member }: { member: { id: string; name: string } }) {
+  const [songs, setSongs] = useState<
+    Awaited<ReturnType<typeof readPersonalSongRecency>>
+  >([]);
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    void readPersonalSongRecency(member.id)
+      .then(setSongs)
+      .catch(() => setStatus("Recency unavailable."));
+  }, [member.id]);
+  // prettier-ignore
+  return (<Card className="mt-4 p-4"><h2 className="font-semibold">Song recency · {member.name}</h2>
+    {songs.length ? <ol className="mt-2 space-y-1 text-sm">{songs.map((song) => <li key={song.songId}>
+      {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
+    </li>)}</ol> : <p className="mt-2 text-sm text-muted-foreground">{status || "No past performances recorded."}</p>}
+  </Card>);
+}
+
 export default function WeeklySetlist() {
   const { isAdmin } = useAuth();
   const [sample, setSample] = useState(MOCK_WEEKLY_SETLIST);
@@ -166,6 +185,11 @@ export default function WeeklySetlist() {
   const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
+  const leaders = sample.id
+    ? [sample.praise.leader, sample.worship.leader].filter(
+        (member): member is NonNullable<typeof member> => Boolean(member),
+      )
+    : [];
 
   const [reversed, setReversed] = useState<
     Partial<Record<(typeof sections)[number], boolean>>
@@ -381,6 +405,9 @@ export default function WeeklySetlist() {
       {isAdmin && sample.id && sample.teamId && (
         <RosterForm teamId={sample.teamId} setlistId={sample.id} />
       )}
+      {leaders.map((member) => (
+        <RecencyBulletin key={member.id} member={member} />
+      ))}
       <p role="status" className="text-sm text-muted-foreground">
         {copyStatus}
       </p>
