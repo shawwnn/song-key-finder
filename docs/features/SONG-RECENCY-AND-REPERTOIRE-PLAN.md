@@ -38,19 +38,20 @@ completed the local setlist foundation and admin correction action on branch `do
 - Team repertoire migration stores one team/song membership with team-scoped reads; client writes remain unavailable.
 - Team repertoire read wrapper maps official memberships into UI-safe song IDs and titles.
 - Saved-week recency merges official repertoire with personal history and labels never-performed songs as “No history.”
+- Admin-only repertoire RPC adds or removes team memberships by stable IDs; non-admin writes remain denied.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Admin-only repertoire maintenance and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
+- Typed admin repertoire wrapper/UI and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: add no-history repertoire candidates and personal recency self-scope.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add admin-only repertoire maintenance; keep non-admin personal self-scope deferred for the pilot.
+**Next gate:** add the typed admin repertoire wrapper, then the maintenance form; keep non-admin personal self-scope deferred.
 Keep each phase under 50 changed code lines and
 do not apply migrations to hosted Supabase without separate approval.
 
@@ -180,6 +181,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Team repertoire source | `71b4ddc` | PGlite applied all migrations; a member saw its team row and anonymous reads were denied. |
 | Team repertoire read wrapper | `c9064cc` | Typecheck and formatting passed for the typed team membership read. |
 | Repertoire and recency merge | `0444171` | Typecheck, formatting, existing UI test, and focused no-history merge test passed. |
+| Admin repertoire maintenance | `40df27f` | PGlite retained an admin insert and rejected a non-admin write; migration stayed at 24 lines. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
