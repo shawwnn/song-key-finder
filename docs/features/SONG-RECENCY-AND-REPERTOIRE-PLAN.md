@@ -318,6 +318,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Admin repertoire form | `7d2a4f2` | Typecheck, formatting, existing setlist UI test, and focused add/remove form test passed at 50 changed lines. |
 | Standalone song recency | `f6cc094` | Typecheck, page formatting, existing setlist UI test, and focused singer-history ordering test passed at 46 changed lines. |
 | Songleader personal self-scope | `5d5fa3e` | PGlite verified admin 1/self 1/other 0; focused self-scope UI test, typecheck, and formatting passed at 45 changed lines. |
+| Songleader self-scope regression | `a67937f` | Non-admin UI test loads only the signed-in leader ID; typecheck and focused Vitest passed in 26 changed lines. |
 | Account-link preparation | `4c80836` | Focused roster payload test, existing setlist UI test, typecheck, and formatting passed. |
 | Roster email linking | `0222971`, `f67645a`, `91de038` | Protected email resolver, repository contract test, UI test, and typecheck passed. Hosted Supabase was not changed. |
 | Pilot runbook | `28fa17f` | Full Vitest (106 tests), typecheck, and diff checks passed; real execution awaits the two first sign-ins. |
