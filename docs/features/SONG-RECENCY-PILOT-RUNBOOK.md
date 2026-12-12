@@ -2,6 +2,17 @@
 
 This runbook verifies one real weekly setlist without automating Messenger or changing hosted Supabase.
 
+## Local preparation status
+
+- [x] Weekly setlist records, corrections, personal recency, and official repertoire exist locally.
+- [x] Team-wide recency is available on `/song-recency` as an oldest-first official repertoire bulletin.
+- [x] Local typecheck, production build, and 112-test suite pass.
+- [ ] Apply the team recency migration to hosted Supabase.
+- [ ] Complete the real Wednesday-to-Sunday cycle.
+
+The unchecked items require either hosted rollout approval or real people, songs, and service results. Do not replace
+them with invented fixture data when recording the final gate result.
+
 ## Before Wednesday
 
 - Shawn signs in and confirms the admin access banner is clear.
