@@ -321,7 +321,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Songleader self-scope regression | `a67937f` | Non-admin UI test loads only the signed-in leader ID; typecheck and focused Vitest passed in 26 changed lines. |
 | Account-link preparation | `4c80836` | Focused roster payload test, existing setlist UI test, typecheck, and formatting passed. |
 | Roster email linking | `0222971`, `f67645a`, `91de038` | Protected email resolver, repository contract test, UI test, and typecheck passed. Hosted Supabase was not changed. |
-| Pilot runbook | `28fa17f` | Full Vitest (106 tests), typecheck, and diff checks passed; real execution awaits the two first sign-ins. |
+| Pilot runbook | `28fa17f`, `a67937f` | Full Vitest (107 tests), typecheck, and diff checks passed; real execution awaits the two first sign-ins. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
