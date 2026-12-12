@@ -3,6 +3,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import RepertoireForm from "@/components/weekly-setlist/RepertoireForm";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatSetlistMessage } from "@/lib/setlist-message";
@@ -436,6 +437,9 @@ export default function WeeklySetlist() {
       )}
       {isAdmin && sample.id && sample.teamId && (
         <RosterForm teamId={sample.teamId} setlistId={sample.id} />
+      )}
+      {isAdmin && sample.id && sample.teamId && (
+        <RepertoireForm teamId={sample.teamId} />
       )}
       {leaders.map((member) => (
         <RecencyBulletin
