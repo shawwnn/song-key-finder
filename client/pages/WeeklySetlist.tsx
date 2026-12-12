@@ -13,6 +13,7 @@ import {
   listWeeklySetlistCorrectionSongs,
   readWeeklySetlist,
   readWeeklySetlistChanges,
+  saveWeeklySetlistRosterMember,
   saveWeeklySetlistItem,
   updateWeeklySetlistItem,
 } from "@/lib/weekly-setlist-repository";
@@ -106,6 +107,50 @@ function CorrectionForm({
         {change.field}: {change.previousValue ?? "empty"} → {change.nextValue ?? "empty"}
       </li>)}</ul>
     </details>}
+  </form>);
+}
+
+function RosterForm({
+  teamId,
+  setlistId,
+}: {
+  teamId: string;
+  setlistId: string;
+}) {
+  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  const [status, setStatus] = useState("");
+  useEffect(
+    () => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers),
+    [setlistId],
+  );
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    try {
+      const memberId = String(data.get("memberId") ?? "").trim() || undefined;
+      await saveWeeklySetlistRosterMember({
+        teamId,
+        memberId,
+        displayName: String(data.get("displayName") ?? "").trim(),
+      });
+      setStatus("Roster saved.");
+      void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers);
+    } catch {
+      setStatus("Could not save roster.");
+    }
+  }
+  // prettier-ignore
+  return (<form className="mt-6 space-y-3 border-t pt-4" onSubmit={submit}>
+    <h2 className="font-semibold">Manage roster</h2>
+    <select name="memberId" aria-label="Existing roster member" defaultValue="">
+      <option value="">New member</option>
+      {members.map((member) => (
+        <option key={member.id} value={member.id}>{member.name}</option>
+      ))}
+    </select>
+    <Input name="displayName" aria-label="Roster name" placeholder="True name" required />
+    <Button type="submit">Save roster member</Button>
+    <p role="status" className="text-sm text-muted-foreground">{status}</p>
   </form>);
 }
 
@@ -332,6 +377,9 @@ export default function WeeklySetlist() {
       </Button>
       {isAdmin && sample.id && (
         <CorrectionForm setlistId={sample.id} onApplied={refresh} />
+      )}
+      {isAdmin && sample.id && sample.teamId && (
+        <RosterForm teamId={sample.teamId} setlistId={sample.id} />
       )}
       <p role="status" className="text-sm text-muted-foreground">
         {copyStatus}
