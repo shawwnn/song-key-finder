@@ -26,21 +26,21 @@ completed the local setlist foundation and admin correction action on branch `do
 - Saved weeks refresh after correction and show recorded original-lineup history.
 - Saved-setlist reads show roster display names, with a legacy fallback for older auth-only rows.
 - Identity corrections accept same-team roster IDs while retaining legacy auth-user corrections.
+- Singer correction choices now come from the roster table, so account-less Rara and Kiro can be selected.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Loading singer choices from the roster table, including members without accounts.
+- Adding and maintaining the real roster names before assigning them to future setlists.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** load singer choices from the roster table, including members without accounts, while preserving the
-original lineup history. Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase
-without separate approval.
+**Next gate:** add a safe roster-entry path for the real names before assigning them to future setlists. Keep each phase
+under 50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
 
 ## What we’ve agreed so far
 
@@ -154,6 +154,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Correction refresh and history | `9b8ebe1` | Typecheck, formatting, focused setlist test, temporary history UI test, and the 50-line diff budget passed. |
 | Named saved-setlist leaders | `e9428c1` | Typecheck, formatting, focused setlist test, and temporary no-account roster mapper test passed. |
 | Roster identity corrections | `fc82de7` | PGlite verified roster and legacy singer updates with two correction-history rows; migration stayed at 50 lines. |
+| Roster correction choices | `4627245` | PGlite returned `Kiro, Rara`; typecheck, formatting, and focused setlist UI test passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
