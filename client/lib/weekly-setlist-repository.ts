@@ -91,6 +91,24 @@ export async function readPersonalSongRecency(memberId: string): Promise<
   );
 }
 
+export async function readTeamRepertoire(
+  teamId: string,
+): Promise<{ songId: string; title: string }[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("team_repertoire")
+    .select("song_id,songs(title)")
+    .eq("team_id", teamId)
+    .order("song_id");
+  if (error) throw new Error("Team repertoire could not be loaded.");
+  return (data ?? []).map(
+    (row: { song_id: string; songs: { title: string }[] }) => ({
+      songId: row.song_id,
+      title: row.songs[0]?.title ?? "Untitled song",
+    }),
+  );
+}
+
 // prettier-ignore
 export async function saveWeeklySetlistItem(setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string): Promise<void> {
   if (!supabase) return;
