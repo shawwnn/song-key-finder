@@ -101,6 +101,35 @@ export async function applyWeeklySetlistCorrection(input: {
   if (error) throw new Error("Setlist correction could not be applied.");
 }
 
+export async function listWeeklySetlistCorrectionSongs(): Promise<
+  { id: string; title: string }[]
+> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("songs")
+    .select("id,title")
+    .order("title");
+  if (error) throw new Error("Song choices could not be loaded.");
+  return data ?? [];
+}
+
+export async function listWeeklySetlistCorrectionMembers(
+  setlistId: string,
+): Promise<{ id: string; name: string }[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc(
+    "admin_list_setlist_correction_members",
+    {
+      p_setlist_id: setlistId,
+    },
+  );
+  if (error) throw new Error("Singer choices could not be loaded.");
+  return (data ?? []).map((row: { user_id: string; display_name: string }) => ({
+    id: row.user_id,
+    name: row.display_name,
+  }));
+}
+
 export async function recordWeeklySetlistChange(input: {
   setlistId: string;
   itemId?: string;
