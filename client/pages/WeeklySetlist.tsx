@@ -13,6 +13,7 @@ import {
   listWeeklySetlistCorrectionSongs,
   readWeeklySetlist,
   readPersonalSongRecency,
+  readTeamRepertoire,
   readWeeklySetlistChanges,
   saveWeeklySetlistRosterMember,
   saveWeeklySetlistItem,
@@ -155,18 +156,36 @@ function RosterForm({
   </form>);
 }
 
-function RecencyBulletin({ member }: { member: { id: string; name: string } }) {
+function RecencyBulletin({
+  member,
+  teamId,
+}: {
+  member: { id: string; name: string };
+  teamId: string;
+}) {
   const [songs, setSongs] = useState<
     Awaited<ReturnType<typeof readPersonalSongRecency>>
   >([]);
+  const [repertoire, setRepertoire] = useState<
+    Awaited<ReturnType<typeof readTeamRepertoire>>
+  >([]);
   const [status, setStatus] = useState("");
   useEffect(() => {
-    void readPersonalSongRecency(member.id)
-      .then(setSongs)
+    void Promise.all([
+      readPersonalSongRecency(member.id),
+      readTeamRepertoire(teamId),
+    ])
+      .then(([history, available]) => {
+        setSongs(history);
+        setRepertoire(available);
+      })
       .catch(() => setStatus("Recency unavailable."));
-  }, [member.id]);
+  }, [member.id, teamId]);
   const oldestFirst = [...songs].sort((left, right) =>
     left.lastPerformedOn.localeCompare(right.lastPerformedOn),
+  );
+  const noHistory = repertoire.filter(
+    (song) => !songs.some((item) => item.songId === song.songId),
   );
   // prettier-ignore
   return (<Card className="mt-4 p-4"><h2 className="font-semibold">Song recency · {member.name}</h2>
@@ -178,6 +197,9 @@ function RecencyBulletin({ member }: { member: { id: string; name: string } }) {
       </>
     ) : <p className="mt-2 text-sm text-muted-foreground">
       {status || "No past performances recorded."}
+    </p>}
+    {noHistory.length > 0 && <p className="mt-3 text-sm text-muted-foreground">
+      No history: {noHistory.map((song) => song.title).join(", ")}
     </p>}
   </Card>);
 }
@@ -194,11 +216,12 @@ export default function WeeklySetlist() {
   const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
-  const leaders = sample.id
-    ? [sample.praise.leader, sample.worship.leader].filter(
-        (member): member is NonNullable<typeof member> => Boolean(member),
-      )
-    : [];
+  const leaders =
+    sample.id && sample.teamId
+      ? [sample.praise.leader, sample.worship.leader].filter(
+          (member): member is NonNullable<typeof member> => Boolean(member),
+        )
+      : [];
 
   const [reversed, setReversed] = useState<
     Partial<Record<(typeof sections)[number], boolean>>
@@ -415,7 +438,11 @@ export default function WeeklySetlist() {
         <RosterForm teamId={sample.teamId} setlistId={sample.id} />
       )}
       {leaders.map((member) => (
-        <RecencyBulletin key={member.id} member={member} />
+        <RecencyBulletin
+          key={member.id}
+          member={member}
+          teamId={sample.teamId}
+        />
       ))}
       <p role="status" className="text-sm text-muted-foreground">
         {copyStatus}
