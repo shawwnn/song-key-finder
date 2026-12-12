@@ -31,20 +31,21 @@ completed the local setlist foundation and admin correction action on branch `do
 - Saved-setlist reads expose the internal team context and a repository wrapper for the admin roster save action.
 - Shawn-only roster form can add a new named member or rename an existing one without exposing UUIDs.
 - Local pilot verification covers Myra and Maizel as linked identities and Rara and Kiro as account-less identities.
+- Admin recency read model returns each song’s latest past service date and performance count, excluding future dates.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Optional account-linking UI remains deferred; no pilot credentials or hosted roster rows have been created.
+- Recency repository/UI display and non-admin personal self-scope remain to be added; no pilot credentials or hosted rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** begin the personal song-recency read model using approved setlists and corrections. Keep each phase under
-50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
+**Next gate:** add the repository wrapper and read-only recency bulletin for the Shawn pilot. Keep each phase under 50
+changed code lines and do not apply migrations to hosted Supabase without separate approval.
 
 ## What we’ve agreed so far
 
@@ -163,6 +164,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Admin roster save path | `cc202b4` | Typecheck, formatting, and the 19-line repository/type slice passed. |
 | Admin roster maintenance form | `db7105a` | Typecheck, formatting, 48-line diff budget, and temporary admin rename UI test passed. |
 | Pilot roster verification | `local-only` | PGlite verified all four names, with two linked identities and two account-less identities. |
+| Personal recency read model | `d435465` | PGlite returned latest date and counts, excluded a future service, and ordered newest first. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
