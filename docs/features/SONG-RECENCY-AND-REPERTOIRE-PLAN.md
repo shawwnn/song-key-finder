@@ -49,11 +49,13 @@ completed the local setlist foundation and admin correction action on branch `do
   `ronaldtardaguila@gmail.com`; the runtime allowlist remains the operational source of truth.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
-- Hosted Supabase has not been migrated or changed.
+- Hosted Supabase now contains the ordered setlist schema and functions through migration `202612120013`;
+  no pilot data rows were inserted.
 
 ### Still missing
 
-- Real account linking for Rara/Kiro, Pastora workflow, Sunday backup recording, and notifications remain; no pilot credentials or hosted rows were created.
+- Real account linking for Rara/Kiro, Pastora workflow, Sunday backup recording, and notifications remain;
+  no pilot credentials or hosted pilot rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: validate linked songleader self-scope and complete the first real weekly pilot.
@@ -61,7 +63,7 @@ completed the local setlist foundation and admin correction action on branch `do
 
 **Next gate:** have Rara and Ronald sign in once, link their roster rows by approved email, and verify self-scope.
 Keep each phase under 50 changed code lines and
-do not apply migrations to hosted Supabase without separate approval.
+do not apply additional hosted migrations without separate approval.
 
 ## Remaining problems and phase map
 
@@ -162,18 +164,19 @@ not finalized.
 
 ### Main topic 7 — Hosted rollout and operational readiness
 
-**Problem:** all work is local and hosted Supabase has not been changed.
+**Problem:** the hosted schema is now present, but hosted reads, writes, access boundaries, and pilot data remain
+unverified.
 
 **Phases:**
 
-1. Review migrations, access rules, and the pilot acceptance cases.
-2. Approve the hosted migration plan and rollback plan.
-3. Apply migrations only with explicit approval.
-4. Verify hosted reads, writes, access boundaries, and cleanup behavior.
+1. Review migrations, access rules, and the pilot acceptance cases. **Done locally.**
+2. Apply the ordered setlist migrations only with explicit approval. **Done on 2026-12-12.**
+3. Verify hosted reads, writes, access boundaries, and cleanup behavior.
+4. Run the hosted pilot only after the weekly process is accepted.
 
 **Done when:** the hosted environment matches the tested local schema and the product owner approves rollout.
 
-**Current state:** intentionally not started.
+**Current state:** schema rollout is complete; no pilot rows exist and hosted behavior still needs verification.
 
 ## What we’ve agreed so far
 
@@ -323,8 +326,9 @@ behavior into smaller slices and verify each slice before committing it.
 | Post-service correction contracts | `95a01e5` | Key and singer corrections send the exact slot, before/after values, replacement ID, and note; focused Vitest and typecheck passed in 39 changed lines. |
 | Admin leader assignment | `1eda19e`, `89b1eab`, `3bca2d0` | Roster-scoped assignment RPC, repository contract test, admin panel, existing UI test, and typecheck passed. |
 | Account-link preparation | `4c80836` | Focused roster payload test, existing setlist UI test, typecheck, and formatting passed. |
-| Roster email linking | `0222971`, `f67645a`, `91de038` | Protected email resolver, repository contract test, UI test, and typecheck passed. Hosted Supabase was not changed. |
+| Roster email linking | `0222971`, `f67645a`, `91de038` | Protected email resolver, repository contract test, UI test, and typecheck passed; hosted function is included in the schema rollout. |
 | Pilot runbook | `28fa17f`, `a67937f`, `3bca2d0` | Full Vitest (109 tests), typecheck, and diff checks passed; real execution awaits the two first sign-ins. |
+| Hosted setlist schema rollout | `2026-12-12` | Applied the 19 ordered setlist migrations through `202612120013`; verified seven tables and the hosted admin assignment function. No pilot rows were inserted. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
