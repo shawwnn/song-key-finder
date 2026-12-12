@@ -36,19 +36,21 @@ completed the local setlist foundation and admin correction action on branch `do
 - Read-only recency bulletin shows each saved-week leader’s latest performed date and count.
 - Oldest-first recency view orders recorded songs by longest gap and keeps the no-history state visible.
 - Team repertoire migration stores one team/song membership with team-scoped reads; client writes remain unavailable.
+- Team repertoire read wrapper maps official memberships into UI-safe song IDs and titles.
+- Saved-week recency merges official repertoire with personal history and labels never-performed songs as “No history.”
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Repertoire read path/UI merging no-history candidates and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
+- Admin-only repertoire maintenance and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: add no-history repertoire candidates and personal recency self-scope.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** read team repertoire beside recency and decide non-admin personal self-scope.
+**Next gate:** add admin-only repertoire maintenance; keep non-admin personal self-scope deferred for the pilot.
 Keep each phase under 50 changed code lines and
 do not apply migrations to hosted Supabase without separate approval.
 
@@ -129,8 +131,8 @@ behavior into smaller slices and verify each slice before committing it.
 - **Show personal recency.** Draft the calculation and the display as separate phases. Verify that the sample song
   appears for the correct singer and Sunday, including after a correction. Entries for future services, canceled
   services, and open slots stay out of the history.
-- **Plan repertoire resurfacing.** Read the team repertoire and merge songs with no performance history distinctly
-  beside the oldest recorded songs.
+- **Maintain repertoire memberships.** Let Shawn add or remove official team songs through an admin-only path, then
+  keep the read/merge view current.
 
 ## Gate verification record
 
@@ -176,6 +178,8 @@ behavior into smaller slices and verify each slice before committing it.
 | Personal recency bulletin | `d55a421` | Typecheck, formatting, focused setlist UI test, and saved-week bulletin test passed. |
 | Oldest-first recency view | `49402e6` | Typecheck, formatting, existing UI test, and focused longest-gap ordering test passed. |
 | Team repertoire source | `71b4ddc` | PGlite applied all migrations; a member saw its team row and anonymous reads were denied. |
+| Team repertoire read wrapper | `c9064cc` | Typecheck and formatting passed for the typed team membership read. |
+| Repertoire and recency merge | `0444171` | Typecheck, formatting, existing UI test, and focused no-history merge test passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
