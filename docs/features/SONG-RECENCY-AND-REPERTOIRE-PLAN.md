@@ -29,20 +29,21 @@ completed the local setlist foundation and admin correction action on branch `do
 - Singer correction choices now come from the roster table, so account-less Rara and Kiro can be selected.
 - Shawn-only roster save action can create names without accounts and link an account later; direct table writes remain unavailable.
 - Saved-setlist reads expose the internal team context and a repository wrapper for the admin roster save action.
+- Shawn-only roster form can add a new named member or rename an existing one without exposing UUIDs.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- A Shawn-only roster management control to invoke the save action.
+- Pilot roster data entry and optional account-linking controls for Myra and Maizel; Rara and Kiro can remain account-less.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add a Shawn-only roster management control for the real names before assigning them to future setlists.
-Keep each phase under 50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
+**Next gate:** verify the four pilot roster names through the admin control and keep account linking optional. Keep each
+phase under 50 changed code lines and do not apply migrations to hosted Supabase without separate approval.
 
 ## What we’ve agreed so far
 
@@ -159,6 +160,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Roster correction choices | `4627245` | PGlite returned `Kiro, Rara`; typecheck, formatting, and focused setlist UI test passed. |
 | Admin roster management | `f5ee7d2` | PGlite created an account-less member, then renamed and linked it to an auth user; migration stayed at 35 lines. |
 | Admin roster save path | `cc202b4` | Typecheck, formatting, and the 19-line repository/type slice passed. |
+| Admin roster maintenance form | `db7105a` | Typecheck, formatting, 48-line diff budget, and temporary admin rename UI test passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
