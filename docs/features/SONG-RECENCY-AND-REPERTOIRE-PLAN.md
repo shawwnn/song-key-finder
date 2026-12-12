@@ -45,6 +45,8 @@ completed the local setlist foundation and admin correction action on branch `do
 - Linked songleaders can view only their own history; admins can view any singer, while account-less members remain admin-only.
 - Admin roster form accepts an optional approved account email; the protected database function resolves the real Auth ID.
 - Admin-only leader assignment panel lets Shawn assign Praise and Worship leaders by roster name, including open slots.
+- Local team-wide recency read model, repository wrapper, and oldest-first card now use the official team repertoire;
+  migration `202612130001` has not been applied to hosted Supabase.
 - Local access allowlist now includes Rafonzel (“Rara”) at `varafonzel@gmail.com` and Ronald (“Kiro”) at
   `ronaldtardaguila@gmail.com`; the runtime allowlist remains the operational source of truth.
 - Key and YouTube-link persistence for existing saved setlist items.
@@ -59,7 +61,8 @@ completed the local setlist foundation and admin correction action on branch `do
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: validate linked songleader self-scope and complete the first real weekly pilot.
-- Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
+- Team-wide recency is locally implemented, but its real-data acceptance and hosted rollout remain pending.
+- Later scope: Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
 **Next gate:** have Rara and Ronald sign in once, link their roster rows by approved email, and verify self-scope.
 Keep each phase under 50 changed code lines and
@@ -119,6 +122,8 @@ passes its relevant local checks, and receives a local commit.
 Sunday changes are traceable, and personal recency reflects the recorded outcome. No Pastora app access or email is
 required to pass this pilot.
 
+**Phase status:** P1.1 and P1.2 have local technical paths. P1.3 through P1.6 require the real weekly cycle.
+
 ### Priority 2 phases — add team-wide recency
 
 **P2.1 identity rule:** the stable `songs.id` is the team-wide identity. Exact-title reuse can find an existing catalog
@@ -136,6 +141,9 @@ the same catalog identity. No fuzzy title matching is used.
 
 **Priority 2 exit gate:** Shawn can view the official team repertoire oldest-first, understand why each date exists, and
 trust that personal saves, future plans, open slots, and different singers are not being mixed incorrectly.
+
+**Phase status:** P2.1 through P2.4 are implemented and locally tested. P2.5 needs real pilot data, and P2.6 needs
+hosted rollout approval.
 
 ### Return checkpoint
 
@@ -404,6 +412,10 @@ behavior into smaller slices and verify each slice before committing it.
 | Hosted pilot seed and assignment check | `2026-12-12` | Created `SongKeyFinder Pilot Team`, the `2026-12-20` empty setlist, and Myra, Rafonzel, Ronald, and Maizel; read the setlist in the app and reversibly saved then cleared two leader assignments. |
 | Signed-out setlist fallback | `e899c68` | Signed-out visitors keep the sample week without querying protected setlists; full Vitest (110 tests), typecheck, and diff checks passed. |
 | Hosted song-entry smoke test | `2026-12-12` | Shawn saved a temporary sample title into Praise 1, saw it render with `Key pending`, then removed it; verification returned zero remaining test rows. |
+| Team song identity rule | `d236b5c` | Stable catalog IDs are the identity; no fuzzy grouping is used. |
+| Team recency read model | `66f29bd` | Local SQL read model; not applied to hosted Supabase. |
+| Team recency repository | `cb60060`, `505a34a` | Typed wrapper and contract test passed. |
+| Team recency page | `5e72801`, `94e9cb0`, `4eb56fa` | Card, wiring, ordering test, typecheck, and 112 tests passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
@@ -418,7 +430,7 @@ These tests used a temporary database. Hosted Supabase remains a separate rollou
 - **Director’s assignment and approval tools.** Consider giving Pastora a dedicated view of which sections need a leader and which song picks are waiting for approval. Confirm what causes the delays before designing the tool.
 - **Email notifications.** The agreed triggers for Shawn as admin are the first setlist submission, a song change, and a singer change. Clarify which submission should trigger the email now that individual leaders submit picks for approval. Decide separately whether teammates receive emails and whether to send scheduled submission reminders.
 - **Scheduled setlist updates.** Revisit Monday–Wednesday updates if the team still needs help catching incomplete lists after trying the setlist page. Decide who receives an update and when it should stop.
-- **Team-wide song recency.** After the personal view is validated, use the same history to show when the team last sang each song, regardless of singer.
+- **Team-wide recency rollout.** Local read model and card exist; pilot validation precedes hosted rollout.
 - **Reusable setlist templates.** Save a lineup for a future service if the team needs it.
 
 ## What exists today
