@@ -44,6 +44,8 @@ completed the local setlist foundation and admin correction action on branch `do
 - Standalone `/song-recency` page lets Shawn select a roster singer and review longest-gap history.
 - Linked songleaders can view only their own history; admins can view any singer, while account-less members remain admin-only.
 - Admin roster form accepts an optional real Auth user ID for later account linking.
+- Local access allowlist now includes Rafonzel (“Rara”) at `varafonzel@gmail.com` and Ronald (“Kiro”) at
+  `ronaldtardaguila@gmail.com`; the runtime allowlist remains the operational source of truth.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
@@ -246,7 +248,7 @@ behavior into smaller slices and verify each slice before committing it.
 | 2E. Admin maintenance | Let Shawn add or remove official repertoire songs. | Done locally. |
 | 2F. Standalone history | Give Shawn one page to review a selected singer’s full history. | Done locally. |
 | 2G. Personal self-scope | Let linked songleaders view only their own history; keep admin all-singer access. | Done for linked accounts. |
-| 2H. Account linking | Prepare the admin link field; link Rara and Kiro after real accounts are supplied. | Preparation done; waiting for real accounts. |
+| 2H. Account linking | Prepare the admin link field; link Rara and Kiro after real accounts are supplied. | Emails supplied and added locally; sign in once to obtain each real Auth user ID, then link the roster rows. |
 
 ### What the later gates must prove
 
