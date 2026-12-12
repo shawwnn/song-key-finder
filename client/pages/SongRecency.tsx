@@ -1,0 +1,44 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@/auth/AuthProvider";
+import { Card } from "@/components/ui/card";
+import {
+  listWeeklySetlistCorrectionMembers,
+  readPersonalSongRecency,
+  readWeeklySetlist,
+} from "@/lib/weekly-setlist-repository";
+
+// prettier-ignore
+export default function SongRecency() {
+  const { isAdmin } = useAuth();
+  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  const [memberId, setMemberId] = useState("");
+  const [songs, setSongs] = useState<Awaited<ReturnType<typeof readPersonalSongRecency>>>([]);
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!isAdmin) return;
+    void readWeeklySetlist()
+      .then((setlist) => setlist?.id ? listWeeklySetlistCorrectionMembers(setlist.id) : [])
+      .then((next) => { setMembers(next); setMemberId(next[0]?.id ?? ""); })
+      .catch(() => setStatus("Could not load singers."));
+  }, [isAdmin]);
+  useEffect(() => {
+    if (!memberId) return;
+    void readPersonalSongRecency(memberId).then(setSongs).catch(() => setStatus("Recency unavailable."));
+  }, [memberId]);
+  const oldestFirst = [...songs].sort((left, right) => left.lastPerformedOn.localeCompare(right.lastPerformedOn));
+  if (!isAdmin) return <main className="p-4"><p>Admin pilot view only.</p></main>;
+  return (<main className="mx-auto w-full max-w-3xl space-y-4 px-4 py-8">
+    <div><p className="text-sm">Planning bulletin</p><h1>Song recency</h1></div>
+    <Card className="space-y-3 p-4">
+      <label htmlFor="recency-member">Singer</label>
+      <select aria-label="Singer" value={memberId} onChange={(e) => setMemberId(e.target.value)}>
+        <option value="">Choose singer</option>
+        {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+      </select>
+      <p className="text-sm text-muted-foreground">Longest gap first</p>
+      {oldestFirst.length ? <ol className="space-y-1 text-sm">{oldestFirst.map((song) => <li key={song.songId}>
+        {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
+      </li>)}</ol> : <p className="text-sm text-muted-foreground">{status || "No past performances recorded."}</p>}
+    </Card>
+  </main>);
+}
