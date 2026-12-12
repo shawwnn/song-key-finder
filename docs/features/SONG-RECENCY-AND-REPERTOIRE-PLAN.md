@@ -32,6 +32,7 @@ completed the local setlist foundation and admin correction action on branch `do
 - Shawn-only roster form can add a new named member or rename an existing one without exposing UUIDs.
 - Local pilot verification covers Myra and Maizel as linked identities and Rara and Kiro as account-less identities.
 - Admin recency read model returns each song’s latest past service date and performance count, excluding future dates.
+- Typed repository wrapper maps the recency read model into UI-safe song, date, and count fields.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
@@ -44,8 +45,8 @@ completed the local setlist foundation and admin correction action on branch `do
 - Milestone 2: calculate and display personal song recency from approved setlists and corrections.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add the repository wrapper and read-only recency bulletin for the Shawn pilot. Keep each phase under 50
-changed code lines and do not apply migrations to hosted Supabase without separate approval.
+**Next gate:** add the read-only recency bulletin for the Shawn pilot. Keep each phase under 50 changed code lines and
+do not apply migrations to hosted Supabase without separate approval.
 
 ## What we’ve agreed so far
 
@@ -165,6 +166,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Admin roster maintenance form | `db7105a` | Typecheck, formatting, 48-line diff budget, and temporary admin rename UI test passed. |
 | Pilot roster verification | `local-only` | PGlite verified all four names, with two linked identities and two account-less identities. |
 | Personal recency read model | `d435465` | PGlite returned latest date and counts, excluded a future service, and ordered newest first. |
+| Personal recency repository read | `e370f4c` | Typecheck, formatting, and the 31-line typed repository slice passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
