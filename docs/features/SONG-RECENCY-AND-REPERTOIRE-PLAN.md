@@ -40,19 +40,20 @@ completed the local setlist foundation and admin correction action on branch `do
 - Saved-week recency merges official repertoire with personal history and labels never-performed songs as “No history.”
 - Admin-only repertoire RPC adds or removes team memberships by stable IDs; non-admin writes remain denied.
 - Typed admin repertoire wrapper sends stable IDs and add/remove intent to the protected RPC.
+- Admin-only repertoire form lets Shawn add or remove catalog songs from the official team repertoire.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Admin repertoire form, standalone history bulletin, and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
+- Standalone history bulletin and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
 - Milestone 2: add no-history repertoire candidates and personal recency self-scope.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add the admin repertoire maintenance form; keep non-admin personal self-scope deferred.
+**Next gate:** add a standalone history bulletin; keep non-admin personal self-scope deferred.
 Keep each phase under 50 changed code lines and
 do not apply migrations to hosted Supabase without separate approval.
 
@@ -121,6 +122,18 @@ Run `pnpm typecheck` for TypeScript changes and the relevant `pnpm test` cases f
 walk through the sample case as part of the check. If the implementation and tests would exceed the cap, split the
 behavior into smaller slices and verify each slice before committing it.
 
+### Appended sub-phase sequence
+
+| Sub-phase | Scope | Status |
+| --- | --- | --- |
+| 2A. Recency read | Calculate personal latest date and count from past setlists. | Done locally. |
+| 2B. Recency bulletin | Show recency for saved-week leaders. | Done locally. |
+| 2C. Longest gap | Order recorded songs oldest first. | Done locally. |
+| 2D. Repertoire merge | Add official songs and label never-performed songs. | Done locally. |
+| 2E. Admin maintenance | Let Shawn add or remove official repertoire songs. | Done locally. |
+| 2F. Standalone history | Give Shawn one page to review a selected singer’s full history. | Next. |
+| 2G. Personal self-scope | Decide whether non-admin leaders can view their own history. | Deferred until approval. |
+
 ### What the later gates must prove
 
 - **Complete the sample UI.** Draft separate phases for key entry, optional reference links, and ordering within a
@@ -184,6 +197,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Repertoire and recency merge | `0444171` | Typecheck, formatting, existing UI test, and focused no-history merge test passed. |
 | Admin repertoire maintenance | `40df27f` | PGlite retained an admin insert and rejected a non-admin write; migration stayed at 24 lines. |
 | Admin repertoire repository wrapper | `1842163` | Typecheck, formatting, and the focused RPC payload contract test passed in 30 changed lines. |
+| Admin repertoire form | `7d2a4f2` | Typecheck, formatting, existing setlist UI test, and focused add/remove form test passed at 50 changed lines. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
