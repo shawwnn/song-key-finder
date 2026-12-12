@@ -60,6 +60,37 @@ export async function readWeeklySetlistChanges(
   }));
 }
 
+export async function readPersonalSongRecency(memberId: string): Promise<
+  {
+    songId: string;
+    title: string;
+    lastPerformedOn: string;
+    timesPerformed: number;
+  }[]
+> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc(
+    "admin_read_personal_song_recency",
+    {
+      p_member_id: memberId,
+    },
+  );
+  if (error) throw new Error("Song recency could not be loaded.");
+  return (data ?? []).map(
+    (row: {
+      song_id: string;
+      title: string;
+      last_performed_on: string;
+      times_performed: number;
+    }) => ({
+      songId: row.song_id,
+      title: row.title,
+      lastPerformedOn: row.last_performed_on,
+      timesPerformed: row.times_performed,
+    }),
+  );
+}
+
 // prettier-ignore
 export async function saveWeeklySetlistItem(setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string): Promise<void> {
   if (!supabase) return;
