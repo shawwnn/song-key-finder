@@ -254,14 +254,28 @@ export async function saveWeeklySetlistRosterMember(input: {
   memberId?: string;
   displayName: string;
   authUserId?: string;
+  authEmail?: string;
 }): Promise<void> {
   if (!supabase) return;
-  const { error } = await supabase.rpc("admin_save_setlist_roster_member", {
-    p_team_id: input.teamId,
-    p_member_id: input.memberId ?? null,
-    p_display_name: input.displayName,
-    p_auth_user_id: input.authUserId ?? null,
-  });
+  const authEmail = input.authEmail?.trim();
+  const { error } = await supabase.rpc(
+    authEmail
+      ? "admin_save_setlist_roster_member_by_email"
+      : "admin_save_setlist_roster_member",
+    authEmail
+      ? {
+          p_team_id: input.teamId,
+          p_member_id: input.memberId ?? null,
+          p_display_name: input.displayName,
+          p_auth_email: authEmail,
+        }
+      : {
+          p_team_id: input.teamId,
+          p_member_id: input.memberId ?? null,
+          p_display_name: input.displayName,
+          p_auth_user_id: input.authUserId ?? null,
+        },
+  );
   if (error) throw new Error("Roster member could not be saved.");
 }
 
