@@ -121,6 +121,10 @@ required to pass this pilot.
 
 ### Priority 2 phases — add team-wide recency
 
+**P2.1 identity rule:** the stable `songs.id` is the team-wide identity. Exact-title reuse can find an existing catalog
+row, but translations, covers, medleys, and alternate versions remain separate until Shawn intentionally assigns them
+the same catalog identity. No fuzzy title matching is used.
+
 | Phase | Scope | Done when |
 | --- | --- | --- |
 | P2.1 | Define rules for translations, covers, medleys, and versions. | Shawn approves song identity grouping. |
