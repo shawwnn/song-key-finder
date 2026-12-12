@@ -111,6 +111,27 @@ export async function readTeamRepertoire(
   );
 }
 
+export async function readTeamSongRecency(teamId: string): Promise<
+  {
+    songId: string;
+    title: string;
+    lastPerformedOn: string | null;
+    timesPerformed: number;
+  }[]
+> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("admin_read_team_song_recency", {
+    p_team_id: teamId,
+  });
+  if (error) throw new Error("Team song recency could not be loaded.");
+  return (data ?? []).map((row) => ({
+    songId: row.song_id,
+    title: row.title,
+    lastPerformedOn: row.last_performed_on,
+    timesPerformed: row.times_performed,
+  }));
+}
+
 export async function setTeamRepertoireMembership(
   teamId: string,
   songId: string,
