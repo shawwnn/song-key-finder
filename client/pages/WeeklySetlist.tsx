@@ -165,11 +165,20 @@ function RecencyBulletin({ member }: { member: { id: string; name: string } }) {
       .then(setSongs)
       .catch(() => setStatus("Recency unavailable."));
   }, [member.id]);
+  const oldestFirst = [...songs].sort((left, right) =>
+    left.lastPerformedOn.localeCompare(right.lastPerformedOn),
+  );
   // prettier-ignore
   return (<Card className="mt-4 p-4"><h2 className="font-semibold">Song recency · {member.name}</h2>
-    {songs.length ? <ol className="mt-2 space-y-1 text-sm">{songs.map((song) => <li key={song.songId}>
-      {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
-    </li>)}</ol> : <p className="mt-2 text-sm text-muted-foreground">{status || "No past performances recorded."}</p>}
+    {oldestFirst.length ? (
+      <><p className="mt-2 text-sm text-muted-foreground">Longest gap first</p>
+        <ol className="mt-2 space-y-1 text-sm">{oldestFirst.map((song) => <li key={song.songId}>
+          {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
+        </li>)}</ol>
+      </>
+    ) : <p className="mt-2 text-sm text-muted-foreground">
+      {status || "No past performances recorded."}
+    </p>}
   </Card>);
 }
 
