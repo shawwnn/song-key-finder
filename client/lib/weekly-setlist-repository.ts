@@ -150,10 +150,12 @@ export async function listWeeklySetlistCorrectionMembers(
     },
   );
   if (error) throw new Error("Singer choices could not be loaded.");
-  return (data ?? []).map((row: { user_id: string; display_name: string }) => ({
-    id: row.user_id,
-    name: row.display_name,
-  }));
+  return (data ?? []).map(
+    (row: { member_id: string; display_name: string }) => ({
+      id: row.member_id,
+      name: row.display_name,
+    }),
+  );
 }
 
 export async function applyWeeklySetlistIdentityCorrection(input: {
