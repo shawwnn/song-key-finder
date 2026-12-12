@@ -332,6 +332,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Hosted setlist schema rollout | `2026-12-12` | Applied the 19 ordered setlist migrations through `202612120013`; verified seven tables and the hosted admin assignment function. No pilot rows were inserted. |
 | Hosted pilot seed and assignment check | `2026-12-12` | Created `SongKeyFinder Pilot Team`, the `2026-12-20` empty setlist, and Myra, Rafonzel, Ronald, and Maizel; read the setlist in the app and reversibly saved then cleared two leader assignments. |
 | Signed-out setlist fallback | `e899c68` | Signed-out visitors keep the sample week without querying protected setlists; full Vitest (110 tests), typecheck, and diff checks passed. |
+| Hosted song-entry smoke test | `2026-12-12` | Shawn saved a temporary sample title into Praise 1, saw it render with `Key pending`, then removed it; verification returned zero remaining test rows. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
