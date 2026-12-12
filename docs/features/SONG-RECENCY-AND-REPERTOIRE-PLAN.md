@@ -34,19 +34,20 @@ completed the local setlist foundation and admin correction action on branch `do
 - Admin recency read model returns each song’s latest past service date and performance count, excluding future dates.
 - Typed repository wrapper maps the recency read model into UI-safe song, date, and count fields.
 - Read-only recency bulletin shows each saved-week leader’s latest performed date and count.
+- Oldest-first recency view orders recorded songs by longest gap and keeps the no-history state visible.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
 
 ### Still missing
 
-- Non-admin personal self-scope and oldest-first repertoire planning remain; no pilot credentials or hosted rows were created.
+- Repertoire candidates with no history and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
-- Milestone 2: complete oldest-first repertoire planning and personal recency self-scope.
+- Milestone 2: add no-history repertoire candidates and personal recency self-scope.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add oldest-first repertoire planning and decide non-admin personal self-scope.
+**Next gate:** define the repertoire source for songs with no history and decide non-admin personal self-scope.
 Keep each phase under 50 changed code lines and
 do not apply migrations to hosted Supabase without separate approval.
 
@@ -127,8 +128,8 @@ behavior into smaller slices and verify each slice before committing it.
 - **Show personal recency.** Draft the calculation and the display as separate phases. Verify that the sample song
   appears for the correct singer and Sunday, including after a correction. Entries for future services, canceled
   services, and open slots stay out of the history.
-- **Plan repertoire resurfacing.** Add an oldest-first view that identifies songs with the longest gap since their last
-  performance, while keeping songs with no history visibly distinct.
+- **Plan repertoire resurfacing.** Add a repertoire source so songs with no performance history can appear distinctly
+  beside the oldest recorded songs.
 
 ## Gate verification record
 
@@ -172,6 +173,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Personal recency read model | `d435465` | PGlite returned latest date and counts, excluded a future service, and ordered newest first. |
 | Personal recency repository read | `e370f4c` | Typecheck, formatting, and the 31-line typed repository slice passed. |
 | Personal recency bulletin | `d55a421` | Typecheck, formatting, focused setlist UI test, and saved-week bulletin test passed. |
+| Oldest-first recency view | `49402e6` | Typecheck, formatting, existing UI test, and focused longest-gap ordering test passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
