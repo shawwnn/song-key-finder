@@ -8,29 +8,56 @@ import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatSetlistMessage } from "@/lib/setlist-message";
 import {
   applyWeeklySetlistCorrection,
+  applyWeeklySetlistIdentityCorrection,
+  listWeeklySetlistCorrectionMembers,
+  listWeeklySetlistCorrectionSongs,
   readWeeklySetlist,
   saveWeeklySetlistItem,
   updateWeeklySetlistItem,
 } from "@/lib/weekly-setlist-repository";
 
 const sections = ["praise", "worship"] as const;
-type CorrectionField = "key" | "youtube_url";
+type CorrectionField = "song" | "singer" | "key" | "youtube_url";
 
 function CorrectionForm({ setlistId }: { setlistId: string }) {
   const [status, setStatus] = useState("");
+  const [field, setField] = useState<CorrectionField>("key");
+  const [songs, setSongs] = useState<{ id: string; title: string }[]>([]);
+  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    void Promise.all([
+      listWeeklySetlistCorrectionSongs(),
+      listWeeklySetlistCorrectionMembers(setlistId),
+    ]).then(([songChoices, memberChoices]) => {
+      setSongs(songChoices);
+      setMembers(memberChoices);
+    });
+  }, [setlistId]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     try {
-      await applyWeeklySetlistCorrection({
+      const replacement = event.currentTarget.elements.namedItem(
+        "nextId",
+      ) as HTMLSelectElement | null;
+      const nextValue =
+        replacement?.selectedOptions[0]?.textContent?.trim() ??
+        String(data.get("next") ?? "").trim();
+      const common = {
         setlistId,
         section: String(data.get("section")) as (typeof sections)[number],
         position: Number(data.get("position")) as 1 | 2,
-        field: String(data.get("field")) as CorrectionField,
         previousValue: String(data.get("previous") ?? "").trim() || undefined,
-        nextValue: String(data.get("next") ?? "").trim(),
+        nextValue,
         note: String(data.get("note") ?? "").trim() || undefined,
-      });
+      };
+      if (field === "song" || field === "singer")
+        await applyWeeklySetlistIdentityCorrection({
+          ...common,
+          field,
+          nextId: replacement?.value ?? "",
+        });
+      else await applyWeeklySetlistCorrection({ ...common, field });
       setStatus("Correction applied.");
     } catch {
       setStatus("Could not apply correction.");
@@ -45,11 +72,19 @@ function CorrectionForm({ setlistId }: { setlistId: string }) {
     <select name="position" aria-label="Correction slot" defaultValue="1">
       <option value="1">Slot 1</option><option value="2">Slot 2</option>
     </select>
-    <select name="field" aria-label="Correction field" defaultValue="key">
+    <select name="field" aria-label="Field" value={field} onChange={e => setField(e.target.value as CorrectionField)}>
+      <option value="song">Song</option><option value="singer">Singer</option>
       <option value="key">Key</option><option value="youtube_url">YouTube link</option>
     </select>
     <Input name="previous" aria-label="Previous value" placeholder="Previous value" />
-    <Input name="next" aria-label="New value" placeholder="New value" required />
+    {field === "song" || field === "singer" ? (
+      <select name="nextId" aria-label="Replacement identity" required>
+        <option value="">Choose replacement</option>
+        {field === "song"
+          ? songs.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)
+          : members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+      </select>
+    ) : <Input name="next" aria-label="New value" placeholder="New value" required />}
     <Input name="note" aria-label="Correction note" placeholder="Optional note" />
     <Button type="submit">Apply correction</Button>
     <p role="status" className="text-sm text-muted-foreground">{status}</p>
