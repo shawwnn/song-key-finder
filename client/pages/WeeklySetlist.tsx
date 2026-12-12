@@ -135,7 +135,7 @@ function RosterForm({
         teamId,
         memberId,
         displayName: String(data.get("displayName") ?? "").trim(),
-        authUserId: String(data.get("authUserId") ?? "").trim() || undefined,
+        authEmail: String(data.get("authEmail") ?? "").trim() || undefined,
       });
       setStatus("Roster saved.");
       void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers);
@@ -153,7 +153,7 @@ function RosterForm({
       ))}
     </select>
     <Input name="displayName" aria-label="Roster name" placeholder="True name" required />
-    <Input name="authUserId" aria-label="Auth user ID" placeholder="Optional real account ID" />
+    <Input name="authEmail" aria-label="Approved account email" placeholder="Optional approved account email" />
     <Button type="submit">Save roster member</Button>
     <p role="status" className="text-sm text-muted-foreground">{status}</p>
   </form>);
