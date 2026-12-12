@@ -4,18 +4,21 @@ import { useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
+import { useApiReadiness, warmApi } from "@/lib/api-readiness";
 
 export function AuthControl() {
   const { status, user, signInWithGoogle, signOut } = useAuth();
   const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const apiReadiness = useApiReadiness();
 
   const returnPath = `${location.pathname}${location.search}${location.hash}`;
 
   async function handleSignIn() {
     setIsSubmitting(true);
     setError(null);
+    void warmApi();
     const result = await signInWithGoogle(returnPath);
     if (result.error) {
       setError(result.error);
@@ -47,6 +50,7 @@ export function AuthControl() {
   }
 
   const signedIn = status === "signedIn";
+  const preparingSignIn = !signedIn && apiReadiness === "warming";
 
   return (
     <div
@@ -72,7 +76,7 @@ export function AuthControl() {
         variant={signedIn ? "ghost" : "secondary"}
         size="sm"
         className="shrink-0 px-2 sm:px-3.5"
-        disabled={isSubmitting}
+        disabled={isSubmitting || preparingSignIn}
         onClick={signedIn ? handleSignOut : handleSignIn}
       >
         {signedIn ? (
@@ -80,7 +84,9 @@ export function AuthControl() {
         ) : (
           <LogIn aria-hidden="true" />
         )}
-        {isSubmitting
+        {preparingSignIn
+          ? "Preparing sign-in…"
+          : isSubmitting
           ? signedIn
             ? "Signing out…"
             : "Signing in…"

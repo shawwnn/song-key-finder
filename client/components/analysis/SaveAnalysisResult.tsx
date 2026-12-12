@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
+import { useApiReadiness, warmApi } from "@/lib/api-readiness";
 import {
   Dialog,
   DialogContent,
@@ -54,6 +55,7 @@ export function SaveAnalysisResult({
   onSaved,
 }: SaveAnalysisResultProps) {
   const { status, user, signInWithGoogle } = useAuth();
+  const apiReadiness = useApiReadiness();
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(restored);
   const [title, setTitle] = useState("");
@@ -98,6 +100,7 @@ export function SaveAnalysisResult({
       return;
     }
 
+    void warmApi();
     const action = await signInWithGoogle("/analyze");
     if (action.error) {
       clearPendingSavedSong();
@@ -197,9 +200,13 @@ export function SaveAnalysisResult({
           variant="secondary"
           size="lg"
           onClick={() => void beginSave()}
-          disabled={status === "loading"}
+          disabled={status === "loading" || apiReadiness === "warming"}
         >
-          {status === "loading" ? "Checking saved library…" : "Save key"}
+          {status === "loading"
+            ? "Checking saved library…"
+            : apiReadiness === "warming"
+              ? "Preparing sign-in…"
+              : "Save key"}
         </Button>
         {feedback ? (
           <p role="status" className="mt-3 text-sm text-muted-foreground">

@@ -42,7 +42,7 @@ export default function Index() {
             Personal music-analysis prototype
           </p>
           <h1 className="font-display text-5xl font-semibold leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-            Find the musical key of a song.
+            Catch up on this week&apos;s bulletin.
           </h1>
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             Paste a link to a supported YouTube video to see its key and mode, a

@@ -11,7 +11,9 @@ import {
 } from "react";
 
 import { supabase } from "@/lib/supabase";
+import { apiUrl } from "@/lib/api-url";
 import type { AuthAccessResponse } from "@shared/api";
+import { buildAuthRedirectUrl } from "./auth-redirect";
 
 export type AuthStatus = "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied";
 
@@ -79,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setAuthState({ status: "loading", user: null, isAdmin: false });
       try {
-        const response = await fetch("/api/auth/access", {
+        const response = await fetch(apiUrl("/api/auth/access"), {
           headers: { authorization: `Bearer ${session.access_token}` },
         });
         const access = (await response.json()) as AuthAccessResponse;
@@ -137,7 +139,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signInWithGoogle(returnPath = "/saved-songs") {
         if (!supabase) return { error: "Google sign-in is not configured yet." };
         deniedSession.current = false;
-        const redirectTo = new URL(returnPath, window.location.origin).toString();
+        const redirectTo = buildAuthRedirectUrl(
+          returnPath,
+          window.location.origin,
+        );
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
           options: {
