@@ -41,6 +41,7 @@ completed the local setlist foundation and admin correction action on branch `do
 - Admin-only repertoire RPC adds or removes team memberships by stable IDs; non-admin writes remain denied.
 - Typed admin repertoire wrapper sends stable IDs and add/remove intent to the protected RPC.
 - Admin-only repertoire form lets Shawn add or remove catalog songs from the official team repertoire.
+- Standalone `/song-recency` page lets Shawn select a roster singer and review longest-gap history.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
@@ -50,10 +51,10 @@ completed the local setlist foundation and admin correction action on branch `do
 - Standalone history bulletin and non-admin personal self-scope remain; no pilot credentials or hosted rows were created.
 - Final write permissions: song leaders’ submissions, Shawn’s correction action, and later Pastora access.
 - Proper team-member display names; the current read gate uses “Assigned leader” when only an auth ID is available.
-- Milestone 2: add no-history repertoire candidates and personal recency self-scope.
+- Milestone 2: decide whether personal recency should remain admin-only or gain leader self-scope.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** add a standalone history bulletin; keep non-admin personal self-scope deferred.
+**Next gate:** decide whether to keep the pilot admin-only or approve non-admin personal self-scope.
 Keep each phase under 50 changed code lines and
 do not apply migrations to hosted Supabase without separate approval.
 
@@ -131,7 +132,7 @@ behavior into smaller slices and verify each slice before committing it.
 | 2C. Longest gap | Order recorded songs oldest first. | Done locally. |
 | 2D. Repertoire merge | Add official songs and label never-performed songs. | Done locally. |
 | 2E. Admin maintenance | Let Shawn add or remove official repertoire songs. | Done locally. |
-| 2F. Standalone history | Give Shawn one page to review a selected singer’s full history. | Next. |
+| 2F. Standalone history | Give Shawn one page to review a selected singer’s full history. | Done locally. |
 | 2G. Personal self-scope | Decide whether non-admin leaders can view their own history. | Deferred until approval. |
 
 ### What the later gates must prove
@@ -198,6 +199,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Admin repertoire maintenance | `40df27f` | PGlite retained an admin insert and rejected a non-admin write; migration stayed at 24 lines. |
 | Admin repertoire repository wrapper | `1842163` | Typecheck, formatting, and the focused RPC payload contract test passed in 30 changed lines. |
 | Admin repertoire form | `7d2a4f2` | Typecheck, formatting, existing setlist UI test, and focused add/remove form test passed at 50 changed lines. |
+| Standalone song recency | `f6cc094` | Typecheck, page formatting, existing setlist UI test, and focused singer-history ordering test passed at 46 changed lines. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
