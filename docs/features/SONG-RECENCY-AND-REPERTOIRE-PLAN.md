@@ -46,7 +46,7 @@ completed the local setlist foundation and admin correction action on branch `do
 - Admin roster form accepts an optional approved account email; the protected database function resolves the real Auth ID.
 - Admin-only leader assignment panel lets Shawn assign Praise and Worship leaders by roster name, including open slots.
 - Local team-wide recency read model, repository wrapper, and oldest-first card now use the official team repertoire;
-  migration `202612130001` has not been applied to hosted Supabase.
+  migration `202612130001` is now applied to hosted Supabase and its authenticated function access was verified.
 - Local access allowlist now includes Rafonzel (“Rara”) at `varafonzel@gmail.com` and Ronald (“Kiro”) at
   `ronaldtardaguila@gmail.com`; the runtime allowlist remains the operational source of truth.
 - Key and YouTube-link persistence for existing saved setlist items.
@@ -413,7 +413,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Signed-out setlist fallback | `e899c68` | Signed-out visitors keep the sample week without querying protected setlists; full Vitest (110 tests), typecheck, and diff checks passed. |
 | Hosted song-entry smoke test | `2026-12-12` | Shawn saved a temporary sample title into Praise 1, saw it render with `Key pending`, then removed it; verification returned zero remaining test rows. |
 | Team song identity rule | `d236b5c` | Stable catalog IDs are the identity; no fuzzy grouping is used. |
-| Team recency read model | `66f29bd` | Local SQL read model; not applied to hosted Supabase. |
+| Team recency read model | `66f29bd` | Local SQL read model; hosted migration applied and function access verified on 2026-12-13. |
 | Team recency repository | `cb60060`, `505a34a` | Typed wrapper and contract test passed. |
 | Team recency page | `5e72801`, `94e9cb0`, `4eb56fa` | Card, wiring, ordering test, typecheck, and 112 tests passed. |
 
