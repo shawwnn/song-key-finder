@@ -109,6 +109,20 @@ export async function readTeamRepertoire(
   );
 }
 
+export async function setTeamRepertoireMembership(
+  teamId: string,
+  songId: string,
+  include: boolean,
+): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc("admin_set_team_repertoire", {
+    p_team_id: teamId,
+    p_song_id: songId,
+    p_include: include,
+  });
+  if (error) throw new Error("Team repertoire could not be saved.");
+}
+
 // prettier-ignore
 export async function saveWeeklySetlistItem(setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string): Promise<void> {
   if (!supabase) return;
