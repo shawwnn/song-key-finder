@@ -43,6 +43,7 @@ completed the local setlist foundation and admin correction action on branch `do
 - Admin-only repertoire form lets Shawn add or remove catalog songs from the official team repertoire.
 - Standalone `/song-recency` page lets Shawn select a roster singer and review longest-gap history.
 - Linked songleaders can view only their own history; admins can view any singer, while account-less members remain admin-only.
+- Admin roster form accepts an optional real Auth user ID for later account linking.
 - Key and YouTube-link persistence for existing saved setlist items.
 - Local typecheck, focused Vitest checks, formatting checks, and line-budget checks.
 - Hosted Supabase has not been migrated or changed.
@@ -55,7 +56,7 @@ completed the local setlist foundation and admin correction action on branch `do
 - Milestone 2: decide whether personal recency should remain admin-only or gain leader self-scope.
 - Later scope: team-wide recency, Pastora assignment tools, reminders, email notifications, and hosted rollout approval.
 
-**Next gate:** verify linked songleader access and wait for real Rara/Kiro accounts before expanding the pilot.
+**Next gate:** supply real Rara/Kiro account IDs and verify access before expanding the pilot; do not create dummy credentials.
 Keep each phase under 50 changed code lines and
 do not apply migrations to hosted Supabase without separate approval.
 
@@ -135,7 +136,7 @@ behavior into smaller slices and verify each slice before committing it.
 | 2E. Admin maintenance | Let Shawn add or remove official repertoire songs. | Done locally. |
 | 2F. Standalone history | Give Shawn one page to review a selected singer’s full history. | Done locally. |
 | 2G. Personal self-scope | Let linked songleaders view only their own history; keep admin all-singer access. | Done for linked accounts. |
-| 2H. Account linking | Link Rara and Kiro after real accounts are supplied; do not create dummy credentials. | Waiting for real accounts. |
+| 2H. Account linking | Prepare the admin link field; link Rara and Kiro after real accounts are supplied. | Preparation done; waiting for real accounts. |
 
 ### What the later gates must prove
 
@@ -203,6 +204,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Admin repertoire form | `7d2a4f2` | Typecheck, formatting, existing setlist UI test, and focused add/remove form test passed at 50 changed lines. |
 | Standalone song recency | `f6cc094` | Typecheck, page formatting, existing setlist UI test, and focused singer-history ordering test passed at 46 changed lines. |
 | Songleader personal self-scope | `5d5fa3e` | PGlite verified admin 1/self 1/other 0; focused self-scope UI test, typecheck, and formatting passed at 45 changed lines. |
+| Account-link preparation | `4c80836` | Focused roster payload test, existing setlist UI test, typecheck, and formatting passed. |
 
 The [weekly setlist migration](../../supabase/migrations/202612100002_create_weekly_setlists.sql) was checked for
 partial lineups, optional keys and links, slot uniqueness, valid sections, foreign keys, and blocked client access.
