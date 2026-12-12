@@ -130,6 +130,33 @@ export async function listWeeklySetlistCorrectionMembers(
   }));
 }
 
+export async function applyWeeklySetlistIdentityCorrection(input: {
+  setlistId: string;
+  section: "praise" | "worship";
+  position: 1 | 2;
+  field: "song" | "singer";
+  previousValue?: string;
+  nextValue: string;
+  nextId: string;
+  note?: string;
+}): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc(
+    "admin_apply_setlist_identity_correction",
+    {
+      p_setlist_id: input.setlistId,
+      p_section: input.section,
+      p_position: input.position,
+      p_field: input.field,
+      p_previous_value: input.previousValue ?? null,
+      p_next_value: input.nextValue,
+      p_next_id: input.nextId,
+      p_note: input.note ?? null,
+    },
+  );
+  if (error) throw new Error("Identity correction could not be applied.");
+}
+
 export async function recordWeeklySetlistChange(input: {
   setlistId: string;
   itemId?: string;
