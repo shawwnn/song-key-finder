@@ -44,6 +44,7 @@ completed the local setlist foundation and admin correction action on branch `do
 - Standalone `/song-recency` page lets Shawn select a roster singer and review longest-gap history.
 - Linked songleaders can view only their own history; admins can view any singer, while account-less members remain admin-only.
 - Admin roster form accepts an optional approved account email; the protected database function resolves the real Auth ID.
+- Admin-only leader assignment panel lets Shawn assign Praise and Worship leaders by roster name, including open slots.
 - Local access allowlist now includes Rafonzel (“Rara”) at `varafonzel@gmail.com` and Ronald (“Kiro”) at
   `ronaldtardaguila@gmail.com`; the runtime allowlist remains the operational source of truth.
 - Key and YouTube-link persistence for existing saved setlist items.
@@ -119,14 +120,14 @@ Pilot instructions are in [SONG-RECENCY-PILOT-RUNBOOK.md](./SONG-RECENCY-PILOT-R
 
 **Phases:**
 
-1. Observe the real pilot and list the exact assignment and approval delays.
+1. Use Shawn’s admin assignment path during the pilot and list the exact assignment and approval delays.
 2. Define Pastora’s role, permissions, assignment status, and approval status.
 3. Add a Pastora view for missing assignments and waiting approvals.
 4. Keep Messenger as a supported handoff until the app workflow is trusted.
 
 **Done when:** Pastora can reduce repeated Messenger follow-ups without losing the original approval record.
 
-**Current state:** future scope; no Pastora access has been added.
+**Current state:** Shawn’s admin assignment path is ready; Pastora access and approval states remain future scope.
 
 ### Main topic 5 — Repertoire and team-wide rotation
 
@@ -320,6 +321,7 @@ behavior into smaller slices and verify each slice before committing it.
 | Songleader personal self-scope | `5d5fa3e` | PGlite verified admin 1/self 1/other 0; focused self-scope UI test, typecheck, and formatting passed at 45 changed lines. |
 | Songleader self-scope regression | `a67937f` | Non-admin UI test loads only the signed-in leader ID; typecheck and focused Vitest passed in 26 changed lines. |
 | Post-service correction contracts | `95a01e5` | Key and singer corrections send the exact slot, before/after values, replacement ID, and note; focused Vitest and typecheck passed in 39 changed lines. |
+| Admin leader assignment | `1eda19e`, `89b1eab`, `3bca2d0` | Roster-scoped assignment RPC, repository contract test, admin panel, existing UI test, and typecheck passed. |
 | Account-link preparation | `4c80836` | Focused roster payload test, existing setlist UI test, typecheck, and formatting passed. |
 | Roster email linking | `0222971`, `f67645a`, `91de038` | Protected email resolver, repository contract test, UI test, and typecheck passed. Hosted Supabase was not changed. |
 | Pilot runbook | `28fa17f`, `a67937f` | Full Vitest (107 tests), typecheck, and diff checks passed; real execution awaits the two first sign-ins. |
