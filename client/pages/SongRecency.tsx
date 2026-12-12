@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { Card } from "@/components/ui/card";
+import { TeamRecencyCard } from "@/components/weekly-setlist/TeamRecencyCard";
 import {
   listWeeklySetlistCorrectionMembers,
   readPersonalSongRecency,
@@ -12,16 +13,17 @@ export default function SongRecency() {
   const { isAdmin, user } = useAuth();
   const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
   const [memberId, setMemberId] = useState("");
+  const [teamId, setTeamId] = useState("");
   const [songs, setSongs] = useState<Awaited<ReturnType<typeof readPersonalSongRecency>>>([]);
   const [status, setStatus] = useState("");
   useEffect(() => {
-    if (!isAdmin) {
-      setMemberId(user?.id ?? "");
-      return;
-    }
     void readWeeklySetlist()
-      .then((setlist) => setlist?.id ? listWeeklySetlistCorrectionMembers(setlist.id) : [])
-      .then((next) => { setMembers(next); setMemberId(next[0]?.id ?? ""); })
+      .then((setlist) => {
+        setTeamId(setlist?.teamId ?? "");
+        if (!isAdmin) { setMemberId(user?.id ?? ""); return []; }
+        return setlist?.id ? listWeeklySetlistCorrectionMembers(setlist.id) : [];
+      })
+      .then((next) => { if (isAdmin) { setMembers(next); setMemberId(next[0]?.id ?? ""); } })
       .catch(() => setStatus("Could not load singers."));
   }, [isAdmin, user?.id]);
   useEffect(() => {
@@ -42,6 +44,6 @@ export default function SongRecency() {
       {oldestFirst.length ? <ol className="space-y-1 text-sm">{oldestFirst.map((song) => <li key={song.songId}>
         {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
       </li>)}</ol> : <p className="text-sm text-muted-foreground">{status || "No past performances recorded."}</p>}
-    </Card>
+    </Card><TeamRecencyCard teamId={teamId} />
   </main>);
 }
