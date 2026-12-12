@@ -3,8 +3,10 @@ import { supabase } from "@/lib/supabase";
 
 export function fromWeeklySetlistRow(row: any): WeeklySetlist {
   // prettier-ignore
-  const section = (name: "praise" | "worship", leaderId: string | null) => ({
-    leader: leaderId ? { id: leaderId, name: "Assigned leader" } : null,
+  const section = (name: "praise" | "worship", leaderId: string | null, member: any) => ({
+    leader: member?.id
+      ? { id: member.id, name: member.display_name }
+      : leaderId ? { id: leaderId, name: "Assigned leader" } : null,
     slots: [1, 2].map((position) => {
       const item = row.setlist_items?.find((entry: any) => entry.section === name && entry.position === position);
       return item?.song ? { songId: item.song.id, title: item.song.title,
@@ -16,8 +18,12 @@ export function fromWeeklySetlistRow(row: any): WeeklySetlist {
   return {
     id: row.id,
     serviceDate: row.service_date,
-    praise: section("praise", row.praise_leader_id),
-    worship: section("worship", row.worship_leader_id),
+    praise: section("praise", row.praise_leader_id, row.praise_leader_member),
+    worship: section(
+      "worship",
+      row.worship_leader_id,
+      row.worship_leader_member,
+    ),
   };
 }
 
@@ -213,4 +219,6 @@ export async function recordWeeklySetlistChange(input: {
 
 const SETLIST_SELECT =
   "id,service_date,praise_leader_id,worship_leader_id," +
+  "praise_leader_member:setlist_roster_members!setlists_praise_leader_member_id_fkey(id,display_name)," +
+  "worship_leader_member:setlist_roster_members!setlists_worship_leader_member_id_fkey(id,display_name)," +
   "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";
