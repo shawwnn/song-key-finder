@@ -17,6 +17,7 @@ export function fromWeeklySetlistRow(row: any): WeeklySetlist {
 
   return {
     id: row.id,
+    teamId: row.team_id,
     serviceDate: row.service_date,
     praise: section("praise", row.praise_leader_id, row.praise_leader_member),
     worship: section(
@@ -185,6 +186,22 @@ export async function applyWeeklySetlistIdentityCorrection(input: {
   if (error) throw new Error("Identity correction could not be applied.");
 }
 
+export async function saveWeeklySetlistRosterMember(input: {
+  teamId: string;
+  memberId?: string;
+  displayName: string;
+  authUserId?: string;
+}): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc("admin_save_setlist_roster_member", {
+    p_team_id: input.teamId,
+    p_member_id: input.memberId ?? null,
+    p_display_name: input.displayName,
+    p_auth_user_id: input.authUserId ?? null,
+  });
+  if (error) throw new Error("Roster member could not be saved.");
+}
+
 export async function recordWeeklySetlistChange(input: {
   setlistId: string;
   itemId?: string;
@@ -220,7 +237,7 @@ export async function recordWeeklySetlistChange(input: {
 }
 
 const SETLIST_SELECT =
-  "id,service_date,praise_leader_id,worship_leader_id," +
+  "id,team_id,service_date,praise_leader_id,worship_leader_id," +
   "praise_leader_member:setlist_roster_members!setlists_praise_leader_member_id_fkey(id,display_name)," +
   "worship_leader_member:setlist_roster_members!setlists_worship_leader_member_id_fkey(id,display_name)," +
   "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";

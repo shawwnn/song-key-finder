@@ -12,6 +12,7 @@ interface SetlistSection {
 
 export interface WeeklySetlist {
   id?: string;
+  teamId?: string;
   serviceDate: string;
   praise: SetlistSection;
   worship: SetlistSection;
