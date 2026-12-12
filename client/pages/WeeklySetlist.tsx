@@ -12,6 +12,7 @@ import {
   listWeeklySetlistCorrectionMembers,
   listWeeklySetlistCorrectionSongs,
   readWeeklySetlist,
+  readWeeklySetlistChanges,
   saveWeeklySetlistItem,
   updateWeeklySetlistItem,
 } from "@/lib/weekly-setlist-repository";
@@ -19,18 +20,29 @@ import {
 const sections = ["praise", "worship"] as const;
 type CorrectionField = "song" | "singer" | "key" | "youtube_url";
 
-function CorrectionForm({ setlistId }: { setlistId: string }) {
+function CorrectionForm({
+  setlistId,
+  onApplied,
+}: {
+  setlistId: string;
+  onApplied: () => void;
+}) {
   const [status, setStatus] = useState("");
   const [field, setField] = useState<CorrectionField>("key");
   const [songs, setSongs] = useState<{ id: string; title: string }[]>([]);
   const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  const [changes, setChanges] = useState<
+    Awaited<ReturnType<typeof readWeeklySetlistChanges>>
+  >([]);
   useEffect(() => {
     void Promise.all([
       listWeeklySetlistCorrectionSongs(),
       listWeeklySetlistCorrectionMembers(setlistId),
-    ]).then(([songChoices, memberChoices]) => {
+      readWeeklySetlistChanges(setlistId),
+    ]).then(([songChoices, memberChoices, history]) => {
       setSongs(songChoices);
       setMembers(memberChoices);
+      setChanges(history);
     });
   }, [setlistId]);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -59,6 +71,7 @@ function CorrectionForm({ setlistId }: { setlistId: string }) {
         });
       else await applyWeeklySetlistCorrection({ ...common, field });
       setStatus("Correction applied.");
+      void readWeeklySetlistChanges(setlistId).then(setChanges).then(onApplied);
     } catch {
       setStatus("Could not apply correction.");
     }
@@ -88,14 +101,21 @@ function CorrectionForm({ setlistId }: { setlistId: string }) {
     <Input name="note" aria-label="Correction note" placeholder="Optional note" />
     <Button type="submit">Apply correction</Button>
     <p role="status" className="text-sm text-muted-foreground">{status}</p>
+    {changes.length > 0 && <details className="text-sm"><summary>Original lineup history</summary>
+      <ul className="mt-2 space-y-1">{changes.map((change, index) => <li key={`${change.field}-${index}`}>
+        {change.field}: {change.previousValue ?? "empty"} → {change.nextValue ?? "empty"}
+      </li>)}</ul>
+    </details>}
   </form>);
 }
 
 export default function WeeklySetlist() {
   const { isAdmin } = useAuth();
   const [sample, setSample] = useState(MOCK_WEEKLY_SETLIST);
+  const refresh = () =>
+    void readWeeklySetlist().then((value) => value && setSample(value));
   // prettier-ignore
-  useEffect(() => void readWeeklySetlist().then((value) => value && setSample(value)), []);
+  useEffect(refresh, []);
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -310,7 +330,9 @@ export default function WeeklySetlist() {
       <Button className="mt-4" type="button" onClick={copySetlist}>
         Copy setlist
       </Button>
-      {isAdmin && sample.id && <CorrectionForm setlistId={sample.id} />}
+      {isAdmin && sample.id && (
+        <CorrectionForm setlistId={sample.id} onApplied={refresh} />
+      )}
       <p role="status" className="text-sm text-muted-foreground">
         {copyStatus}
       </p>

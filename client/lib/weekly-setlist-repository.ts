@@ -33,6 +33,26 @@ export async function readWeeklySetlist(): Promise<WeeklySetlist | null> {
   return data ? fromWeeklySetlistRow(data) : null;
 }
 
+export async function readWeeklySetlistChanges(
+  setlistId: string,
+): Promise<
+  { field: string; previousValue: string | null; nextValue: string | null }[]
+> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("setlist_changes")
+    .select("changed_field,previous_value,next_value")
+    .eq("setlist_id", setlistId)
+    .eq("change_kind", "correction")
+    .order("changed_at", { ascending: false });
+  if (error) throw new Error("Correction history could not be loaded.");
+  return (data ?? []).map((row) => ({
+    field: row.changed_field,
+    previousValue: row.previous_value,
+    nextValue: row.next_value,
+  }));
+}
+
 // prettier-ignore
 export async function saveWeeklySetlistItem(setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string): Promise<void> {
   if (!supabase) return;
