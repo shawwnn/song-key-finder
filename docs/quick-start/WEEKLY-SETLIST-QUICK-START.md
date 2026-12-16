@@ -18,6 +18,12 @@ Open `/weekly-setlist`.
 - **Worship** has two song slots and one main leader.
 - The service order is Praise first, then Worship.
 
+## Screen images
+
+![Weekly Setlist on a phone](./images/weekly-setlist-phone.svg)
+
+![Weekly Setlist on desktop](./images/weekly-setlist-desktop.svg)
+
 ## Phone instructions
 
 1. Open the app in your phone browser.

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="800" viewBox="0 0 375 800">
+  <title>Song Recency signed-out state on a phone</title>
+  <rect width="375" height="800" fill="#090a0f"/>
+  <text x="16" y="99" fill="#f4f4f5" font-family="Arial" font-size="16">Sign in to view song recency.</text>
+  <line x1="0" y1="603" x2="375" y2="603" stroke="#242630"/>
+  <text x="20" y="650" fill="#a0a2ad" font-family="Arial" font-size="14">
+    SongKeyFinder is a personal, noncommercial project.
+  </text>
+  <text x="20" y="674" fill="#a0a2ad" font-family="Arial" font-size="14">Designed &amp; Developed by ShawnDev</text>
+  <text x="20" y="720" fill="#a0a2ad" font-family="Arial" font-size="14">Prototype with sample data.</text>
+</svg>

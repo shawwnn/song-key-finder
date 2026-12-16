@@ -20,6 +20,15 @@ Open `/song-recency`.
 - **No history** means the song is official but has not been recorded as performed.
 - Future weekly setlists do not count as past performances.
 
+## Screen images
+
+The recency page requires an approved sign-in. These images show the safe signed-out state;
+no fake account or performance history is included.
+
+![Song Recency on a phone](./images/song-recency-phone.svg)
+
+![Song Recency on desktop](./images/song-recency-desktop.svg)
+
 ## Phone instructions
 
 1. Open the app in your phone browser.

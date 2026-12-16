@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <title>Song Recency signed-out state on desktop</title>
+  <rect width="1440" height="900" fill="#090a0f"/>
+  <text x="16" y="99" fill="#f4f4f5" font-family="Arial" font-size="16">Sign in to view song recency.</text>
+  <line x1="0" y1="899" x2="1440" y2="899" stroke="#242630"/>
+</svg>
