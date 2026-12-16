@@ -31,7 +31,7 @@ const teamLinks = [
 ] as const;
 
 const adminLink = {
-  to: "/admin/saved-songs",
+  to: "/admin",
   label: "Admin",
   Icon: ShieldCheck,
 } as const;
