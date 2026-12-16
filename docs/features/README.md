@@ -17,6 +17,10 @@
 ## Proposed features
 
 - [Track Song Recency and Plan Your Repertoire](./SONG-RECENCY-AND-REPERTOIRE-PLAN.md) — phased discussion draft for weekly setlists, personal song recency, and future email notifications.
+- [Weekly Setlist Quick Start](../quick-start/WEEKLY-SETLIST-QUICK-START.md)
+  Beginner guide for recording and sharing a weekly list.
+- [Song Recency Quick Start](../quick-start/SONG-RECENCY-QUICK-START.md)
+  Beginner guide for reviewing personal and team history.
 
 ## Historical planning and review
 
