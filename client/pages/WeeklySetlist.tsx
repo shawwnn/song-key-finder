@@ -26,7 +26,7 @@ import {
 const sections = ["praise", "worship"] as const;
 type CorrectionField = "song" | "singer" | "key" | "youtube_url";
 
-function CorrectionForm({
+export function CorrectionForm({
   setlistId,
   onApplied,
 }: {
@@ -115,7 +115,7 @@ function CorrectionForm({
   </form>);
 }
 
-function RosterForm({
+export function RosterForm({
   teamId,
   setlistId,
 }: {
@@ -124,10 +124,7 @@ function RosterForm({
 }) {
   const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
   const [status, setStatus] = useState("");
-  useEffect(
-    () => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers),
-    [setlistId],
-  );
+  useEffect(() => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers), [setlistId]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -161,7 +158,7 @@ function RosterForm({
   </form>);
 }
 
-function LeaderAssignmentForm({
+export function LeaderAssignmentForm({
   setlistId,
   currentPraise,
   currentWorship,
@@ -176,7 +173,10 @@ function LeaderAssignmentForm({
   const [praise, setPraise] = useState(currentPraise ?? "");
   const [worship, setWorship] = useState(currentWorship ?? "");
   const [status, setStatus] = useState("");
-  useEffect(() => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers), [setlistId]);
+  useEffect(
+    () => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers),
+    [setlistId],
+  );
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
@@ -492,30 +492,6 @@ export default function WeeklySetlist() {
           Copy setlist
         </Button>
       </div>
-      {isAdmin && sample.id && (
-        <CorrectionForm setlistId={sample.id} onApplied={refresh} />
-      )}
-      {isAdmin && sample.id && sample.teamId && (
-        <RosterForm teamId={sample.teamId} setlistId={sample.id} />
-      )}
-      {isAdmin && sample.id && (
-        <LeaderAssignmentForm
-          setlistId={sample.id}
-          currentPraise={sample.praise.leader?.id}
-          currentWorship={sample.worship.leader?.id}
-          onAssigned={refresh}
-        />
-      )}
-      {isAdmin && sample.id && sample.teamId && (
-        <RepertoireForm teamId={sample.teamId} />
-      )}
-      {leaders.map((member) => (
-        <RecencyBulletin
-          key={member.id}
-          member={member}
-          teamId={sample.teamId}
-        />
-      ))}
       <p role="status" className="text-sm text-muted-foreground">
         {copyStatus}
       </p>
