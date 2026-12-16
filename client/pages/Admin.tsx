@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
+import AdminSetlistTools from "@/components/weekly-setlist/AdminSetlistTools";
+import { readWeeklySetlist } from "@/lib/weekly-setlist-repository";
 
 const tools = [
   [
@@ -25,6 +28,9 @@ const tools = [
 
 export default function Admin() {
   const { status, isAdmin } = useAuth();
+  const [setlist, setSetlist] =
+    useState<Awaited<ReturnType<typeof readWeeklySetlist>>>(null);
+  useEffect(() => void readWeeklySetlist().then(setSetlist), []);
   if (status === "signedOut")
     return (
       <section className="mx-auto max-w-3xl px-5 py-16">
@@ -59,6 +65,16 @@ export default function Admin() {
       <Link className="text-sm text-primary underline" to="/admin/saved-songs">
         Saved-song administration
       </Link>
+      {setlist?.id && setlist.teamId ? (
+        <AdminSetlistTools
+          setlist={setlist}
+          onRefresh={() => void readWeeklySetlist().then(setSetlist)}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Open a saved weekly setlist before managing its admin tools.
+        </p>
+      )}
     </section>
   );
 }
