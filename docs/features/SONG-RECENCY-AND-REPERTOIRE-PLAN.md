@@ -2,6 +2,57 @@
 
 Discussion draft based on `origin/main` at `d727aa0`.
 
+## Revised product plan: one simple weekly entry
+
+The user-facing workflow is being simplified around one question: **what are we singing this week?** The app should
+save one real weekly setlist in Supabase and reveal details only when they are useful.
+
+### The progression the user sees
+
+1. **Start a week** — create or open the setlist for the service date. The app supplies the date by default.
+2. **Choose leaders** — choose a Praise leader and a Worship leader, or leave either section open.
+3. **Add songs** — enter the approved songs in the four available slots. Song title is the only required song field.
+4. **Add details, if known** — optionally add the playing key and a YouTube reference for each song.
+5. **Copy the setlist** — copy the finished list to Messenger. Messenger remains the manual communication channel.
+6. **After Sunday, if needed** — an admin records what actually changed. This is a separate correction action, not part
+   of normal weekly planning.
+
+The normal page must not show roster management, repertoire management, correction history, stable IDs, or other
+administrative fields. Those belong in a separate admin/setup area. Song Recency is primarily read-only: it shows team
+history and personal history; only an admin needs a singer selector.
+
+### What is saved for each week
+
+- One `setlists` record: team, service date, and the two section leaders.
+- Up to four `setlist_items`: section, slot, song, optional key, and optional YouTube reference.
+- Optional `setlist_changes`: the original value, the correction, who made it, and an optional note.
+
+The local sample week is only a signed-out/demo fallback. An authenticated user must create or open a real Supabase
+week entry before planning. The app should never make a sample look like saved production data.
+
+### Revised implementation order
+
+| Phase | User outcome | Completion check |
+| --- | --- | --- |
+| W1. Start a week | A user can create or open the current week in Supabase. | Reloading shows the same saved week; no sample is used for authenticated planning. |
+| W2. Progressive planning | Leaders and songs appear in separate, short steps. | The first screen does not show key, link, correction, roster, or repertoire fields. |
+| W3. Optional details | Key and YouTube reference can be added after a song exists. | Skipping either detail still produces a valid setlist. |
+| W4. Copy and handoff | The saved week becomes a Messenger-ready message. | Copy includes only entered songs and available details, in Praise-then-Worship order. |
+| W5. Sunday correction | Admin can record actual song or singer changes later. | Original plan remains visible and corrected history is auditable. |
+| W6. Recency | The team can choose songs using past performance history. | Recency is read-only, oldest-first, and excludes future weeks. |
+
+### Revised acceptance criteria
+
+- A user can complete a basic week by entering only leaders and song titles.
+- Key and YouTube link are optional and are not shown as required fields.
+- Each week is a distinct Supabase entry identified by its service date and team.
+- Returning to the app loads the saved week rather than resetting to a sample.
+- Admin/setup actions are hidden from the normal planning flow.
+- Recency helps choose songs but does not require data entry.
+
+This revised sequence supersedes the earlier “show all planning and admin controls together” direction while retaining
+the existing setlist, correction, repertoire, roster, and recency data model.
+
 ## Current implementation status
 
 As of 2026-12-12, the whole feature is not complete. We are in Milestone 1, **Record weekly setlists**, and have
