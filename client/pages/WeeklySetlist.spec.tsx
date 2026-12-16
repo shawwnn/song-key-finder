@@ -15,10 +15,12 @@ it("fills the open slot and copies the whole setlist in service order", async ()
     "praise",
     "worship",
   ]);
-  expect(screen.getAllByRole("listitem")).toHaveLength(4);
+  const slots = screen
+    .getAllByRole("list", { name: /songs/ })
+    .flatMap((list) => within(list).getAllByRole("listitem"));
+  expect(slots).toHaveLength(4);
   expect(screen.getByText("Awaiting song")).toBeTruthy();
   expect(screen.getByText("Key pending")).toBeTruthy();
-  const slots = screen.getAllByRole("listitem");
   const values = () => slots.map((slot) => slot.textContent);
   const expected = values();
   const input = screen.getByLabelText("Awaiting song");
@@ -41,7 +43,10 @@ it("fills the open slot and copies the whole setlist in service order", async ()
   fireEvent.click(within(slots[1]).getByRole("button", { name: "Add link" }));
   expect(within(slots[1]).getByText("YouTube link added")).toBeTruthy();
   fireEvent.click(swap);
-  expect(screen.getAllByRole("listitem")).toEqual([
+  const swappedSlots = screen
+    .getAllByRole("list", { name: /songs/ })
+    .flatMap((list) => within(list).getAllByRole("listitem"));
+  expect(swappedSlots).toEqual([
     slots[1],
     slots[0],
     ...slots.slice(2),

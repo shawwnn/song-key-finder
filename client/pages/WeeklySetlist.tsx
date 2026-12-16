@@ -3,6 +3,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import SetlistProgress from "@/components/weekly-setlist/SetlistProgress";
 import RepertoireForm from "@/components/weekly-setlist/RepertoireForm";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
@@ -268,6 +269,13 @@ export default function WeeklySetlist() {
           (member): member is NonNullable<typeof member> => Boolean(member),
         )
       : [];
+  const songCount = sections.reduce(
+    (count, section) =>
+      count +
+      sample[section].slots.filter(Boolean).length +
+      Object.keys(titles).filter((slot) => slot.startsWith(`${section}-`)).length,
+    0,
+  );
 
   const [reversed, setReversed] = useState<
     Partial<Record<(typeof sections)[number], boolean>>
@@ -320,6 +328,11 @@ export default function WeeklySetlist() {
         {sample.serviceDate}
       </p>
       <h1 className="font-display text-3xl font-semibold">Weekly Setlist</h1>
+      <SetlistProgress
+        saved={Boolean(sample.id)}
+        songCount={songCount}
+        copied={copyStatus === "Setlist copied."}
+      />
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {sections.map((section) => (
           <Card key={section} className="p-4 sm:p-5">
@@ -327,7 +340,7 @@ export default function WeeklySetlist() {
             <p className="text-sm text-muted-foreground">
               {sample[section].leader?.name ?? "Open slot"}
             </p>
-            <ol className="mt-3 divide-y border-t">
+            <ol aria-label={`${section} songs`} className="mt-3 divide-y border-t">
               {positions(section).map((position) => {
                 const song = sample[section].slots[position];
                 const slot = `${section}-${position}`;
