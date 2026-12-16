@@ -14,6 +14,14 @@
 - [Phase 1 QA checklist](./SAVED-SONG-KEYS-PHASE1-QA-CHECKLIST.md) — manual verification for the first UI slice.
 - [G4 QA checklist](./SAVED-SONG-KEYS-G4-QA-CHECKLIST.md) — historical manual verification record.
 
+## Proposed features
+
+- [Track Song Recency and Plan Your Repertoire](./SONG-RECENCY-AND-REPERTOIRE-PLAN.md) — phased discussion draft for weekly setlists, personal song recency, and future email notifications.
+- [Weekly Setlist Quick Start](../quick-start/WEEKLY-SETLIST-QUICK-START.md)
+  Beginner guide for recording and sharing a weekly list.
+- [Song Recency Quick Start](../quick-start/SONG-RECENCY-QUICK-START.md)
+  Beginner guide for reviewing personal and team history.
+
 ## Historical planning and review
 
 The remaining `SAVED-SONG-KEYS-*.md` files preserve approved scope, decisions, implementation slices, and review evidence. They are retained for traceability. Use the final implementation record for the current state instead of reopening completed planning documents.

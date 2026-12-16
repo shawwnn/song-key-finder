@@ -13,6 +13,8 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SavedSongs from "./pages/SavedSongs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
+import WeeklySetlist from "./pages/WeeklySetlist";
+import SongRecency from "./pages/SongRecency";
 import { registerServiceWorker } from "@/lib/register-service-worker";
 import { AnalysisProvider } from "@/analysis/AnalysisProvider";
 import { warmApi } from "@/lib/api-readiness";
@@ -41,6 +43,8 @@ const App = () => {
                   <Route path="/analyze" element={<Analyze />} />
                   <Route path="/saved-songs" element={<SavedSongs />} />
                   <Route path="/admin/saved-songs" element={<AdminSavedSongs />} />
+                  <Route path="/weekly-setlist" element={<WeeklySetlist />} />
+                  <Route path="/song-recency" element={<SongRecency />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Route>
