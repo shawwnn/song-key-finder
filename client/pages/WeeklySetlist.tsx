@@ -7,6 +7,7 @@ import RepertoireForm from "@/components/weekly-setlist/RepertoireForm";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatSetlistMessage } from "@/lib/setlist-message";
+import { cn } from "@/lib/utils";
 import {
   applyWeeklySetlistCorrection,
   applyWeeklySetlistIdentityCorrection,
@@ -313,7 +314,7 @@ export default function WeeklySetlist() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+    <section className="mx-auto w-full max-w-5xl px-4 pb-24 pt-8 sm:px-6 sm:pb-8">
       <p className="text-sm text-primary">
         {sample === MOCK_WEEKLY_SETLIST ? "Sample week" : "Saved week"} ·{" "}
         {sample.serviceDate}
@@ -321,7 +322,7 @@ export default function WeeklySetlist() {
       <h1 className="font-display text-3xl font-semibold">Weekly Setlist</h1>
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         {sections.map((section) => (
-          <Card key={section} className="p-4">
+          <Card key={section} className="p-4 sm:p-5">
             <h2 className="text-lg font-semibold capitalize">{section}</h2>
             <p className="text-sm text-muted-foreground">
               {sample[section].leader?.name ?? "Open slot"}
@@ -333,7 +334,7 @@ export default function WeeklySetlist() {
                 const title = song?.title ?? titles[slot];
                 const key = song?.key ?? keys[slot];
                 return (
-                  <li key={slot} className="min-w-0 space-y-2 py-3">
+                  <li key={slot} className="min-w-0 space-y-2 py-3 sm:py-4">
                     {title ? (
                       <h3 className="font-medium [overflow-wrap:anywhere]">
                         {title}
@@ -368,7 +369,9 @@ export default function WeeklySetlist() {
                           required
                           maxLength={200}
                         />
-                        <Button type="submit">Add approved song</Button>
+                        <Button className="w-full sm:w-auto" type="submit">
+                          Add approved song
+                        </Button>
                       </form>
                     )}
                     {title && (
@@ -409,7 +412,9 @@ export default function WeeklySetlist() {
                           required
                           maxLength={12}
                         />
-                        <Button type="submit">Set key</Button>
+                        <Button className="w-full sm:w-auto" type="submit">
+                          Set key
+                        </Button>
                       </form>
                     )}
                     {title &&
@@ -450,7 +455,9 @@ export default function WeeklySetlist() {
                               currentTarget.setCustomValidity("")
                             }
                           />
-                          <Button type="submit">Add link</Button>
+                          <Button className="w-full sm:w-auto" type="submit">
+                            Add link
+                          </Button>
                         </form>
                       ))}
                   </li>
@@ -473,9 +480,18 @@ export default function WeeklySetlist() {
           </Card>
         ))}
       </div>
-      <Button className="mt-4" type="button" onClick={copySetlist}>
-        Copy setlist
-      </Button>
+      <div
+        className={cn(
+          "fixed inset-x-3 bottom-3 z-20 rounded-xl border border-border",
+          "bg-background/95 p-2 shadow-lg backdrop-blur",
+          "sm:static sm:mt-4 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none",
+          "sm:backdrop-blur-none",
+        )}
+      >
+        <Button className="w-full sm:w-auto" type="button" onClick={copySetlist}>
+          Copy setlist
+        </Button>
+      </div>
       {isAdmin && sample.id && (
         <CorrectionForm setlistId={sample.id} onApplied={refresh} />
       )}
