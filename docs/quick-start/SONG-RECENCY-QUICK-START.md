@@ -22,12 +22,12 @@ Open `/song-recency`.
 
 ## Screen images
 
-The recency page requires an approved sign-in. These images show the safe signed-out state;
+The recency page requires an approved sign-in. These are real app captures of the signed-out state;
 no fake account or performance history is included.
 
-![Song Recency on a phone](./images/song-recency-phone.svg)
+![Song Recency on a phone](./images/song-recency-phone.jpg)
 
-![Song Recency on desktop](./images/song-recency-desktop.svg)
+![Song Recency on desktop](./images/song-recency-desktop.jpg)
 
 ## Phone instructions
 

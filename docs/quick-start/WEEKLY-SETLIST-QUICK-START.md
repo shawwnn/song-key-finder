@@ -20,9 +20,9 @@ Open `/weekly-setlist`.
 
 ## Screen images
 
-![Weekly Setlist on a phone](./images/weekly-setlist-phone.svg)
+![Weekly Setlist on a phone](./images/weekly-setlist-phone.jpg)
 
-![Weekly Setlist on desktop](./images/weekly-setlist-desktop.svg)
+![Weekly Setlist on desktop](./images/weekly-setlist-desktop.jpg)
 
 ## Phone instructions
 
