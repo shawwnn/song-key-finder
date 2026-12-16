@@ -1,7 +1,9 @@
 import {
   AudioLines,
   Bookmark,
+  CalendarDays,
   ExternalLink,
+  History,
   ShieldCheck,
   WifiOff,
   type LucideIcon,
@@ -21,6 +23,11 @@ const focusRing =
 const primaryLinks = [
   { to: "/analyze", label: "Analyze", Icon: AudioLines },
   { to: "/saved-songs", label: "Saved Songs", Icon: Bookmark },
+] as const;
+
+const teamLinks = [
+  { to: "/weekly-setlist", label: "Weekly Setlist", Icon: CalendarDays },
+  { to: "/song-recency", label: "Song Recency", Icon: History },
 ] as const;
 
 const adminLink = {
@@ -148,7 +155,11 @@ function Header() {
   const { status, isAdmin } = useAuth();
   const activeAnalysis = useActiveAnalysis();
   const accessDenied = status === "accessDenied";
-  const allLinks = isAdmin ? [...primaryLinks, adminLink] : primaryLinks;
+  const allLinks = [
+    ...primaryLinks,
+    ...(status === "signedIn" ? teamLinks : []),
+    ...(isAdmin ? [adminLink] : []),
+  ];
   const visibleLinks = accessDenied
     ? allLinks.filter((link) => link.to !== "/saved-songs")
     : allLinks;
@@ -180,7 +191,7 @@ function Header() {
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 sm:flex sm:gap-2"
+          className="hidden items-center gap-1 lg:flex lg:gap-2"
         >
           {visibleLinks.map((link) => (
             <PrimaryNavLink
@@ -201,7 +212,7 @@ function Header() {
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 sm:hidden",
+            "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 lg:hidden",
             focusRing,
           )}
         >
@@ -212,7 +223,7 @@ function Header() {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md sm:hidden"
+          className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md lg:hidden"
         >
           {visibleLinks.map((link) => (
             <PrimaryNavLink

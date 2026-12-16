@@ -6,12 +6,14 @@ import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const authMocks = vi.hoisted(() => ({
-  status: "accessDenied" as "accessDenied" | "signedOut",
+  status: "accessDenied" as "accessDenied" | "signedOut" | "signedIn",
+  isAdmin: false,
 }));
 
 vi.mock("@/auth/AuthProvider", () => ({
   useAuth: () => ({
     status: authMocks.status,
+    isAdmin: authMocks.isAdmin,
     user: null,
     signInWithGoogle: vi.fn().mockResolvedValue({}),
     signOut: vi.fn().mockResolvedValue({}),
@@ -31,9 +33,31 @@ import AppShell from "./AppShell";
 afterEach(() => {
   cleanup();
   authMocks.status = "accessDenied";
+  authMocks.isAdmin = false;
 });
 
 describe("AppShell navigation access", () => {
+  it("shows both team pages in signed-in desktop and mobile navigation", () => {
+    authMocks.status = "signedIn";
+    render(
+      <MemoryRouter initialEntries={["/weekly-setlist"]}>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route path="*" element={<Outlet />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    for (const label of ["Weekly Setlist", "Song Recency"]) {
+      expect(screen.getByRole("navigation", { name: "Primary" })).toHaveTextContent(label);
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    for (const label of ["Weekly Setlist", "Song Recency"]) {
+      expect(screen.getByRole("navigation", { name: "Mobile" })).toHaveTextContent(label);
+    }
+  });
+
   it("keeps Analyze visible and hides Saved Songs in desktop and mobile navigation", () => {
     render(
       <MemoryRouter initialEntries={["/analyze"]}>
@@ -49,6 +73,8 @@ describe("AppShell navigation access", () => {
     expect(
       screen.queryByRole("link", { name: "Saved Songs" }),
     ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Weekly Setlist" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Song Recency" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
 
