@@ -462,9 +462,7 @@ export default function SetlistEditor() {
       </div>
       {recoveredDraft && (
         <div role="alert" className="space-y-2 rounded-lg border p-4">
-          <p>
-            The week changed. Copy these unsaved edits for an admin to review.
-          </p>
+          <p>The week changed. Copy these unsaved edits for review.</p>
           <pre className="whitespace-pre-wrap text-sm">{recoveredDraft}</pre>
           <div className="flex gap-2">
             <Button
@@ -500,8 +498,7 @@ export default function SetlistEditor() {
                 {view.serviceDate < weekContext.activeServiceDate
                   ? "Past week"
                   : "Future week"}
-                {(!isAdmin ||
-                  view.serviceDate > weekContext.activeServiceDate) &&
+                {view.serviceDate > weekContext.activeServiceDate &&
                   " · View only"}
               </p>
             )}
@@ -534,10 +531,7 @@ export default function SetlistEditor() {
                   members={members}
                   save={save}
                   busy={
-                    busy ||
-                    view.serviceDate > weekContext.activeServiceDate ||
-                    (!isAdmin &&
-                      view.serviceDate !== weekContext.activeServiceDate)
+                    busy || view.serviceDate > weekContext.activeServiceDate
                   }
                 />
               ))}

@@ -1,7 +1,7 @@
 # Shared setlist editing and audit history
 
-The [rollover and history rules](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) supersede the past-week editing rule
-below. Only admins can edit past weeks. Approved users can edit the active week.
+The [rollover and history rules](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) define the weekly cutoff.
+Approved users can edit lineup fields in current and past weeks. Date changes and whole-week deletion require admin access.
 
 ## Approved behavior
 
@@ -13,7 +13,7 @@ below. Only admins can edit past weeks. Approved users can edit the active week.
 - Stale edits are rejected and the latest values are reloaded. Song swaps check the whole section snapshot.
 - Past song and leader changes feed the existing recency calculations. Existing unlogged edits cannot be reconstructed. Older correction records retain the values originally recorded.
 
-This permission decision supersedes the past-week admin-only rule in the rollover proposal. Automatic rollover remains a separate task. The current page still opens the latest saved setlist.
+Rollover selects the active week at the Sunday 11 p.m. Philippine cutoff. Future weeks remain read-only.
 
 ## Security and deployment
 

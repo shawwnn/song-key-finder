@@ -66,7 +66,7 @@ it("switches weeks at the cutoff and keeps an unsaved draft available to copy", 
   expect(mocks.saveSetlistEdit).not.toHaveBeenCalled();
 });
 
-it("shows past weeks read-only to non-admins and editable to admins", async () => {
+it("allows approved users and admins to edit past weeks", async () => {
   mocks.getSetlist.mockResolvedValue(
     response("old", "2026-12-20", "2026-12-27"),
   );
@@ -79,9 +79,10 @@ it("shows past weeks read-only to non-admins and editable to admins", async () =
   );
   const first = render(page());
   await screen.findByText(/Past week/);
+  expect(screen.getAllByRole("button", { name: "Edit Song" })[0]).toBeEnabled();
   expect(
-    screen.getAllByRole("button", { name: "Edit Song" })[0],
-  ).toBeDisabled();
+    screen.queryByRole("button", { name: "Edit Service date" }),
+  ).toBeNull();
   first.unmount();
   mocks.admin = true;
   render(page());
