@@ -81,7 +81,8 @@ planned. The owner has not chosen a formal retention period. Any future deletion
 Apply `202612190001_shared_setlist_edit_audit.sql`,
 `202612190002_weekly_setlist_rollover.sql`, and
 `202612190003_allow_shared_past_setlist_edits.sql` in order. Review existing data before rollout. Duplicate team/date
-rows or more than one existing team require manual review. An already-deleted active week also requires review. No records are
+rows or more than one existing team require manual review. Run the read-only
+`supabase/queries/setlist_rollout_preflight.sql` against the target database. An already-deleted active week also requires review. No records are
 automatically discarded or restored.
 
 The server needs `SUPABASE_SERVICE_ROLE_KEY` alongside the existing Supabase and allowlist settings. Keep the key
