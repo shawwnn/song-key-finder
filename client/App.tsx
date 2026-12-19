@@ -15,6 +15,7 @@ import SavedSongs from "./pages/SavedSongs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
 import Admin from "./pages/Admin";
 import WeeklySetlist from "./pages/WeeklySetlist";
+import SetlistHistory from "./pages/SetlistHistory";
 import SongRecency from "./pages/SongRecency";
 import { registerServiceWorker } from "@/lib/register-service-worker";
 import { AnalysisProvider } from "@/analysis/AnalysisProvider";
@@ -49,6 +50,8 @@ const App = () => {
                   />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/weekly-setlist" element={<WeeklySetlist />} />
+                  <Route path="/weekly-setlist/history" element={<SetlistHistory />} />
+                  <Route path="/weekly-setlist/:id" element={<WeeklySetlist />} />
                   <Route path="/song-recency" element={<SongRecency />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />

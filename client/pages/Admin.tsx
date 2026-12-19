@@ -5,7 +5,8 @@ import { Card } from "@/components/ui/card";
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
 import AdminSetlistTools from "@/components/weekly-setlist/AdminSetlistTools";
-import { readWeeklySetlist } from "@/lib/weekly-setlist-repository";
+import { getSetlist } from "@/lib/setlist-edit-api";
+import type { SetlistView } from "@shared/weekly-setlist-edit";
 
 const tools = [
   [
@@ -28,9 +29,13 @@ const tools = [
 
 export default function Admin() {
   const { status, isAdmin } = useAuth();
-  const [setlist, setSetlist] =
-    useState<Awaited<ReturnType<typeof readWeeklySetlist>>>(null);
-  useEffect(() => void readWeeklySetlist().then(setSetlist), []);
+  const [setlist, setSetlist] = useState<SetlistView | null>(null);
+  useEffect(() => {
+    if (status === "signedIn" && isAdmin)
+      void getSetlist()
+        .then((data) => setSetlist(data.setlist))
+        .catch(() => setSetlist(null));
+  }, [status, isAdmin]);
   if (status === "signedOut")
     return (
       <section className="mx-auto max-w-3xl px-5 py-16">
@@ -66,10 +71,7 @@ export default function Admin() {
         Saved-song administration
       </Link>
       {setlist?.id && setlist.teamId ? (
-        <AdminSetlistTools
-          setlist={setlist}
-          onRefresh={() => void readWeeklySetlist().then(setSetlist)}
-        />
+        <AdminSetlistTools setlist={setlist} />
       ) : (
         <p className="text-sm text-muted-foreground">
           Open a saved weekly setlist before managing its admin tools.

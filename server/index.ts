@@ -7,6 +7,13 @@ import { createAnalyzeHandlers } from "./routes/analyze";
 import { MockAnalysisProvider } from "./providers/mock";
 import { MagicChordsProvider } from "./providers/magic-chords";
 import { handleAuthAccess } from "./routes/auth-access";
+import {
+  currentSetlist,
+  editSetlist,
+  getSetlist,
+  listSetlists,
+  setlistHistory,
+} from "./routes/setlists";
 
 // Local development keeps browser-safe and server-only values in .env.local.
 // Production hosting supplies environment variables directly; dotenv never overrides them.
@@ -30,10 +37,19 @@ function corsOptions(): CorsOptions {
   };
 }
 
-export function createServer(options: { analysisProvider?: import("./providers/types").AnalysisProvider } = {}) {
+export function createServer(
+  options: {
+    analysisProvider?: import("./providers/types").AnalysisProvider;
+  } = {},
+) {
   const app = express();
-  const defaultProvider = process.env.ANALYSIS_PROVIDER === "mock" ? new MockAnalysisProvider() : new MagicChordsProvider();
-  const analyze = createAnalyzeHandlers(options.analysisProvider ?? defaultProvider);
+  const defaultProvider =
+    process.env.ANALYSIS_PROVIDER === "mock"
+      ? new MockAnalysisProvider()
+      : new MagicChordsProvider();
+  const analyze = createAnalyzeHandlers(
+    options.analysisProvider ?? defaultProvider,
+  );
 
   // Middleware
   app.use(cors(corsOptions()));
@@ -48,6 +64,11 @@ export function createServer(options: { analysisProvider?: import("./providers/t
 
   app.get("/api/demo", handleDemo);
   app.get("/api/auth/access", handleAuthAccess);
+  app.get("/api/setlists", listSetlists);
+  app.post("/api/setlists/current", currentSetlist);
+  app.get("/api/setlists/history", setlistHistory);
+  app.get("/api/setlists/:id", getSetlist);
+  app.post("/api/setlists/:id/edit", editSetlist);
   app.post("/api/analyze", analyze.submit);
   app.get("/api/analyze/:token", analyze.status);
   app.post("/api/analyze/:token/cancel", analyze.cancel);

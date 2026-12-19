@@ -1,0 +1,167 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  verify: vi.fn(),
+  createClient: vi.fn(),
+  rpc: vi.fn(),
+}));
+vi.mock("../auth/verify-user", () => ({ verifyRequestUser: mocks.verify }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
+import { currentSetlist, editSetlist } from "./setlists";
+
+const id = "00000000-0000-4000-8000-000000000004";
+const actor = "00000000-0000-4000-8000-000000000001";
+function response() {
+  const res = { status: vi.fn(), json: vi.fn(), headersSent: false };
+  res.status.mockReturnValue(res);
+  return res;
+}
+function request(
+  body = {
+    field: "song",
+    section: "worship",
+    position: 1,
+    value: "New",
+    expected: "Old",
+    confirmed: false,
+  },
+) {
+  return { params: { id }, body, query: {} };
+}
+async function call(req = request()) {
+  const res = response();
+  await editSetlist(req as any, res as any, vi.fn());
+  return res;
+}
+beforeEach(() => {
+  vi.stubEnv("VITE_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "public-test");
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "server-test");
+  vi.stubEnv("AUTH_ALLOWED_EMAILS", "approved@example.com");
+  mocks.verify.mockResolvedValue({
+    status: "authenticated",
+    user: { id: actor, email: "Approved@example.com" },
+  });
+  mocks.createClient.mockReturnValue({ rpc: mocks.rpc });
+  mocks.rpc.mockResolvedValue({ data: { status: "saved" }, error: null });
+});
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllEnvs();
+});
+
+describe("shared setlist authorization and edits", () => {
+  it("opens the database-selected week and records the verified actor", async () => {
+    const week = {
+      id,
+      team_id: "00000000-0000-4000-8000-000000000003",
+      service_date: "2026-12-27",
+      setlist_items: [],
+    };
+    const listQuery = {
+      select: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: week, error: null }),
+    };
+    const membersQuery = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      order: vi.fn().mockResolvedValue({ data: [], error: null }),
+    };
+    mocks.rpc.mockResolvedValue({
+      data: {
+        setlist_id: id,
+        active_service_date: "2026-12-27",
+        rollover_in_ms: 12345,
+      },
+      error: null,
+    });
+    mocks.createClient.mockReturnValue({
+      rpc: mocks.rpc,
+      from: (table: string) =>
+        table === "setlists" ? listQuery : membersQuery,
+    });
+    const res = response();
+    await currentSetlist(request() as any, res as any, vi.fn());
+    expect(mocks.rpc).toHaveBeenCalledWith("ensure_current_shared_setlist", {
+      p_actor: actor,
+    });
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        activeServiceDate: "2026-12-27",
+        rolloverInMs: 12345,
+        setlist: expect.objectContaining({ id, serviceDate: "2026-12-27" }),
+      }),
+    );
+  });
+
+  it("explains when an old-week edit requires an admin", async () => {
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "42501" } });
+    const res = await call();
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith({ code: "WEEK_EDIT_FORBIDDEN" });
+  });
+
+  it("rejects unauthenticated and unapproved users before privileged access", async () => {
+    mocks.verify.mockResolvedValueOnce({ status: "invalid" });
+    expect((await call()).status).toHaveBeenCalledWith(401);
+    mocks.verify.mockResolvedValueOnce({
+      status: "authenticated",
+      user: { id: actor, email: "other@example.com" },
+    });
+    expect((await call()).status).toHaveBeenCalledWith(403);
+    expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+  it("fails closed when the server key is missing", async () => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    expect((await call()).status).toHaveBeenCalledWith(503);
+    expect(mocks.verify).not.toHaveBeenCalled();
+  });
+  it("rejects invalid locations and links", async () => {
+    const invalid = request({
+      field: "youtube_url",
+      section: "worship",
+      position: 1,
+      value: "https://example.com/watch?v=abcd1234efg",
+      expected: null,
+      confirmed: false,
+    } as any);
+    expect((await call(invalid)).status).toHaveBeenCalledWith(400);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("uses the verified actor and returns the database warning", async () => {
+    mocks.rpc.mockResolvedValueOnce({
+      data: { status: "confirmation_required", count: 3, field: "song" },
+      error: null,
+    });
+    const res = await call();
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "edit_shared_setlist_with_week_access",
+      {
+        p_actor: actor,
+        p_setlist_id: id,
+        p_field: "song",
+        p_section: "worship",
+        p_position: 1,
+        p_value: "New",
+        p_expected: "Old",
+        p_confirmed: false,
+      },
+    );
+    expect(res.json).toHaveBeenCalledWith({
+      status: "confirmation_required",
+      count: 3,
+      field: "song",
+    });
+  });
+  it("returns conflicts without overwriting", async () => {
+    mocks.rpc.mockResolvedValueOnce({
+      data: { status: "conflict" },
+      error: null,
+    });
+    const res = await call();
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith({ status: "conflict" });
+  });
+});

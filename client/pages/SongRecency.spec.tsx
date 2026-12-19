@@ -8,6 +8,8 @@ const repositoryMocks = vi.hoisted(() => ({
   readWeeklySetlist: vi.fn(),
   listWeeklySetlistCorrectionMembers: vi.fn(),
 }));
+const apiMocks = vi.hoisted(() => ({ getSetlist: vi.fn() }));
+vi.mock("@/lib/setlist-edit-api", () => apiMocks);
 vi.mock("@/auth/AuthProvider", () => ({
   useAuth: () => ({ isAdmin: false, user: { id: "rara-auth-id" } }),
 }));
@@ -16,7 +18,10 @@ vi.mock("@/lib/weekly-setlist-repository", () => repositoryMocks);
 import SongRecency from "./SongRecency";
 
 it("loads only the signed-in leader history", async () => {
-  repositoryMocks.readWeeklySetlist.mockResolvedValue({ teamId: "team-1" });
+  apiMocks.getSetlist.mockResolvedValue({
+    setlist: { teamId: "team-1" },
+    members: [],
+  });
   repositoryMocks.readTeamSongRecency.mockResolvedValue([]);
   repositoryMocks.readPersonalSongRecency.mockResolvedValue([
     {
@@ -32,6 +37,6 @@ it("loads only the signed-in leader history", async () => {
   expect(repositoryMocks.readPersonalSongRecency).toHaveBeenCalledWith(
     "rara-auth-id",
   );
-  expect(repositoryMocks.readWeeklySetlist).toHaveBeenCalled();
+  expect(apiMocks.getSetlist).toHaveBeenCalled();
   expect(repositoryMocks.readTeamSongRecency).toHaveBeenCalledWith("team-1");
 });
