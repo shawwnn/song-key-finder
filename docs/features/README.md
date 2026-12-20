@@ -4,6 +4,8 @@
 
 - [Saved Song Keys — final implementation record](./SAVED-SONG-KEYS-FINAL-IMPLEMENTATION.md) — current behavior, architecture, evidence, commits, and remaining verification.
 - [Admin Saved-Song Access PRD](./ADMIN-SAVED-SONG-ACCESS-PRD.md) — phased plan for admin authorization, UI, idempotency, and deduplication.
+- [Weekly setlist rollover and history](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) — product rules, deployment evidence, and remaining verification.
+- [Shared setlist editing](./SHARED-SETLIST-EDITING.md) — permissions, audit behavior, and deployment notes.
 
 ## Supporting records
 
@@ -17,7 +19,6 @@
 ## Proposed features
 
 - [Track Song Recency and Plan Your Repertoire](./SONG-RECENCY-AND-REPERTOIRE-PLAN.md) — phased discussion draft for weekly setlists, personal song recency, and future email notifications.
-- [Weekly setlist rollover and history](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) — confirmed rules, open decisions, and acceptance checks.
 
 ## Historical planning and review
 
