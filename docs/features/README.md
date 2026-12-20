@@ -17,6 +17,7 @@
 ## Proposed features
 
 - [Track Song Recency and Plan Your Repertoire](./SONG-RECENCY-AND-REPERTOIRE-PLAN.md) — phased discussion draft for weekly setlists, personal song recency, and future email notifications.
+- [Weekly setlist rollover and history](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) — confirmed rules, open decisions, and acceptance checks.
 
 ## Historical planning and review
 
