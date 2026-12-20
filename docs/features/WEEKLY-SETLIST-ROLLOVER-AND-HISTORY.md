@@ -2,7 +2,7 @@
 
 ## Status
 
-Product rules recorded on 2026-12-19. Hosted rollout is pending. This record extends the
+Product rules recorded on 2026-12-19. The hosted release went live on 2026-12-20. This record extends the
 [song recency plan](./SONG-RECENCY-AND-REPERTOIRE-PLAN.md) with the rollover and history decisions below.
 
 ## Confirmed behavior
@@ -89,5 +89,30 @@ automatically discarded or restored.
 
 The server needs `SUPABASE_SERVICE_ROLE_KEY` alongside the existing Supabase and allowlist settings. Keep the key
 server-only. Test both SQL files under `supabase/tests/` on an isolated database after applying the migrations.
-Coordinate the migration and app release because older direct-write clients will stop working. Applying hosted
-migrations or deploying to production requires separate approval. No live data was changed here.
+Coordinate the migration and app release because older direct-write clients stop working after the migration.
+Future hosted changes require separate approval.
+
+### Hosted rollout evidence — 2026-12-20
+
+- Supabase preflight returned one team, zero duplicate team/date groups, active service date 2026-12-20,
+  and zero deleted active weeks.
+- The four listed migrations were applied together in one transaction through the Supabase SQL Editor.
+  The editor reported success. A read-only verification confirmed the unique week index and soft-delete column,
+  zero duplicate weeks, no authenticated-client insert permission on `setlists`, and no authenticated-client
+  execute permission on the guarded edit function. The service role can execute the function, and the function
+  contains the past-week admin guard.
+- [Pull request 6](https://github.com/shawwnn/song-key-finder/pull/6) was merged into `main`. Render reported
+  commit `60d6ee2953f56e492e387f75cf2768c40fc71f05` live for
+  [song-key-finder-portfolio](https://song-key-finder-portfolio.onrender.com).
+- The Render environment contained the server-only variable `SUPABASE_SERVICE_ROLE_KEY`. Its value was not
+  recorded. The live weekly setlist and separate history page loaded in the signed-in browser, including the
+  weekly history table and edit-history section.
+- Local checks passed for TypeScript, 133 Vitest tests, the security scan, the production build, and both SQL
+  test files against an isolated PostgreSQL-compatible database. No production test edits were submitted.
+
+The hosted smoke check covered page reads. Live role-specific edits and the actual 11 p.m. cutoff were not
+exercised during deployment. The cutoff and permission cases were covered by the isolated tests.
+
+The SQL Editor execution does not register these changes in Supabase migration history. The dashboard showed
+no recorded migrations before rollout. Reconcile the full hosted schema and migration ledger before using
+`supabase db push` against this project. Do not rerun the migrations blindly.

@@ -23,4 +23,8 @@ The migration revokes direct client writes and old mutation RPC execution so edi
 
 For an isolated local setup, apply the ordered Supabase migrations and set `SUPABASE_SERVICE_ROLE_KEY` in the server environment alongside the existing Supabase and allowlist settings. Run `supabase/tests/shared_setlist_edit.sql` only against an isolated local database. Its fixtures are rolled back.
 
-A hosted rollout requires separate approval. Coordinate the migration and app release because old direct-write clients stop working after the migration. Verify the server secret, approved and unapproved sessions, audit access, warning and cancellation, and recency before opening editing. Retain audit data during any rollback.
+The hosted rollout and its read-only verification are recorded in the
+[weekly rollover record](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md#hosted-rollout-evidence--2026-12-20).
+Role-specific live edits, warning and cancellation, and recency still need manual verification with approved
+accounts. Coordinate future migrations with the app release because old direct-write clients stop working after
+the migration. Retain audit data during any rollback.
