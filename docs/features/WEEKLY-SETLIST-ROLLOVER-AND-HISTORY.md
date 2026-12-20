@@ -12,7 +12,8 @@ Product rules recorded on 2026-12-19. Hosted rollout is pending. This record ext
   songs, keys, YouTube links, and leader assignments.
 - Preserve the previous week's saved lineup. Incomplete weeks remain attached to their assigned service date,
   with missing slots and details left blank.
-- All approved, signed-in app users share one setlist and can edit present and past weeks. Service-date changes and whole-week deletion remain admin-only.
+- All approved, signed-in app users can edit the present week and view history. Only admins can edit past weeks,
+  change service dates, or delete whole weeks.
 - Provide a button from the weekly setlist to a separate history page. Every signed-in app user can view history.
 - Advance planning is outside the current workflow. If a future record already exists, preserve it when its week
   becomes active. A separate advance-entry workflow can be considered later.
@@ -37,8 +38,7 @@ The implementation uses the existing Express and Supabase architecture.
 3. Enforce one setlist per team and service date. Check existing duplicates before adding a unique constraint;
    resolve any duplicates explicitly without dropping records. Use a transaction or conflict-safe insert to handle
    simultaneous visits.
-4. Keep historical edits on the original record. Approved users can edit past lineup fields. Service-date changes
-   and whole-week deletion require admin access. Future weeks remain read-only.
+4. Keep historical edits on the original record. Only admins can edit past weeks. Future weeks remain read-only.
 5. The history button opens `/weekly-setlist/history`. Its weekly table shows dates, leaders, Praise and Worship
    slots, keys, and reference links. The page also shows recorded changes. Empty slots remain visible.
 6. Limit history reads and writes to approved, signed-in app users through the existing Express authorization
@@ -72,15 +72,17 @@ planned. The owner has not chosen a formal retention period. Any future deletion
 - Verify a partial previous week retains its date, entries, and blank slots.
 - Verify concurrent visits produce one record per team/date and retries preserve existing data.
 - Verify approved, signed-in users can open the history page and signed-out users cannot read it.
-- Verify approved users can edit present and past lineup fields, including from a stale tab after rollover.
-  Verify date changes and whole-week deletion remain admin-only and corrections retain an audit trail.
+- Verify approved users can edit current lineup fields. Reject non-admin past-week edits, including stale tabs.
+  Verify admin corrections retain an audit trail.
 - Verify a page left open across the cutoff and a visit after downtime both show the correct week.
 
 ## Delivery and rollout
 
 Apply `202612190001_shared_setlist_edit_audit.sql`,
 `202612190002_weekly_setlist_rollover.sql`, and
-`202612190003_allow_shared_past_setlist_edits.sql` in order. Review existing data before rollout. Duplicate team/date
+`202612190003_allow_shared_past_setlist_edits.sql`, and
+`202612190004_restrict_past_setlist_edits_to_admins.sql` in order. The last migration restores admin-only past edits.
+Review existing data before rollout. Duplicate team/date
 rows or more than one existing team require manual review. Run the read-only
 `supabase/queries/setlist_rollout_preflight.sql` against the target database. An already-deleted active week also requires review. No records are
 automatically discarded or restored.

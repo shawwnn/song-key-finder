@@ -498,7 +498,8 @@ export default function SetlistEditor() {
                 {view.serviceDate < weekContext.activeServiceDate
                   ? "Past week"
                   : "Future week"}
-                {view.serviceDate > weekContext.activeServiceDate &&
+                {(!isAdmin ||
+                  view.serviceDate > weekContext.activeServiceDate) &&
                   " · View only"}
               </p>
             )}
@@ -531,7 +532,10 @@ export default function SetlistEditor() {
                   members={members}
                   save={save}
                   busy={
-                    busy || view.serviceDate > weekContext.activeServiceDate
+                    busy ||
+                    view.serviceDate > weekContext.activeServiceDate ||
+                    (!isAdmin &&
+                      view.serviceDate < weekContext.activeServiceDate)
                   }
                 />
               ))}

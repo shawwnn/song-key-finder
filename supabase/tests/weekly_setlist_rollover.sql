@@ -45,12 +45,15 @@ begin
     raise exception 'Week creation audit missing or duplicated';
   end if;
 
-  result := public.edit_shared_setlist_with_week_access(editor, past_id, 'song', 'worship', 1::smallint, 'Late song', null, false);
+  begin
+    perform public.edit_shared_setlist_with_week_access(editor, past_id, 'song', 'worship', 1::smallint, 'Late song', null, false);
+    raise exception 'Non-admin past edit was allowed';
+  exception when insufficient_privilege then null;
+  end;
+  result := public.edit_shared_setlist_with_week_access(admin_id, past_id, 'song', 'worship', 1::smallint, 'Corrected song', null, false);
   if result->>'status' <> 'saved' or not exists (
-    select 1 from public.setlist_changes where setlist_id = past_id and change_kind = 'correction' and changed_by = editor
-  ) then raise exception 'Approved user correction was not audited'; end if;
-  result := public.edit_shared_setlist_with_week_access(admin_id, past_id, 'song', 'worship', 1::smallint, 'Corrected song', 'Late song', false);
-  if result->>'status' <> 'saved' then raise exception 'Admin correction failed'; end if;
+    select 1 from public.setlist_changes where setlist_id = past_id and change_kind = 'correction' and changed_by = admin_id
+  ) then raise exception 'Admin correction was not audited'; end if;
   begin
     perform public.edit_shared_setlist_with_week_access(editor, past_id, 'setlist', null, null, null, null, false);
     raise exception 'Non-admin deletion was allowed';

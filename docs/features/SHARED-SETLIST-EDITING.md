@@ -1,12 +1,12 @@
 # Shared setlist editing and audit history
 
 The [rollover and history rules](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) define the weekly cutoff.
-Approved users can edit lineup fields in current and past weeks. Date changes and whole-week deletion require admin access.
+Approved users can edit current lineup fields. Only admins can edit past weeks, change dates, or delete a whole week.
 
 ## Approved behavior
 
-- Every approved, signed-in app user can edit both Praise and Worship, including past weeks.
-- Editable values include songs, section leaders, keys, YouTube links, song order, and service dates. Clearing a song also clears its key and link.
+- Every approved, signed-in app user can edit Praise and Worship in the current week. Past weeks are admin-only for edits.
+- Editable values include songs, section leaders, keys, YouTube links, and song order. Clearing a song also clears its key and link.
 - Only admins can delete a whole week. Deletion hides the week from the setlist list and recency while retaining its audit history.
 - All approved users can view the read-only edit history. Each change records the verified actor, timestamp, week, section and slot when applicable, field, and previous and new values. The history shows the team roster name when linked, otherwise the account email or ID.
 - A field with three recorded changes in the current Philippine calendar week prompts for confirmation before another change. Weeks start Monday in `Asia/Manila`. Initial entries count as changes. No-op saves do not count.
