@@ -9,6 +9,7 @@ export default defineConfig({
   root: path.join(client, "testing/song-preview"),
   envDir: false,
   envPrefix: [],
+  define: { __SONG_PREVIEW__: "true" },
   publicDir: false,
   plugins: [react()],
   resolve: { alias: [

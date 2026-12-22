@@ -1,9 +1,10 @@
 import "../../global.css";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "@/components/ui/button";
-import { SearchPreview } from "./SearchPreview";
-import { AdminPreview } from "./AdminPreview";
+declare const __SONG_PREVIEW__: boolean;
+const SearchPreview = lazy(() => import("./SearchPreview").then((module) => ({ default: module.SearchPreview })));
+const AdminPreview = lazy(() => import("./AdminPreview").then((module) => ({ default: module.AdminPreview })));
 
 function Preview() {
   const [admin, setAdmin] = useState(false);
@@ -22,4 +23,9 @@ function Preview() {
   </main>;
 }
 
-createRoot(document.getElementById("root")!).render(<Preview />);
+const root = createRoot(document.getElementById("root")!);
+if (typeof __SONG_PREVIEW__ !== "undefined" && __SONG_PREVIEW__) {
+  root.render(<Suspense fallback={<p>Loading preview…</p>}><Preview /></Suspense>);
+} else {
+  root.render(<p>Start the local song preview with its test configuration.</p>);
+}
