@@ -5,31 +5,23 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import WeeklySetlist from "./WeeklySetlist";
 
 afterEach(cleanup);
 
-const save = vi.hoisted(() => vi.fn());
-const update = vi.hoisted(() => vi.fn());
+const api = vi.hoisted(() => ({ getSetlist: vi.fn(), writeSharedSongTool: vi.fn() }));
 vi.mock("@/lib/song-selection-repository", () => ({
   searchSongMatches: async () => [],
   readSongHistory: async () => [],
 }));
-vi.mock("@/auth/AuthProvider", () => ({ useAuth: () => ({ isAdmin: false }) }));
-vi.mock("@/lib/weekly-setlist-repository", async () => {
-  const { MOCK_WEEKLY_SETLIST } = await import("@/lib/mock-weekly-setlist");
-  return {
-    readWeeklySetlist: async () => ({
-      ...MOCK_WEEKLY_SETLIST,
-      id: "setlist-1",
-    }),
-    saveWeeklySetlistItem: save,
-    updateWeeklySetlistItem: update,
-  };
-});
+vi.mock("@/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn", isAdmin: false }) }));
+vi.mock("@/lib/setlist-edit-api", () => api);
+vi.mock("@/lib/shared-song-tool", () => api);
+vi.mock("@/lib/song-version-match", () => ({ matchSongVersion: async () => [] }));
+vi.mock("@/components/weekly-setlist/ServicePicker", () => ({ ServicePicker: () => null }));
 
 it("keeps the slot open after a failed save and confirms a successful retry", async () => {
   save
