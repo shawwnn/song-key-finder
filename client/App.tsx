@@ -14,10 +14,8 @@ import NotFound from "./pages/NotFound";
 import SavedSongs from "./pages/SavedSongs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
 import Admin from "./pages/Admin";
-import AdminSongLeaders from "./pages/AdminSongLeaders";
-import AdminSongBulletin from "./pages/AdminSongBulletin";
-import WeeklySetlistLayout from "./pages/WeeklySetlistLayout";
-import SongHistoryPage from "./pages/SongHistoryPage";
+import WeeklySetlist from "./pages/WeeklySetlist";
+import SetlistHistory from "./pages/SetlistHistory";
 import SongRecency from "./pages/SongRecency";
 import { registerServiceWorker } from "@/lib/register-service-worker";
 import { AnalysisProvider } from "@/analysis/AnalysisProvider";
@@ -50,21 +48,10 @@ const App = () => {
                     path="/admin/saved-songs"
                     element={<AdminSavedSongs />}
                   />
-                  <Route
-                    path="/admin/song-duplicates"
-                    element={<AdminSongBulletin />}
-                  />
-                  <Route path="/admin/song-leaders" element={<AdminSongLeaders />} />
                   <Route path="/admin" element={<Admin />} />
-                  <Route
-                    path="/weekly-setlist"
-                    element={<WeeklySetlistLayout />}
-                  >
-                    <Route
-                      path="history/:songId"
-                      element={<SongHistoryPage />}
-                    />
-                  </Route>
+                  <Route path="/weekly-setlist" element={<WeeklySetlist />} />
+                  <Route path="/weekly-setlist/history" element={<SetlistHistory />} />
+                  <Route path="/weekly-setlist/:id" element={<WeeklySetlist />} />
                   <Route path="/song-recency" element={<SongRecency />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />

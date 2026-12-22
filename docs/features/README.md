@@ -4,10 +4,13 @@
 
 - [Saved Song Keys — final implementation record](./SAVED-SONG-KEYS-FINAL-IMPLEMENTATION.md) — current behavior, architecture, evidence, commits, and remaining verification.
 - [Admin Saved-Song Access PRD](./ADMIN-SAVED-SONG-ACCESS-PRD.md) — phased plan for admin authorization, UI, idempotency, and deduplication.
+- [Weekly setlist rollover and history](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) — product rules, deployment evidence, and remaining verification.
+- [Shared setlist editing](./SHARED-SETLIST-EDITING.md) — permissions, audit behavior, and deployment notes.
 
 ## Supporting records
 
-- [Song uniqueness release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md) — manual checks, integration findings and release steps.
+- [Flexible service setlists](./FLEXIBLE-SERVICE-SETLISTS.md) — service categories, admin creation, and weekly navigation.
+
 - [Supabase design](./SAVED-SONG-KEYS-SUPABASE-DESIGN.md) — approved table and RLS design.
 - [RLS evidence](./SAVED-SONG-KEYS-RLS-EVIDENCE.md) — recorded authorization checks.
 - [OAuth runbook](./SAVED-SONG-KEYS-OAUTH-RUNBOOK.md) — Google sign-in setup and callback notes.

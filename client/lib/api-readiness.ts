@@ -5,8 +5,10 @@ import { apiUrl } from "./api-url";
 export type ApiReadiness = "idle" | "warming" | "ready" | "timedOut";
 
 const WARMUP_TIMEOUT_MS = 60_000;
+const READY_STALE_MS = 10 * 60_000;
 
 let readiness: ApiReadiness = "idle";
+let readyAt: number | null = null;
 let warmupPromise: Promise<boolean> | null = null;
 let warmupController: AbortController | null = null;
 let warmupTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -27,7 +29,12 @@ function setReadiness(next: ApiReadiness): void {
 }
 
 export function warmApi(): Promise<boolean> {
-  if (readiness === "ready") return Promise.resolve(true);
+  if (
+    readiness === "ready" &&
+    readyAt !== null &&
+    Date.now() - readyAt < READY_STALE_MS
+  )
+    return Promise.resolve(true);
   if (warmupPromise) return warmupPromise;
 
   setReadiness("warming");
@@ -43,6 +50,7 @@ export function warmApi(): Promise<boolean> {
       warmupTimeout = null;
       warmupController = null;
       warmupPromise = null;
+      readyAt = success ? Date.now() : null;
       setReadiness(success ? "ready" : "timedOut");
       resolve(success);
     };
@@ -57,8 +65,15 @@ export function warmApi(): Promise<boolean> {
       credentials: "omit",
       signal: warmupController.signal,
     })
-      .then((response) => {
+      .then(async (response) => {
         if (!response.ok) throw new Error("API warm-up failed");
+        const body: unknown = await response.json();
+        if (
+          !body ||
+          typeof body !== "object" ||
+          typeof (body as { message?: unknown }).message !== "string"
+        )
+          throw new Error("API warm-up returned an invalid response");
         finish(true);
       })
       .catch(() => finish(false));
@@ -83,5 +98,6 @@ export function resetApiReadinessForTests(): void {
   warmupController = null;
   warmupPromise = null;
   readiness = "idle";
+  readyAt = null;
   listeners.clear();
 }

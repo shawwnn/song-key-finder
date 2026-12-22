@@ -38,6 +38,7 @@ export async function readWeeklySetlist(): Promise<WeeklySetlist | null> {
   const { data, error } = await supabase
     .from("setlists")
     .select(SETLIST_SELECT)
+    .is("deleted_at", null)
     .order("service_date", { ascending: false })
     .limit(1)
     .maybeSingle();

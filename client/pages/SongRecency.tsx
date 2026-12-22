@@ -2,11 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { Card } from "@/components/ui/card";
 import { TeamRecencyCard } from "@/components/weekly-setlist/TeamRecencyCard";
-import {
-  listWeeklySetlistCorrectionMembers,
-  readPersonalSongRecency,
-  readWeeklySetlist,
-} from "@/lib/weekly-setlist-repository";
+import { readPersonalSongRecency } from "@/lib/weekly-setlist-repository";
+import { getSetlist } from "@/lib/setlist-edit-api";
 
 // prettier-ignore
 export default function SongRecency() {
@@ -17,13 +14,14 @@ export default function SongRecency() {
   const [songs, setSongs] = useState<Awaited<ReturnType<typeof readPersonalSongRecency>>>([]);
   const [status, setStatus] = useState("");
   useEffect(() => {
-    void readWeeklySetlist()
-      .then((setlist) => {
-        setTeamId(setlist?.teamId ?? "");
-        if (!isAdmin) { setMemberId(user?.id ?? ""); return []; }
-        return setlist?.id ? listWeeklySetlistCorrectionMembers(setlist.id) : [];
+    if (!user?.id) return;
+    void getSetlist()
+      .then(({ setlist, members: next }) => {
+        setTeamId(setlist.teamId);
+        if (!isAdmin) { setMemberId(user.id); return; }
+        setMembers(next);
+        setMemberId(next[0]?.id ?? "");
       })
-      .then((next) => { if (isAdmin) { setMembers(next); setMemberId(next[0]?.id ?? ""); } })
       .catch(() => setStatus("Could not load singers."));
   }, [isAdmin, user?.id]);
   useEffect(() => {
