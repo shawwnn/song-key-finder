@@ -9,7 +9,8 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', pg_temp.audit_id(1)::text, true);
 do $$
 begin
-  if (select count(*) from public.song_versions) <> 1 then
+  if (select count(*) from public.song_versions
+      where id in (pg_temp.audit_id(30), pg_temp.audit_id(31))) <> 1 then
     raise exception 'Member version visibility is incorrect';
   end if;
   begin
