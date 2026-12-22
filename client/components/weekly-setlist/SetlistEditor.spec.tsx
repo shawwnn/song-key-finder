@@ -92,3 +92,34 @@ it("cancels the warning without saving", async () => {
   fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
   expect(api.saveSetlistEdit).toHaveBeenCalledTimes(1);
 });
+
+it("opens one field at a time and keeps drafts when switching", async () => {
+  render(
+    <MemoryRouter>
+      <SetlistEditor />
+    </MemoryRouter>,
+  );
+  await screen.findByText("Original", { exact: false });
+  const songs = screen.getAllByRole("button", { name: "Edit Song" });
+  fireEvent.click(songs[0]);
+  const song = screen.getByRole("textbox", { name: "Song" });
+  expect(document.activeElement).toBe(song);
+  fireEvent.change(song, { target: { value: "Draft title" } });
+
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit Leader" })[1]);
+  const leader = screen.getByRole("combobox", { name: "Leader" });
+  expect(document.activeElement).toBe(leader);
+  expect(screen.queryByRole("textbox", { name: "Song" })).toBeNull();
+
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit Song" })[0]);
+  expect(
+    (screen.getByRole("textbox", { name: "Song" }) as HTMLInputElement).value,
+  ).toBe("Draft title");
+  expect(screen.queryByRole("combobox", { name: "Leader" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit Song" })[0]);
+  expect(
+    (screen.getByRole("textbox", { name: "Song" }) as HTMLInputElement).value,
+  ).toBe("Original");
+  expect(api.saveSetlistEdit).not.toHaveBeenCalled();
+});

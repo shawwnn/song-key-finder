@@ -1,4 +1,7 @@
 import {
+  createContext,
+  useContext,
+  useId,
   useCallback,
   useEffect,
   useRef,
@@ -46,6 +49,11 @@ const labels: Record<SetlistField, string> = {
 type EditRequest = Omit<SetlistEdit, "setlistId" | "confirmed">;
 type Save = (edit: EditRequest) => Promise<boolean>;
 
+const EditorContext = createContext<{
+  active: string | null;
+  setActive: (id: string | null) => void;
+} | null>(null);
+
 function FieldEditor({
   label,
   value,
@@ -65,12 +73,18 @@ function FieldEditor({
   choices?: { id: string; name: string }[];
   disabled?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const context = useContext(EditorContext)!;
+  const id = useId();
+  const open = context.active === id;
+  const [visited, setVisited] = useState(false);
   const [draft, setDraft] = useState(value ?? "");
+  const input = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
   useEffect(() => {
     setDraft(value ?? "");
-    setOpen(false);
   }, [value]);
+  useEffect(() => {
+    if (open) input.current?.focus();
+  }, [open]);
   async function submit(event: FormEvent) {
     event.preventDefault();
     let next = draft.trim() || null;
@@ -84,77 +98,96 @@ function FieldEditor({
         return;
       }
     }
-    if (await onSave(next)) setOpen(false);
+    if (await onSave(next)) {
+      setDraft(next ?? "");
+      context.setActive(null);
+    }
   }
   return (
-    <div className="space-y-2">
-      {!open ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-3">
+      {!open && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="min-w-0 break-words text-sm">
             <span className="text-muted-foreground">{label} · </span>
             {display ?? value ?? "Not set"}
+            {draft !== (value ?? "") && (
+              <span className="ml-2 text-xs text-primary">Draft</span>
+            )}
           </span>
           <Button
             type="button"
-            size="sm"
             variant="outline"
-            onClick={() => setOpen(true)}
+            className="min-h-11 px-4"
+            aria-expanded={false}
+            onClick={() => {
+              setVisited(true);
+              context.setActive(id);
+            }}
             disabled={disabled}
           >
             Edit {label}
           </Button>
         </div>
-      ) : (
+      )}
+      {visited && (
         <form
+          hidden={!open}
           onSubmit={submit}
-          className="space-y-2"
+          className="space-y-3 rounded-xl border border-border bg-background/40 p-4 sm:p-5"
           data-setlist-draft={label}
           data-original={value ?? ""}
         >
-          <label className="text-sm font-medium">
+          <label htmlFor={id} className="block text-sm font-medium">
             {label}
-            {choices ? (
-              <select
-                name="draft"
-                className="mt-1 block w-full rounded-lg border bg-background p-2"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-              >
-                <option value="">Not set</option>
-                {value && !choices.some((choice) => choice.id === value) && (
-                  <option value={value}>{display ?? "Current leader"}</option>
-                )}
-                {choices.map((choice) => (
-                  <option key={choice.id} value={choice.id}>
-                    {choice.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <Input
-                name="draft"
-                className="mt-1"
-                type={type}
-                value={draft}
-                maxLength={maxLength}
-                onChange={(event) => {
-                  event.target.setCustomValidity("");
-                  setDraft(event.target.value);
-                }}
-              />
-            )}
           </label>
-          <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={disabled}>
+          {choices ? (
+            <select
+              id={id}
+              ref={(node) => {
+                input.current = node;
+              }}
+              name="draft"
+              className="h-12 w-full rounded-lg border border-input bg-background px-4 text-base focus-visible:outline-2 focus-visible:outline-ring"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            >
+              <option value="">Not set</option>
+              {value && !choices.some((choice) => choice.id === value) && (
+                <option value={value}>{display ?? "Current leader"}</option>
+              )}
+              {choices.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <Input
+              id={id}
+              ref={(node) => {
+                input.current = node;
+              }}
+              name="draft"
+              type={type}
+              value={draft}
+              maxLength={maxLength}
+              onChange={(event) => {
+                event.target.setCustomValidity("");
+                setDraft(event.target.value);
+              }}
+            />
+          )}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Button type="submit" className="min-h-11 px-5" disabled={disabled}>
               Save {label}
             </Button>
             <Button
               type="button"
-              size="sm"
               variant="ghost"
+              className="min-h-11 px-4"
               onClick={() => {
                 setDraft(value ?? "");
-                setOpen(false);
+                context.setActive(null);
               }}
             >
               Cancel
@@ -317,6 +350,7 @@ export default function SetlistEditor({
     field: SetlistField;
   } | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [activeEditor, setActiveEditor] = useState<string | null>(null);
   const load = useCallback(async () => {
     const request = ++requestSequence.current;
     try {
@@ -473,200 +507,209 @@ export default function SetlistEditor({
   );
 
   return (
-    <section
-      ref={root}
-      className="mx-auto w-full max-w-5xl space-y-5 px-4 py-8 sm:px-6"
+    <EditorContext.Provider
+      value={{ active: activeEditor, setActive: setActiveEditor }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-muted-foreground">
-          Weekly Setlist
-        </p>
-        <Button asChild variant="outline">
-          <Link to="/weekly-setlist/history">View history</Link>
-        </Button>
-      </div>
-      {recoveredDraft && (
-        <div role="alert" className="space-y-2 rounded-lg border p-4">
-          <p>The week changed. Copy these unsaved edits for review.</p>
-          <pre className="whitespace-pre-wrap text-sm">{recoveredDraft}</pre>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              onClick={() =>
-                void navigator.clipboard
-                  .writeText(recoveredDraft)
-                  .catch(() => setStatus("Copy failed. Select the text above."))
-              }
-            >
-              Copy draft
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setRecoveredDraft("")}
-            >
-              Dismiss
-            </Button>
-          </div>
+      <section
+        ref={root}
+        className="mx-auto w-full max-w-5xl space-y-5 px-4 py-8 sm:px-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-muted-foreground">
+            Weekly Setlist
+          </p>
+          <Button asChild variant="outline">
+            <Link to="/weekly-setlist/history">View history</Link>
+          </Button>
         </div>
-      )}
-      {loading ? (
-        <p role="status">Loading setlist…</p>
-      ) : (
-        view && (
-          <>
-            {view.serviceType ? (
-              <div className="space-y-2">
-                <h1 className="break-words font-display text-5xl font-semibold leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-                  {serviceTypeLabel(view.serviceType, view.customServiceLabel)}
-                </h1>
-                <p className="text-sm text-primary">
-                  {formatServiceDate(view.serviceDate)}
-                </p>
-              </div>
-            ) : (
-              <p className="text-sm text-primary">
-                Service date · {formatServiceDate(view.serviceDate)}
-              </p>
-            )}
-            {!id && (
-              <p className="text-sm text-muted-foreground">
-                This is the service Sunday. The active setlist switches at 11
-                p.m. Philippine time each Sunday.
-              </p>
-            )}
-            {view.serviceDate !== weekContext.activeServiceDate && (
-              <p className="text-sm text-muted-foreground">
-                {view.serviceDate < weekContext.activeServiceDate
-                  ? "Past week"
-                  : "Future week"}
-                {!editable && " · View only"}
-              </p>
-            )}
-            {isAdmin &&
-              (additional ||
-                view.serviceDate <= weekContext.activeServiceDate) && (
-                <FieldEditor
-                  key={view.id}
-                  label="Service date"
-                  value={view.serviceDate}
-                  display={formatServiceDate(view.serviceDate)}
-                  type="date"
-                  disabled={busy}
-                  onSave={(value) =>
-                    value
-                      ? save({
-                          field: "service_date",
-                          section: null,
-                          position: null,
-                          value,
-                          expected: view.serviceDate,
-                        })
-                      : Promise.resolve(false)
-                  }
-                />
-              )}
-            <div className="grid items-start gap-4 lg:grid-cols-2">
-              {sections.map((section) => (
-                <SectionCard
-                  key={`${view.id}-${section}`}
-                  section={section}
-                  view={view}
-                  members={members}
-                  save={save}
-                  busy={busy || !editable}
-                />
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={() => void copy()}>
-                Copy setlist
+        {recoveredDraft && (
+          <div role="alert" className="space-y-2 rounded-lg border p-4">
+            <p>The week changed. Copy these unsaved edits for review.</p>
+            <pre className="whitespace-pre-wrap text-sm">{recoveredDraft}</pre>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                onClick={() =>
+                  void navigator.clipboard
+                    .writeText(recoveredDraft)
+                    .catch(() =>
+                      setStatus("Copy failed. Select the text above."),
+                    )
+                }
+              >
+                Copy draft
               </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setRecoveredDraft("")}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </div>
+        )}
+        {loading ? (
+          <p role="status">Loading setlist…</p>
+        ) : (
+          view && (
+            <>
+              {view.serviceType ? (
+                <div className="space-y-2">
+                  <h1 className="break-words font-display text-5xl font-semibold leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+                    {serviceTypeLabel(
+                      view.serviceType,
+                      view.customServiceLabel,
+                    )}
+                  </h1>
+                  <p className="text-sm text-primary">
+                    {formatServiceDate(view.serviceDate)}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-primary">
+                  Service date · {formatServiceDate(view.serviceDate)}
+                </p>
+              )}
+              {!id && (
+                <p className="text-sm text-muted-foreground">
+                  This is the service Sunday. The active setlist switches at 11
+                  p.m. Philippine time each Sunday.
+                </p>
+              )}
+              {view.serviceDate !== weekContext.activeServiceDate && (
+                <p className="text-sm text-muted-foreground">
+                  {view.serviceDate < weekContext.activeServiceDate
+                    ? "Past week"
+                    : "Future week"}
+                  {!editable && " · View only"}
+                </p>
+              )}
               {isAdmin &&
                 (additional ||
-                  view.serviceDate < weekContext.activeServiceDate) && (
-                  <Button
-                    type="button"
-                    variant="destructive"
+                  view.serviceDate <= weekContext.activeServiceDate) && (
+                  <FieldEditor
+                    key={view.id}
+                    label="Service date"
+                    value={view.serviceDate}
+                    display={formatServiceDate(view.serviceDate)}
+                    type="date"
                     disabled={busy}
-                    onClick={() => setDeleteOpen(true)}
-                  >
-                    Delete whole setlist
-                  </Button>
+                    onSave={(value) =>
+                      value
+                        ? save({
+                            field: "service_date",
+                            section: null,
+                            position: null,
+                            value,
+                            expected: view.serviceDate,
+                          })
+                        : Promise.resolve(false)
+                    }
+                  />
                 )}
-            </div>
-          </>
-        )
-      )}
-      {!loading && !view && (
-        <Button
-          variant="outline"
-          onClick={() => {
-            setLoading(true);
-            setStatus("");
-            void load();
+              <div className="grid items-start gap-4 lg:grid-cols-2">
+                {sections.map((section) => (
+                  <SectionCard
+                    key={`${view.id}-${section}`}
+                    section={section}
+                    view={view}
+                    members={members}
+                    save={save}
+                    busy={busy || !editable}
+                  />
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" onClick={() => void copy()}>
+                  Copy setlist
+                </Button>
+                {isAdmin &&
+                  (additional ||
+                    view.serviceDate < weekContext.activeServiceDate) && (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      disabled={busy}
+                      onClick={() => setDeleteOpen(true)}
+                    >
+                      Delete whole setlist
+                    </Button>
+                  )}
+              </div>
+            </>
+          )
+        )}
+        {!loading && !view && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setLoading(true);
+              setStatus("");
+              void load();
+            }}
+          >
+            Retry loading
+          </Button>
+        )}
+        <p role="status" className="text-sm text-muted-foreground">
+          {status}
+        </p>
+        <AlertDialog
+          open={Boolean(warning)}
+          onOpenChange={(open) => {
+            if (!open) setWarning(null);
           }}
         >
-          Retry loading
-        </Button>
-      )}
-      <p role="status" className="text-sm text-muted-foreground">
-        {status}
-      </p>
-      <AlertDialog
-        open={Boolean(warning)}
-        onOpenChange={(open) => {
-          if (!open) setWarning(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>This field was already edited</AlertDialogTitle>
-            <AlertDialogDescription>
-              {warning &&
-                `${labels[warning.field]} has been changed ${warning.count} times this week. Do you want to proceed?`}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (warning) void save(warning.edit, true);
-                setWarning(null);
-              }}
-            >
-              Proceed
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this setlist?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The week will be removed from the setlist list. Its audit history
-              will be retained.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                void save({
-                  field: "setlist",
-                  section: null,
-                  position: null,
-                  value: null,
-                  expected: null,
-                });
-              }}
-            >
-              Delete setlist
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </section>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>This field was already edited</AlertDialogTitle>
+              <AlertDialogDescription>
+                {warning &&
+                  `${labels[warning.field]} has been changed ${warning.count} times this week. Do you want to proceed?`}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (warning) void save(warning.edit, true);
+                  setWarning(null);
+                }}
+              >
+                Proceed
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this setlist?</AlertDialogTitle>
+              <AlertDialogDescription>
+                The week will be removed from the setlist list. Its audit
+                history will be retained.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  void save({
+                    field: "setlist",
+                    section: null,
+                    position: null,
+                    value: null,
+                    expected: null,
+                  });
+                }}
+              >
+                Delete setlist
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </section>
+    </EditorContext.Provider>
   );
 }
