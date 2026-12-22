@@ -108,3 +108,7 @@ The [schema audit](./SONG-SCHEMA-AUDIT.md) is the first gate. Static review foun
 ## A-group checkpoint
 
 See the [local recheck](./SONG-SCHEMA-AUDIT-A7.md). The protected setlist save and direct-write restrictions remain a release blocker for the uniqueness phase.
+
+## Group checkpoint summaries
+
+After each completed group, add a separate local commit documenting its commit sequence, dependencies, validation and remaining risks. The [Group A summary](./SONG-SCHEMA-AUDIT-GROUP-A-SUMMARY.md) is the first checkpoint.
