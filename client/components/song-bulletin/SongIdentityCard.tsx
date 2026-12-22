@@ -1,4 +1,5 @@
 import { VideoReference } from "./VideoReference";
+import { SongVideoThumbnail } from "@/components/song-selection/SongVideoThumbnail";
 import type { DuplicatePreview } from "@/lib/song-bulletin";
 
 export function SongIdentityCard({
@@ -23,7 +24,12 @@ export function SongIdentityCard({
                 Key {version.key || "Not set"} ·{" "}
                 {version.artist || "Artist not set"}
               </p>
-              {version.url && <VideoReference url={version.url} />}
+              {version.url && (
+                <>
+                  <SongVideoThumbnail url={version.url} title={song.title} />
+                  <VideoReference url={version.url} />
+                </>
+              )}
             </li>
           ))}
         </ul>
