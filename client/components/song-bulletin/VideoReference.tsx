@@ -1,19 +1,11 @@
+import { getSongVideoId } from "@/lib/song-identity";
+
 export function VideoReference({ url }: { url: string }) {
-  let safe = false;
-  try {
-    const parsed = new URL(url);
-    safe =
-      parsed.protocol === "https:" &&
-      ["youtube.com", "www.youtube.com", "youtu.be", "m.youtube.com"].includes(
-        parsed.hostname,
-      );
-  } catch {
-    /* Legacy links may be invalid. */
-  }
-  return safe ? (
+  const id = getSongVideoId(url);
+  return id ? (
     <a
       className="text-primary underline"
-      href={url}
+      href={`https://www.youtube.com/watch?v=${id}`}
       target="_blank"
       rel="noopener noreferrer"
     >
