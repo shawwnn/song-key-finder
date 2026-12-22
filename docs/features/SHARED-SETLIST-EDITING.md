@@ -15,6 +15,11 @@ Approved users can edit current lineup fields. Only admins can edit past weeks, 
 
 Rollover selects the active week at the Sunday 11 p.m. Philippine cutoff. Future weeks remain read-only.
 
+Song selection, version reuse, leader assignment, removal and swaps use the verified Express song tools.
+The database checks slot identity and records changes in the same transaction. Approved users can view
+previous versions in read-only weeks. The [integration summary](./SONG-UNIQUENESS-SHARED-INTEGRATION-SUMMARY.md)
+records the access decision and local verification.
+
 ## Security and deployment
 
 The Express API verifies the Supabase session and the existing server-side `AUTH_ALLOWED_EMAILS` allowlist on every request. It uses a server-only Supabase service-role key to call the restricted database functions. The key grants broad project privileges and must never be exposed in a `VITE_` variable, source control, logs, or browser responses. Rotate it if exposed.

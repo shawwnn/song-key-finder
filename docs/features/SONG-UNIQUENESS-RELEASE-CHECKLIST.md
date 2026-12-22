@@ -1,99 +1,99 @@
 # Song uniqueness release checklist
 
-## Where things stand
+## Current state
 
-The feature branch passed local checks at `0a11ae3`. It has not been deployed.
-The latest fetched `origin/main` at `354756e` has 20 commits absent from the feature branch.
-The feature branch has 345 commits absent from main.
+The local branch `codex/song-identity-release` includes the song feature and the shared setlist editor
+from `origin/main` at `354756e`. The original feature branch remains available. The integration story
+and individual commits are in the [integration summary](./SONG-UNIQUENESS-SHARED-INTEGRATION-SUMMARY.md).
 
-A local trial merge used main's versions of the four conflicting files. It failed type checking
-and two setlist UI tests. After adding the Supabase service role to the disposable test bootstrap,
-all migrations applied, but a correction permission test failed. The trial merge was aborted.
-The original feature branch and main were left unchanged.
+The owner selected shared editing for approved accounts. Express verifies each account and supplies
+the actor to the restricted song write functions. Database checks protect service weeks, slot identity,
+duplicate prevention, audit history and confirmation after repeated edits.
 
-The newer shared setlist editor also uses a different song-writing path. Before release, integrate
-the song picker, duplicate protections and per-slot leaders with that editor, and reconcile the
-correction permissions. Preserve the shared setlist access rules and verify both member and admin
-access. The local feature-branch results do not verify the combined application.
+No hosted migration, production deployment or push to main has been performed. The hosted migration
+history and actual song collisions have not been inspected.
 
-## Access decision before integration
+## Local checks completed
 
-Main's shared editor admits approved accounts through the server. The new song tools require
-setlist-team membership in their database functions. The two rules need a deliberate reconciliation.
+- [x] Fetch and include the latest observed `origin/main`.
+- [x] Run `pnpm typecheck`.
+- [x] Run `pnpm test` with 208 tests across 71 files.
+- [x] Run `pnpm build` and `pnpm security:scan`.
+- [x] Apply all 130 migrations to disposable PostgreSQL.
+- [x] Run 49 song SQL checks and both concurrent save and merge checks.
+- [x] Run the shared editing, weekly rollover and archived-date SQL checks.
+- [x] Run `bash scripts/test-song-api.sh` against local GoTrue and PostgREST.
+- [x] Verify local REST access boundaries, stale conflicts, leader changes, removal, merge and audit.
+- [x] Review whitespace with `git diff --check`.
 
-The recommended option is to retain shared editing for approved accounts and enforce song checks
-through the existing server's verified access path. This needs additional server and database
-authorization tests, with no new service. Rollback would need a reviewed database plan.
+The database runners need Docker and the pinned images listed in the
+[Group H record](./SONG-UNIQUENESS-GROUP-H-SUMMARY.md). Their fixture data is synthetic.
+Local checks do not verify hosted data or the production OAuth configuration.
 
-An alternative is to keep song editing restricted to team members. This is simpler to secure and
-maintain, but approved accounts outside the team would lose song editing in the shared editor.
-Either option must close the old song-writing path before release.
+## Manual acceptance on an approved test environment
 
-## Check the new features
+Use existing approved accounts and disposable data. Record the account role, device and result.
 
-Use an approved disposable test environment and existing approved accounts for database-changing checks.
-The local preview uses sample data and cannot verify authentication or hosted writes.
+- [ ] Search for Amazing Grace with different spacing, capitalization and a misspelling. Review suggestions.
+- [ ] Enter the same title, key and YouTube video. Confirm the reuse prompt and test deliberate creation.
+- [ ] Leave artist, key, video and Song Leader empty where allowed. Edit the details later.
+- [ ] Open previous versions. Check the service date, assigned leader, key and video, then reuse a version.
+- [ ] Assign, change and clear a Song Leader. Check Song Recency and legacy entries.
+- [ ] On a phone, check title size, thumbnail size, fallback and YouTube app or browser handoff.
+- [ ] As an admin, review a duplicate bulletin, its navbar alert, merge impact, audit and dismissal.
+- [ ] As a non-admin, verify admin actions are denied and past weeks are read-only.
+- [ ] Check weekly rollover, service selection, swaps, removal, copy and failed-save retry.
 
-- [ ] In Weekly Setlist, search an existing title such as Amazing Grace. Try different capitalization,
-  spacing and a misspelling. Review the suggestions before selecting one.
-- [ ] Choose a matching song. With the same title, key and YouTube video, confirm the reuse prompt.
-  Check that a genuinely different song can still be created deliberately.
-- [ ] Leave artist, key, YouTube link and Song Leader empty where allowed. Add or edit details later.
-- [ ] Open a song's history. Check the last service, assigned Song Leader, key and video. Select an
-  older version and verify the saved choice after refreshing.
-- [ ] Assign a Song Leader from the roster, then change or clear the choice. Verify manual choices
-  survive later section changes. Check Song Recency for the assigned leader and older legacy entries.
-- [ ] On a phone, check title prominence, thumbnail size, missing-image fallback and tap targets.
-  Tap the thumbnail and confirm the correct YouTube video opens. App or browser handoff depends on
-  the device settings. Check keyboard navigation and focus on desktop.
-- [ ] As an admin, open the duplicate bulletin. Confirm the navbar alert stays until the concern is
-  resolved. Compare records, review merge impact, and verify the audit and history after resolution.
-  Check that an unrelated same-title pair can be marked as not a duplicate.
-- [ ] As a non-admin, verify the bulletin, merge and historical correction actions are denied.
-  Check team access and confirm a failed save leaves the displayed data unchanged.
-- [ ] Verify weekly service selection, rollover, past-week admin corrections and copying the setlist
-  still work with the newer shared editor.
+## Hosted release preparation
 
-## Repeat automated checks
+1. Obtain approval to review and migrate the intended hosted environment. Confirm the project reference.
+2. Compare hosted migration history with the repository and inspect the dry run. There are 95 new
+   migration files relative to the fetched main. The actual pending count depends on hosted history.
+3. Review existing duplicate and invalid records, migration preconditions and permissions in an
+   authorized disposable environment. Take a backup and agree on recovery before production changes.
+4. Verify the current Render application remains compatible during the migration window. Confirm
+   `SUPABASE_SERVICE_ROLE_KEY` stays server-only and the approved email allowlist is configured.
+5. Obtain explicit approval for production migrations and the Render deployment. Apply only the
+   reviewed migrations to the intended project, then verify the result before pushing the application.
 
-From the integrated release branch, after installing dependencies with `pnpm install --frozen-lockfile`:
+Supabase CLI versions differ in their default target. Check the installed version and help first.
+For CLI v3, the documented remote checks are
 
 ```bash
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm security:scan
-git diff --check
-bash scripts/test-song-postgres.sh
-bash scripts/test-song-api.sh
+supabase --version
+supabase migration list --remote
+supabase db push --dry-run --remote
 ```
 
-The database runners require Docker and their pinned images. See the
-[Group H record](./SONG-UNIQUENESS-GROUP-H-SUMMARY.md) for image setup and limitations.
-Run the shared setlist SQL checks as well in the disposable database. Verify simultaneous saves
-and merges, authorization, and both current and past service behavior.
+For older CLI versions, check their help for the linked-project flags. See the
+[Supabase CLI migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3)
+and [local development workflow](https://supabase.com/docs/guides/local-development/cli-workflows).
+The production migration command requires separate approval.
 
-## Prepare a release
+## Review and push
 
-1. Fetch `origin` and integrate the latest `origin/main` into a local release branch. Resolve the
-   conflicts and review the changes. Keep the original feature branch available.
-2. Run the checks above on the combined code. Complete the manual checks with approved test data.
-3. Review actual collisions and migration order in an authorized disposable Supabase project.
-   Obtain separate approval for hosted migrations and production deployment. Confirm the rollout
-   order and recovery plan before changing hosted data.
-4. Verify the latest main is included and inspect the final diff.
+Run these commands in the local release worktree
 
 ```bash
+cd /private/tmp/song-key-finder-song-release
 git fetch origin
 git status --short
 git merge-base --is-ancestor origin/main HEAD
+git diff --check origin/main...HEAD
 git diff --stat origin/main...HEAD
 git log --oneline origin/main..HEAD
 ```
 
-The ancestor check must succeed and the working tree must be clean. If main has advanced, integrate
-and retest before proceeding.
+The working tree must be clean and the ancestor command must succeed. If main advanced, integrate
+and retest before releasing. Review the diff and the hosted migration evidence.
 
-5. After the release and hosted migration approvals and successful checks, push the reviewed commit
-   with `git push origin HEAD:main`. This triggers the existing Render auto-deploy. Check the Render
-   build and smoke-test sign-in, setlist saving, history and admin access. Never force-push.
+After explicit production approval and successful migration verification, this command updates main
+and triggers the established Render deployment
+
+```bash
+git push origin HEAD:main
+```
+
+Never force-push. Check the Render build and smoke-test sign-in, setlist saving, history and admin
+access. Record the deployed commit and results. The service is
+[SongKeyFinder on Render](https://song-key-finder-portfolio.onrender.com).
