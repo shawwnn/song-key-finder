@@ -494,6 +494,12 @@ export default function SetlistEditor() {
             <p className="text-sm text-primary">
               Service date · {formatServiceDate(view.serviceDate)}
             </p>
+            {!id && (
+              <p className="text-sm text-muted-foreground">
+                This is the service Sunday. The active setlist switches at 11 p.m.
+                Philippine time each Sunday.
+              </p>
+            )}
             {view.serviceDate !== weekContext.activeServiceDate && (
               <p className="text-sm text-muted-foreground">
                 {view.serviceDate < weekContext.activeServiceDate

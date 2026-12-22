@@ -15,6 +15,10 @@ begin
     or private.active_setlist_service_date('2026-12-20 23:00:00+08') <> date '2026-12-27'
     or private.active_setlist_service_date('2026-12-20 15:00:00+00') <> date '2026-12-27'
     or private.active_setlist_service_date('2026-12-21 00:00:00+08') <> date '2026-12-27'
+    or private.active_setlist_service_date('2026-12-27 23:00:00+08') <> date '2027-01-03'
+    or private.active_setlist_service_date('2026-12-31 12:00:00+08') <> date '2027-01-03'
+    or private.active_setlist_service_date('2027-01-01 00:00:00+08') <> date '2027-01-03'
+    or private.active_setlist_service_date('2027-01-03 22:59:59+08') <> date '2027-01-03'
     or private.active_setlist_service_date('2027-01-03 23:00:00+08') <> date '2027-01-10' then
     raise exception 'Philippine cutoff calculation failed';
   end if;
