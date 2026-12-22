@@ -14,6 +14,7 @@ reset role;
 do $$ begin
   if exists (select 1 from public.setlist_items where setlist_id = pg_temp.audit_id(6) and position = 2)
     then raise exception 'Failed save left a slot'; end if;
-  if exists (select 1 from public.team_repertoire where team_id = pg_temp.audit_id(4) and song_id = pg_temp.audit_id(40))
+  if exists (select 1 from public.team_repertoire where team_id = pg_temp.audit_id(4)
+      and song_id = pg_temp.audit_id(40))
     then raise exception 'Failed save left repertoire'; end if;
 end; $$;
