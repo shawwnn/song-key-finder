@@ -17,6 +17,9 @@ const selection = z.object({
 
 export const songToolWriteSchema = z.discriminatedUnion("action", [
   z.object({
+    action: z.literal("remove"), item: id, version: id.nullable(), confirmed: z.boolean(),
+  }).strict(),
+  z.object({
     action: z.literal("save"), section: z.enum(["praise", "worship"]), position: z.union([z.literal(1), z.literal(2)]),
     selection, expectedItem: id.nullable(), expectedVersion: id.nullable(),
     source: source.nullable(), leader: id.nullable(), confirmed: z.boolean(),
@@ -25,4 +28,4 @@ export const songToolWriteSchema = z.discriminatedUnion("action", [
     action: z.literal("leader"), item: id, source, leader: id.nullable(),
     expectedSource: source.nullable(), expectedLeader: id.nullable(), confirmed: z.boolean(),
   }).strict(),
-]).refine((input) => input.source === "manual" || input.leader === null);
+]).refine((input) => input.action === "remove" || input.source === "manual" || input.leader === null);

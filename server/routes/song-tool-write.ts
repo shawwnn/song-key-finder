@@ -17,6 +17,10 @@ export const writeSongTool = authorized(async (req, res, db, actor) => {
         p_expected_version: input.expectedVersion, p_source: input.source,
         p_leader: input.leader, p_confirmed: input.confirmed,
       })
+    : input.action === "remove"
+    ? await db.rpc("remove_shared_song_slot", {
+        p_actor: actor, p_list: id, p_item: input.item, p_version: input.version, p_confirmed: input.confirmed,
+      })
     : await db.rpc("update_shared_song_leader", {
         p_actor: actor, p_list: id, p_item: input.item, p_source: input.source,
         p_leader: input.leader, p_expected_source: input.expectedSource,

@@ -6,6 +6,7 @@ export type SongToolRead =
   | { action: "leaders" };
 
 export type SongToolWrite =
+  | { action: "remove"; item: string; version: string | null; confirmed: boolean }
   | {
       action: "save"; section: "praise" | "worship"; position: 1 | 2;
       selection: {

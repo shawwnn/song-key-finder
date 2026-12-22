@@ -43,3 +43,10 @@ it("blocks unapproved accounts before accessing the database", async () => {
   expect((await call()).status).toHaveBeenCalledWith(403);
   expect(mocks.rpc).not.toHaveBeenCalled();
 });
+
+it("removes only the identified slot and version", async () => {
+  await call({ action: "remove", item: id, version: null, confirmed: false });
+  expect(mocks.rpc).toHaveBeenCalledWith("remove_shared_song_slot", {
+    p_actor: actor, p_list: id, p_item: id, p_version: null, p_confirmed: false,
+  });
+});
