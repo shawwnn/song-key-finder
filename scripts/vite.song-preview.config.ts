@@ -1,0 +1,20 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import path from "node:path";
+import { realpathSync } from "node:fs";
+
+const client = path.resolve("client");
+
+export default defineConfig({
+  root: path.join(client, "testing/song-preview"),
+  envDir: false,
+  publicDir: false,
+  plugins: [react()],
+  resolve: { alias: { "@": client } },
+  server: {
+    host: "127.0.0.1",
+    port: 4174,
+    strictPort: true,
+    fs: { allow: [client, realpathSync("node_modules")] },
+  },
+});
