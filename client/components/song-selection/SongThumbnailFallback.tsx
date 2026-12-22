@@ -15,8 +15,10 @@ export function SongThumbnailFallback({
       </span>
     </>
   );
-  const className =
-    "flex aspect-video w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:w-40";
+  const className = [
+    "flex aspect-video w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-muted",
+    "text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:w-40",
+  ].join(" ");
   return videoId ? (
     <a
       className={className}
