@@ -290,14 +290,15 @@ export default function WeeklySetlist() {
     section: (typeof sections)[number],
     position: number,
     details: { key?: string; youtubeUrl?: string },
+    onSaved: () => void,
   ) => {
-    if (sample.id)
-      void updateWeeklySetlistItem(
-        sample.id,
-        section,
-        (position + 1) as 1 | 2,
-        details,
-      ).catch(() => setCopyStatus("Could not save setlist details."));
+    if (!sample.id) {
+      onSaved();
+      return;
+    }
+    void updateWeeklySetlistItem(sample.id, section, (position + 1) as 1 | 2, details)
+      .then(onSaved)
+      .catch(() => setCopyStatus("Could not save setlist details."));
   };
 
   async function copySetlist() {
@@ -425,8 +426,9 @@ export default function WeeklySetlist() {
                           const data = new FormData(event.currentTarget);
                           const value = String(data.get("key") ?? "").trim();
                           if (value) {
-                            setKeys({ ...keys, [slot]: value });
-                            persistDetails(section, position, { key: value });
+                            persistDetails(section, position, { key: value }, () =>
+                              setKeys((current) => ({ ...current, [slot]: value })),
+                            );
                           }
                         }}
                       >
@@ -459,10 +461,9 @@ export default function WeeklySetlist() {
                                 input.value,
                               );
                               if (url) {
-                                setLinks({ ...links, [slot]: url });
-                                persistDetails(section, position, {
-                                  youtubeUrl: url,
-                                });
+                                persistDetails(section, position, { youtubeUrl: url }, () =>
+                                  setLinks((current) => ({ ...current, [slot]: url })),
+                                );
                               }
                             } catch {
                               input.setCustomValidity(
