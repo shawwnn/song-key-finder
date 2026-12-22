@@ -1,0 +1,48 @@
+import type { SongMatch, SongSelection } from "@/lib/song-selection";
+import { useSongEditor } from "@/lib/use-song-editor";
+import { Button } from "@/components/ui/button";
+import { SongEditorFields } from "./SongEditorFields";
+
+export function SongSelectionEditor({
+  setlistId,
+  title,
+  match,
+  matches,
+  onBack,
+  onSave,
+}: {
+  setlistId: string;
+  title: string;
+  match?: SongMatch;
+  matches: SongMatch[];
+  onBack: () => void;
+  onSave: (selection: SongSelection) => Promise<void>;
+}) {
+  const editor = useSongEditor(setlistId, match?.preview ?? null, onSave);
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void editor.submit(title, match?.songId);
+      }}
+    >
+      <h4 className="text-lg font-semibold">{title}</h4>
+      <fieldset disabled={editor.busy} className="space-y-3">
+        <SongEditorFields
+          editor={editor}
+          setlistId={setlistId}
+          match={match}
+          matches={matches}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit">Save song</Button>
+          <Button type="button" variant="ghost" onClick={onBack}>
+            Back
+          </Button>
+        </div>
+      </fieldset>
+      {editor.error && <p role="alert">{editor.error}</p>}
+    </form>
+  );
+}
