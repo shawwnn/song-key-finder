@@ -12,6 +12,7 @@ import type {
 import { validateSongUrl } from "../../shared/validate-song-url";
 import { allowedEmails, isAllowedEmail } from "../auth/access-policy";
 import { verifyRequestUser } from "../auth/verify-user";
+import { parseSharedSlotOrder } from "./setlist-swap";
 
 const idSchema = z.string().uuid();
 const editSchema = z
@@ -42,12 +43,8 @@ const editSchema = z
     ) {
       context.addIssue({ code: "custom", message: "Invalid field location." });
     }
-    if (
-      input.field === "song" &&
-      input.value !== null &&
-      (!input.value.trim() || input.value.trim().length > 200)
-    )
-      context.addIssue({ code: "custom", message: "Invalid song." });
+    if (input.field === "song" && input.value !== null)
+      context.addIssue({ code: "custom", message: "Use the protected song picker." });
     if (
       input.field === "key" &&
       input.value !== null &&
@@ -410,7 +407,16 @@ export const editSetlist = authorized(async (req, res, db, actor) => {
     return;
   }
   const input = parsed.data as Omit<SetlistEdit, "setlistId">;
-  const { data, error } = await db.rpc("edit_shared_setlist_with_week_access", {
+  const order = input.field === "order" ? parseSharedSlotOrder(input.expected) : null;
+  if (input.field === "order" && !order) {
+    res.status(400).json({ code: "INVALID_EDIT" });
+    return;
+  }
+  const { data, error } = input.field === "order"
+    ? await db.rpc("swap_shared_song_slots", {
+        p_actor: actor, p_list: id, p_section: input.section, p_expected: order, p_confirmed: input.confirmed,
+      })
+    : await db.rpc("edit_shared_setlist_with_week_access", {
     p_actor: actor,
     p_setlist_id: id,
     p_field: input.field,
@@ -419,7 +425,7 @@ export const editSetlist = authorized(async (req, res, db, actor) => {
     p_value: input.value?.trim() || null,
     p_expected: input.expected,
     p_confirmed: input.confirmed,
-  });
+      });
   if (error) {
     if (error.code === "42501") {
       res.status(403).json({ code: "WEEK_EDIT_FORBIDDEN" });
