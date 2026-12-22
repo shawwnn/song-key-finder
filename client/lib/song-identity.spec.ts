@@ -22,6 +22,7 @@ it("recognizes equivalent video URLs", () => {
 it("rejects unsafe or malformed video references", () => {
   for (const url of [
     "http://youtu.be/abcdefghijk",
+    "https://m.youtu.be/abcdefghijk",
     "https://user@youtube.com/watch?v=abcdefghijk",
     "https://youtube.com.evil.test/watch?v=abcdefghijk",
     "https://youtube.com/watch?v=short",
