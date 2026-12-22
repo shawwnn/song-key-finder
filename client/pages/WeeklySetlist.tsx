@@ -307,13 +307,16 @@ export default function WeeklySetlist() {
 
   async function saveSelection(section: (typeof sections)[number], position: number, selection: SongSelection) {
     if (!sample.id) throw new Error("Setlist is unavailable.");
-    const { title, songId, versionId, key, youtubeUrl, artist, createNew } = selection;
-    const details = versionId ? { songId, versionId } : { songId, key, youtubeUrl, artist, createNew };
+    const { title, songId, versionId, key, youtubeUrl, artist, createNew, leader } = selection;
+    const details = versionId
+      ? { songId, versionId, leader }
+      : { songId, key, youtubeUrl, artist, createNew, leader };
     await saveWeeklySetlistItem(sample.id, section, (position + 1) as 1 | 2, title, details);
     const slot = `${section}-${position}`;
     setTitles((current) => ({ ...current, [slot]: title }));
     if (key) setKeys((current) => ({ ...current, [slot]: key }));
     if (youtubeUrl) setLinks((current) => ({ ...current, [slot]: youtubeUrl }));
+    if (leader) refresh();
   }
 
   async function saveDetails(section: (typeof sections)[number], position: number, details: SavedDetails) {
@@ -382,6 +385,7 @@ export default function WeeklySetlist() {
                     ) : sample.id ? (
                       <SongPicker
                         setlistId={sample.id}
+                        section={section}
                         onSave={(selection) => saveSelection(section, position, selection)}
                       />
                     ) : (
