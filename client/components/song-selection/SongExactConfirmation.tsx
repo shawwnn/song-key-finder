@@ -32,6 +32,8 @@ export function SongExactConfirmation({
             onClick={() => onReuse(match)}
           >
             Reuse {song?.title ?? "version"} · {match.songId.slice(0, 8)}
+            {matches.filter((entry) => entry.songId === match.songId).length >
+              1 && ` · Version ${match.versionId.slice(0, 8)}`}
           </Button>
         );
       })}
