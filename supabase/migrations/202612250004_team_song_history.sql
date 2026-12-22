@@ -9,7 +9,7 @@ language sql stable set search_path = '' as $$
   join public.setlists as lists on lists.id = item.setlist_id
   left join public.song_versions as version on version.id = item.song_version_id
   left join public.setlist_roster_members as leader on leader.id =
-    case when item.section = 'praise' then lists.praise_leader_id else lists.worship_leader_id end
+    case when item.section = 'praise' then lists.praise_leader_member_id else lists.worship_leader_member_id end
     and leader.team_id = p_team
   where lists.team_id = p_team and lists.service_date <= current_date and item.song_id = any(p_songs);
 $$;
