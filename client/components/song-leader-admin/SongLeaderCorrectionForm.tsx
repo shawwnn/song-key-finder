@@ -18,6 +18,7 @@ export function SongLeaderCorrectionForm({
         <select
           className="block w-full rounded border bg-background p-2"
           value={form.leader}
+          disabled={!form.loaded || form.busy}
           onChange={(event) => form.setLeader(event.target.value)}
         >
           <option value="">No leader</option>
@@ -35,7 +36,10 @@ export function SongLeaderCorrectionForm({
         value={form.note}
         onChange={(event) => form.setNote(event.target.value)}
       />
-      <Button disabled={form.busy} onClick={() => void form.save()}>
+      <Button
+        disabled={!form.loaded || form.busy}
+        onClick={() => void form.save()}
+      >
         Save correction
       </Button>
       {form.error && <p role="alert">{form.error}</p>}
