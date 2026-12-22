@@ -5,6 +5,8 @@ source scripts/song-postgres-session.sh
 sql <<'SQL'
 insert into public.songs(id, title)
   values ('00000000-0000-4000-8000-000000000041', 'Audit Song');
+update public.setlists set service_date = private.active_setlist_service_date(now())
+  where id = '00000000-0000-4000-8000-000000000007';
 SQL
 cat > "$tmp/merge.sql" <<'SQL'
 begin;
@@ -21,11 +23,11 @@ a=$!
 wait_event review-merge PgSleep
 cat > "$tmp/stale.sql" <<'SQL'
 begin;
-set local role authenticated;
-select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
-select public.save_setlist_song_with_leader(
-  '00000000-0000-4000-8000-000000000007','praise',2::smallint,'00000000-0000-4000-8000-000000000041',
-  null,null,null,null,null,false,'manual',null);
+set local role service_role;
+select public.save_shared_setlist_song(
+  '00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000007','praise',2::smallint,
+  '{"songId":"00000000-0000-4000-8000-000000000041","title":"Audit Song"}',
+  null,null,null,null,false);
 commit;
 SQL
 session review-stale < "$tmp/stale.sql" > "$tmp/stale.log" 2>&1 &
