@@ -23,7 +23,10 @@ $$;
 select set_config('request.jwt.claim.sub', pg_temp.audit_id(3)::text, true);
 do $$
 begin
-  if (select count(*) from public.song_versions where id in (pg_temp.audit_id(30), pg_temp.audit_id(31))) <> 2 then raise exception 'Admin read failed'; end if;
+  if (select count(*) from public.song_versions
+      where id in (pg_temp.audit_id(30), pg_temp.audit_id(31))) <> 2 then
+    raise exception 'Admin read failed';
+  end if;
 end;
 $$;
 reset role;
