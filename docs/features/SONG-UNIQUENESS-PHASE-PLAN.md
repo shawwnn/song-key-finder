@@ -138,3 +138,8 @@ The owner selected A. Suggest the section leader for each song and allow the use
 ## F-group checkpoint
 
 The [Group F summary](./SONG-LEADER-GROUP-F-SUMMARY.md) connects the schema, protected saves, mobile selection, history and admin correction commits. Production release remains a separate approval.
+
+## Final integration review
+
+The [A–F integration review](./SONG-UNIQUENESS-INTEGRATION-REVIEW.md) passed locally after correcting personal recency
+to use weekly Song Leader assignments. Hosted testing and release require separate approval.
