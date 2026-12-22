@@ -29,3 +29,7 @@ The planning insert policy now requires a supplied slot to belong to the same se
 ## A.6.6 — detail correction audit values
 
 The detail correction RPC derives the previous key or URL from the locked slot. The 34-migration replay verified the stored previous and next values and denied a nonadmin call.
+
+## A.6.7 — identity correction audit values
+
+The identity correction RPC now reads the previous ID from locked records and records the actual replacement ID. Existing function grants are retained by `create or replace`. The 35-migration replay verified song and singer corrections, rejected a foreign roster entry and denied member and anonymous calls.
