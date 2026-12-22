@@ -40,6 +40,11 @@ it("selects an older version and saves edited details under the same song", asyn
   fireEvent.click(
     await screen.findByRole("button", { name: "Use this version" }),
   );
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "View previous versions" }),
+    ),
+  );
   fireEvent.change(screen.getByLabelText("Key (optional)"), {
     target: { value: "B" },
   });
