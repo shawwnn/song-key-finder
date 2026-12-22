@@ -2,7 +2,7 @@
 
 ## Status
 
-The owner confirmed the design. This is the implementation plan for review. No migrations or application changes are included in this checkpoint.
+The owner confirmed the design. Group F is implemented and verified locally. See the [Group F summary](./SONG-LEADER-GROUP-F-SUMMARY.md) for commits, results and remaining review gates.
 
 ## Agreed behavior
 
