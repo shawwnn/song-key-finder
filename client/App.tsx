@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import SavedSongs from "./pages/SavedSongs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
 import Admin from "./pages/Admin";
+import AdminSongBulletin from "./pages/AdminSongBulletin";
 import WeeklySetlistLayout from "./pages/WeeklySetlistLayout";
 import SongHistoryPage from "./pages/SongHistoryPage";
 import SongRecency from "./pages/SongRecency";
@@ -47,6 +48,10 @@ const App = () => {
                   <Route
                     path="/admin/saved-songs"
                     element={<AdminSavedSongs />}
+                  />
+                  <Route
+                    path="/admin/song-duplicates"
+                    element={<AdminSongBulletin />}
                   />
                   <Route path="/admin" element={<Admin />} />
                   <Route
