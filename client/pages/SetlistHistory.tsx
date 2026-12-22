@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatServiceDate } from "@/lib/service-date";
 import { getSetlistHistory, getSetlistSummaries } from "@/lib/setlist-edit-api";
 import type {
   SetlistAuditEntry,
@@ -140,7 +141,7 @@ function HistoryContent() {
                       className="text-primary underline"
                       to={`/weekly-setlist/${week.id}`}
                     >
-                      {week.serviceDate}
+                      {formatServiceDate(week.serviceDate)}
                     </Link>
                   </TableCell>
                   <TableCell>
@@ -183,7 +184,7 @@ function HistoryContent() {
               <li key={entry.id}>
                 <Card className="space-y-1 p-4 text-sm">
                   <p className="font-medium">
-                    {entry.serviceDate} ·{" "}
+                    {formatServiceDate(entry.serviceDate)} ·{" "}
                     {[
                       entry.section,
                       entry.position && `Slot ${entry.position}`,

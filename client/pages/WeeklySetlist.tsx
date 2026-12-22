@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import SetlistProgress from "@/components/weekly-setlist/SetlistProgress";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
+import { formatServiceDate } from "@/lib/service-date";
 import { formatSetlistMessage } from "@/lib/setlist-message";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,7 @@ function WeeklySetlistPreview() {
     <section className="mx-auto w-full max-w-5xl px-4 pb-24 pt-8 sm:px-6 sm:pb-8">
       <p className="text-sm text-primary">
         {sample === MOCK_WEEKLY_SETLIST ? "Sample week" : "Saved week"} ·{" "}
-        {sample.serviceDate}
+        {formatServiceDate(sample.serviceDate)}
       </p>
       <h1 className="font-display text-3xl font-semibold">Weekly Setlist</h1>
       <SetlistProgress

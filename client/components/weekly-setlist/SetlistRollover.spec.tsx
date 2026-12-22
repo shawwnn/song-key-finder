@@ -60,7 +60,7 @@ it("switches weeks at the cutoff and keeps an unsaved draft available to copy", 
   await act(async () => {
     vi.advanceTimersByTime(1250);
   });
-  expect(screen.getByText(/Service date · 2026-12-27/)).toBeTruthy();
+  expect(screen.getByText(/Service date · Sunday, December 27, 2026/)).toBeTruthy();
   expect(screen.getByRole("alert").textContent).toContain("Unfinished");
   expect(screen.queryByRole("textbox", { name: "Song" })).toBeNull();
   expect(mocks.saveSetlistEdit).not.toHaveBeenCalled();

@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { formatServiceDate } from "@/lib/service-date";
 import { formatSetlistMessage } from "@/lib/setlist-message";
 import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
@@ -491,7 +492,7 @@ export default function SetlistEditor() {
         view && (
           <>
             <p className="text-sm text-primary">
-              Service date · {view.serviceDate}
+              Service date · {formatServiceDate(view.serviceDate)}
             </p>
             {view.serviceDate !== weekContext.activeServiceDate && (
               <p className="text-sm text-muted-foreground">
@@ -508,6 +509,7 @@ export default function SetlistEditor() {
                 key={view.id}
                 label="Service date"
                 value={view.serviceDate}
+                display={formatServiceDate(view.serviceDate)}
                 type="date"
                 disabled={busy}
                 onSave={(value) =>
