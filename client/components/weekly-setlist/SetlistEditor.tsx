@@ -475,7 +475,9 @@ export default function SetlistEditor() {
       className="mx-auto w-full max-w-5xl space-y-5 px-4 py-8 sm:px-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold">Weekly Setlist</h1>
+        <p className="text-sm font-semibold text-muted-foreground">
+          Weekly Setlist
+        </p>
         <Button asChild variant="outline">
           <Link to="/weekly-setlist/history">View history</Link>
         </Button>
@@ -510,12 +512,20 @@ export default function SetlistEditor() {
       ) : (
         view && (
           <>
-            <p className="text-sm text-primary">
-              {view.serviceType
-                ? serviceTypeLabel(view.serviceType, view.customServiceLabel)
-                : "Service date"}{" "}
-              · {formatServiceDate(view.serviceDate)}
-            </p>
+            {view.serviceType ? (
+              <div className="space-y-2">
+                <h1 className="break-words font-display text-5xl font-semibold leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+                  {serviceTypeLabel(view.serviceType, view.customServiceLabel)}
+                </h1>
+                <p className="text-sm text-primary">
+                  {formatServiceDate(view.serviceDate)}
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-primary">
+                Service date · {formatServiceDate(view.serviceDate)}
+              </p>
+            )}
             {!id && (
               <p className="text-sm text-muted-foreground">
                 This is the service Sunday. The active setlist switches at 11

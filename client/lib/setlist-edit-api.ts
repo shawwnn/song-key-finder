@@ -66,6 +66,12 @@ export function getSetlistSummaries(offset = 0) {
     `/api/setlists?offset=${offset}`,
   );
 }
+export function getUpcomingServices(offset = 0) {
+  const query = new URLSearchParams({ upcoming: "1", offset: String(offset) });
+  return request<{ items: SetlistSummary[]; hasMore: boolean }>(
+    `/api/setlists?${query}`,
+  );
+}
 export function getSetlistHistory(offset = 0, setlistId?: string) {
   const query = new URLSearchParams({ offset: String(offset) });
   if (setlistId) query.set("setlistId", setlistId);

@@ -1,29 +1,27 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ServiceWeekNavigation } from "./ServiceWeekNavigation";
-import {
-  currentServiceWeek,
-  formatServiceDate,
-  shiftServiceWeek,
-} from "@/lib/service-date";
+import { useNavigate, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { formatServiceDate } from "@/lib/service-date";
 import { serviceTypeLabel } from "@/lib/service-type";
-import { getServicesForWeek } from "@/lib/setlist-edit-api";
+import { getUpcomingServices } from "@/lib/setlist-edit-api";
 import type { SetlistSummary } from "@shared/weekly-setlist-edit";
 
 export function ServicePicker() {
   const navigate = useNavigate();
-  const [offset, setOffset] = useState(0);
-  const [base] = useState(() => currentServiceWeek());
-  const week = shiftServiceWeek(base, offset);
+  const { id } = useParams();
   const [items, setItems] = useState<SetlistSummary[]>([]);
+  const [hasMore, setHasMore] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+
   useEffect(() => {
     let active = true;
-    setState("loading");
-    void getServicesForWeek(week.start, week.end)
-      .then((next) => {
+    void getUpcomingServices()
+      .then((page) => {
         if (active) {
-          setItems(next);
+          setItems(page.items);
+          setHasMore(page.hasMore);
           setState("ready");
         }
       })
@@ -31,15 +29,32 @@ export function ServicePicker() {
     return () => {
       active = false;
     };
-  }, [week.start, week.end]);
+  }, []);
+
+  async function loadMore() {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    setMoreError(false);
+    try {
+      const page = await getUpcomingServices(items.length);
+      setItems((previous) => [...previous, ...page.items]);
+      setHasMore(page.hasMore);
+    } catch {
+      setMoreError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
   return (
     <section className="mx-auto w-full max-w-5xl space-y-2 px-4 pt-5 sm:px-6">
-      <ServiceWeekNavigation week={week} offset={offset} onChange={setOffset} />
-      <label htmlFor="browse-service">Browse service setlists</label>
+      <label htmlFor="browse-service">
+        Browse current and upcoming services
+      </label>
       <select
         id="browse-service"
         className="block h-10 w-full rounded-md border border-input bg-background px-3"
-        value=""
+        value={id && items.some((item) => item.id === id) ? id : ""}
         disabled={state !== "ready" || !items.length}
         onChange={(event) => navigate(`/weekly-setlist/${event.target.value}`)}
       >
@@ -48,7 +63,7 @@ export function ServicePicker() {
             ? "Loading services…"
             : items.length
               ? "Choose a service"
-              : "No services this week"}
+              : "No upcoming services"}
         </option>
         {items.map((item) => (
           <option key={item.id} value={item.id}>
@@ -58,6 +73,20 @@ export function ServicePicker() {
         ))}
       </select>
       {state === "error" && <p role="alert">Services could not be loaded.</p>}
+      {hasMore && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={loadingMore}
+          onClick={() => void loadMore()}
+        >
+          {loadingMore ? "Loading…" : "Load more services"}
+        </Button>
+      )}
+      {moreError && (
+        <p role="alert">More services could not be loaded. Try again.</p>
+      )}
     </section>
   );
 }

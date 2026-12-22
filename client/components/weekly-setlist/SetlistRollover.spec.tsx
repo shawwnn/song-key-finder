@@ -60,7 +60,9 @@ it("switches weeks at the cutoff and keeps an unsaved draft available to copy", 
   await act(async () => {
     vi.advanceTimersByTime(1250);
   });
-  expect(screen.getByText(/Service date · Sunday, December 27, 2026/)).toBeTruthy();
+  expect(
+    screen.getByText(/Service date · Sunday, December 27, 2026/),
+  ).toBeTruthy();
   expect(screen.getByRole("alert").textContent).toContain("Unfinished");
   expect(screen.queryByRole("textbox", { name: "Song" })).toBeNull();
   expect(mocks.saveSetlistEdit).not.toHaveBeenCalled();
@@ -90,4 +92,24 @@ it("restricts past-week editing to admins", async () => {
   render(page());
   await screen.findByText(/Past week/);
   expect(screen.getAllByRole("button", { name: "Edit Song" })[0]).toBeEnabled();
+});
+
+it("renders the selected service type as the prominent heading", async () => {
+  mocks.getSetlist.mockResolvedValue({
+    ...response("thanks", "2027-01-01", "2026-12-27"),
+    setlist: { ...week("thanks", "2027-01-01"), serviceType: "thanksgiving" },
+  });
+  render(
+    <MemoryRouter initialEntries={["/weekly-setlist/thanks"]}>
+      <Routes>
+        <Route path="/weekly-setlist/:id" element={<SetlistEditor />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  const heading = await screen.findByRole("heading", {
+    name: "Thanksgiving",
+    level: 1,
+  });
+  expect(heading.className).toContain("text-5xl");
+  expect(screen.getByText("Friday, January 1, 2027")).toBeTruthy();
 });

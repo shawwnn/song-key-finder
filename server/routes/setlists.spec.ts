@@ -7,7 +7,12 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../auth/verify-user", () => ({ verifyRequestUser: mocks.verify }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
-import { createServiceSetlist, currentSetlist, editSetlist } from "./setlists";
+import {
+  createServiceSetlist,
+  currentSetlist,
+  editSetlist,
+  listSetlists,
+} from "./setlists";
 
 const id = "00000000-0000-4000-8000-000000000004";
 const actor = "00000000-0000-4000-8000-000000000001";
@@ -216,5 +221,55 @@ describe("shared setlist authorization and edits", () => {
     const res = await call();
     expect(res.status).toHaveBeenCalledWith(409);
     expect(res.json).toHaveBeenCalledWith({ status: "conflict" });
+  });
+});
+
+describe("upcoming service browsing", () => {
+  it("includes today in Manila and sorts active services chronologically across years", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-31T16:01:00Z"));
+    try {
+      const query = {
+        select: vi.fn().mockReturnThis(),
+        is: vi.fn().mockReturnThis(),
+        gte: vi.fn().mockReturnThis(),
+        order: vi.fn().mockReturnThis(),
+        range: vi.fn().mockResolvedValue({ data: [], error: null }),
+      };
+      mocks.createClient.mockReturnValue({ from: () => query });
+      const req = { query: { upcoming: "1", offset: "100" } };
+      const res = response();
+      await listSetlists(req as any, res as any, vi.fn());
+      expect(query.is).toHaveBeenCalledWith("deleted_at", null);
+      expect(query.gte).toHaveBeenCalledWith("service_date", "2027-01-01");
+      expect(query.order).toHaveBeenCalledWith("service_date", {
+        ascending: true,
+      });
+      expect(query.range).toHaveBeenCalledWith(100, 200);
+      expect(res.json).toHaveBeenCalledWith({ items: [], hasMore: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rejects invalid upcoming filters and unapproved accounts", async () => {
+    const res = response();
+    await listSetlists(
+      { query: { upcoming: "yes" } } as any,
+      res as any,
+      vi.fn(),
+    );
+    expect(res.status).toHaveBeenCalledWith(400);
+    mocks.verify.mockResolvedValueOnce({
+      status: "authenticated",
+      user: { id: actor, email: "other@example.com" },
+    });
+    const denied = response();
+    await listSetlists(
+      { query: { upcoming: "1" } } as any,
+      denied as any,
+      vi.fn(),
+    );
+    expect(denied.status).toHaveBeenCalledWith(403);
   });
 });

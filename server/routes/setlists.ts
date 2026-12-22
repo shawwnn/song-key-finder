@@ -175,6 +175,11 @@ function offset(req: Request): number {
 
 export const listSetlists = authorized(async (req, res, db) => {
   const start = offset(req);
+  const upcoming = req.query.upcoming === "1";
+  if (req.query.upcoming !== undefined && !upcoming) {
+    res.status(400).json({ code: "INVALID_SETLIST" });
+    return;
+  }
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const from = req.query.from;
   const to = req.query.to;
@@ -190,10 +195,24 @@ export const listSetlists = authorized(async (req, res, db) => {
     return;
   }
   let query = db.from("setlists").select(selectSetlist).is("deleted_at", null);
+  if (upcoming) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Manila",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((entry) => entry.type === type)!.value;
+    query = query.gte(
+      "service_date",
+      `${part("year")}-${part("month")}-${part("day")}`,
+    );
+  }
   if (typeof from === "string" && typeof to === "string")
     query = query.gte("service_date", from).lte("service_date", to);
   const { data, error } = await query
-    .order("service_date", { ascending: false })
+    .order("service_date", { ascending: upcoming })
     .order("id")
     .range(start, start + 100);
   if (error) throw error;

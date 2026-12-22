@@ -1,6 +1,6 @@
 # Flexible service setlists
 
-Admins can create a separate setlist for a service date and type. Sunday celebration is the default. The weekly page opens the active Sunday setlist and provides a week browser for other services.
+Admins can create a separate setlist for a service date and type. Sunday celebration is the default. The weekly page opens the active Sunday setlist and provides a browser for current and upcoming services across all dates.
 
 ## Service types
 
@@ -11,7 +11,7 @@ Sunday celebration, Devotional, Midweek service, Church anniversary, GIMIK anniv
 1. Open Admin and choose the team, date, and service type.
 2. Select **Create setlist**. The app opens the new setlist for editing.
 3. Add leaders and songs in the setlist editor.
-4. Use **Browse service setlists** and the week navigation to reopen a saved service.
+4. Use **Browse current and upcoming services** to reopen an active saved service. Services appear in date order from today onward, using Philippine time. Select **Load more services** for later pages. Use **View history** to find older active setlists. The service name appears as the large page heading.
 
 Only admins can create services. Approved users can edit additional services in the active service week. Admins can edit additional services outside that week. Sunday editing retains its existing rules. The active Sunday rolls over at 11 p.m. Philippine time each Sunday.
 
@@ -33,8 +33,9 @@ All three were applied to the configured Supabase project through the SQL editor
 
 ## Troubleshooting
 
-- **An active setlist already exists** — browse the matching week and open that team/date. A second active setlist is blocked.
+- **An active setlist already exists** — browse current and upcoming services or use history for an earlier date. A second active setlist is blocked.
 - **A deleted setlist used to block creation** — migration 003 allows a new active record while retaining the archived record. Verify the index has `WHERE (deleted_at IS NULL)` using the query below.
+- **A future date is missing** — the browser lists active saved setlists only. An archived setlist is excluded. An admin can create a new active setlist for that team and date while the archived record remains available for audit.
 - **Access denied** — confirm the signed-in account has the existing admin role and is on the application access list.
 - **Setlists are unavailable** — check the Render web service deployment, server-side Supabase configuration, and API routing. The service role key must remain server-side.
 
