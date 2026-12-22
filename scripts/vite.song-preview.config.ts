@@ -10,7 +10,10 @@ export default defineConfig({
   envDir: false,
   publicDir: false,
   plugins: [react()],
-  resolve: { alias: { "@": client } },
+  resolve: { alias: [
+    { find: "@/lib/use-song-leader-options", replacement: path.join(client, "testing/song-preview/leader-options.ts") },
+    { find: "@", replacement: client },
+  ] },
   server: {
     host: "127.0.0.1",
     port: 4174,
