@@ -14,11 +14,15 @@ export function useAdminSongLeaderCorrection(
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let active = true;
     void listWeeklySetlistCorrectionMembers(slot.setlist_id)
       .then((rows) => {
-        if (active) setMembers(rows);
+        if (active) {
+          setMembers(rows);
+          setLoaded(true);
+        }
       })
       .catch(() => {
         if (active) setError("Singer roster could not be loaded.");
@@ -39,5 +43,15 @@ export function useAdminSongLeaderCorrection(
       setBusy(false);
     }
   };
-  return { members, leader, setLeader, note, setNote, error, busy, save };
+  return {
+    members,
+    leader,
+    setLeader,
+    note,
+    setNote,
+    error,
+    busy,
+    loaded,
+    save,
+  };
 }
