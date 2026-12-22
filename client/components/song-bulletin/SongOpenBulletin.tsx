@@ -32,9 +32,10 @@ export function SongOpenBulletin() {
       {state.preview.isError && <p role="alert">Could not load the preview.</p>}
       {state.selected && state.preview.data && (
         <SongDuplicateCompare
-          key={state.preview.data.id}
+          key={state.preview.data.id + state.preview.data.token}
           preview={state.preview.data}
           onDone={state.refresh}
+          onCorrection={() => void state.preview.refetch()}
         />
       )}
     </div>
