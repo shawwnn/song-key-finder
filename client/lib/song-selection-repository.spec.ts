@@ -41,7 +41,7 @@ it("pages history and surfaces database errors", async () => {
     .mockResolvedValueOnce({ data: [row] })
     .mockResolvedValueOnce({ error: {} });
   expect(await readSongHistory("list", "song", 20)).toHaveLength(1);
-  expect(rpc).toHaveBeenLastCalledWith("read_setlist_song_history", {
+  expect(rpc).toHaveBeenLastCalledWith("read_setlist_song_history_with_leader", {
     p_setlist: "list",
     p_song: "song",
     p_limit: 20,
