@@ -9,22 +9,37 @@ export function useSongHistory(setlistId: string, songId: string) {
   const [more, setMore] = useState(false);
   useEffect(() => {
     let active = true;
-    void readSongHistory(setlistId, songId).then((page) => {
-      if (!active) return;
-      setEntries(page); setMore(page.length === 20); setLoading(false);
-    }, () => {
-      if (active) { setError("Song history could not be loaded."); setLoading(false); }
-    });
-    return () => { active = false; };
+    void readSongHistory(setlistId, songId).then(
+      (page) => {
+        if (!active) return;
+        setEntries(page);
+        setMore(page.length === 20);
+        setLoading(false);
+      },
+      () => {
+        if (active) {
+          setError("Song history could not be loaded.");
+          setLoading(false);
+        }
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [setlistId, songId]);
   async function loadMore() {
     if (loading || !more) return;
-    setLoading(true); setError("");
+    setLoading(true);
+    setError("");
     try {
       const page = await readSongHistory(setlistId, songId, entries.length);
-      setEntries((current) => [...current, ...page]); setMore(page.length === 20);
-    } catch { setError("More history could not be loaded."); }
-    finally { setLoading(false); }
+      setEntries((current) => [...current, ...page]);
+      setMore(page.length === 20);
+    } catch {
+      setError("More history could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
   }
   return { entries, loading, error, more, loadMore };
 }
