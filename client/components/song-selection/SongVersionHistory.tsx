@@ -12,7 +12,7 @@ export function SongVersionHistory({
   setlistId: string;
   songId: string;
   title: string;
-  onSelect: (entry: SongHistoryEntry) => void;
+  onSelect?: (entry: SongHistoryEntry) => void;
 }) {
   const { entries, loading, error, more, loadMore } = useSongHistory(
     setlistId,
@@ -31,14 +31,16 @@ export function SongVersionHistory({
             className="space-y-2 rounded border border-border p-2"
           >
             <SongHistoryDetails entry={entry} title={title} />
-            <Button
-              type="button"
-              variant="outline"
-              aria-label={`Use version recorded ${entry.serviceDate}${entry.key ? `, key ${entry.key}` : ""}`}
-              onClick={() => onSelect(entry)}
-            >
-              Use this version
-            </Button>
+            {onSelect && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-label={`Use version recorded ${entry.serviceDate}${entry.key ? `, key ${entry.key}` : ""}`}
+                onClick={() => onSelect(entry)}
+              >
+                Use this version
+              </Button>
+            )}
           </li>
         ))}
       </ul>
