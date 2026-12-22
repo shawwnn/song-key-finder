@@ -14,6 +14,10 @@ afterEach(cleanup);
 
 const save = vi.hoisted(() => vi.fn());
 const update = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/song-selection-repository", () => ({
+  searchSongMatches: async () => [],
+  readSongHistory: async () => [],
+}));
 vi.mock("@/auth/AuthProvider", () => ({ useAuth: () => ({ isAdmin: false }) }));
 vi.mock("@/lib/weekly-setlist-repository", async () => {
   const { MOCK_WEEKLY_SETLIST } = await import("@/lib/mock-weekly-setlist");
@@ -33,13 +37,14 @@ it("keeps the slot open after a failed save and confirms a successful retry", as
     .mockResolvedValueOnce(undefined);
   render(<WeeklySetlist />);
   await screen.findByText("Saved week", { exact: false });
-  const input = screen.getByLabelText("Awaiting song");
+  const input = screen.getByLabelText("Find or create a song");
   fireEvent.change(input, { target: { value: "Sunday Song" } });
-  fireEvent.click(screen.getByRole("button", { name: "Add approved song" }));
-  await screen.findByText("Could not save the approved song.");
-  expect(screen.queryByRole("heading", { name: "Sunday Song" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Add approved song" }));
-  await screen.findByRole("heading", { name: "Sunday Song" });
+  fireEvent.click(await screen.findByRole("button", { name: "Create a new song" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save song" }));
+  await screen.findByText("Could not save the song. Please try again.");
+  expect(screen.queryByRole("heading", { name: "Sunday Song", level: 3 })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save song" }));
+  await screen.findByRole("heading", { name: "Sunday Song", level: 3 });
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
 });
 
