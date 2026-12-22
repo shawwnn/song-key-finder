@@ -37,3 +37,7 @@ The identity correction RPC now reads the previous ID from locked records and re
 ## A.6.8 — setlist roster validation
 
 A database trigger verifies that assigned roster members belong to the setlist team and locks their rows during assignment. The 36-migration replay accepted a same-team member and rejected a foreign-team member. Existing inconsistent rows are not rewritten.
+
+## A.6.9 — referenced roster moves
+
+A trigger prevents moving a roster member to a team when existing setlists still reference the member from another team. The 37-migration replay rejected a referenced move and allowed an unreferenced move. Concurrent transactions need a full PostgreSQL test before rollout.
