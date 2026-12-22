@@ -3,13 +3,16 @@ import { useSongReviewActions } from "@/lib/use-song-review-actions";
 import { SongSurvivorPicker } from "./SongSurvivorPicker";
 import { SongImpact } from "./SongImpact";
 import { SongReviewControls } from "./SongReviewControls";
+import { SongConflictCorrections } from "./SongConflictCorrections";
 
 export function SongDuplicateCompare({
   preview,
   onDone,
+  onCorrection,
 }: {
   preview: DuplicatePreview;
   onDone: () => Promise<void>;
+  onCorrection?: () => void;
 }) {
   const actions = useSongReviewActions(preview, onDone);
   return (
@@ -22,6 +25,12 @@ export function SongDuplicateCompare({
         disabled={actions.busy || actions.confirming}
       />
       <SongImpact preview={preview} />
+      {onCorrection && (
+        <SongConflictCorrections
+          ids={preview.conflicts}
+          refresh={onCorrection}
+        />
+      )}
       <SongReviewControls preview={preview} actions={actions} />
     </section>
   );
