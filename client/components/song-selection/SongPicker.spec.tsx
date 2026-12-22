@@ -32,13 +32,13 @@ it("selects an older version and saves edited details under the same song", asyn
       <SongPicker setlistId="list" onSave={save} />
     </SongHistoryTestRouter>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Use this song" }));
+  fireEvent.click(screen.getByRole("button", { name: /Use this song/ }));
   expect(screen.getByLabelText("Key (optional)")).toHaveProperty("value", "G");
   fireEvent.click(
     screen.getByRole("button", { name: "View previous versions" }),
   );
   fireEvent.click(
-    await screen.findByRole("button", { name: "Use this version" }),
+    await screen.findByRole("button", { name: /Use version recorded/ }),
   );
   await waitFor(() =>
     expect(document.activeElement).toBe(
