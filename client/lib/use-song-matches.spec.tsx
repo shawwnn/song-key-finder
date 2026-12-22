@@ -39,3 +39,21 @@ it("debounces typing and discards an older response", async () => {
   expect(result.current.matches).toEqual([{ songId: "new" }]);
   expect(search).toHaveBeenCalledTimes(2);
 });
+
+it("clears prior team matches immediately when the setlist changes", async () => {
+  vi.useFakeTimers();
+  search.mockResolvedValue([{ songId: "team-a" }]);
+  const { result, rerender } = renderHook(
+    ({ list }) => useSongMatches(list, "G"),
+    {
+      initialProps: { list: "a" },
+    },
+  );
+  await act(async () => {
+    vi.advanceTimersByTime(400);
+  });
+  expect(result.current.matches).toHaveLength(1);
+  rerender({ list: "b" });
+  expect(result.current.matches).toEqual([]);
+  expect(result.current.loading).toBe(true);
+});
