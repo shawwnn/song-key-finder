@@ -20,6 +20,9 @@ The planned songs and section leaders for a team's service date.
 **Setlist Slot**:
 A position in a section of a **Weekly Setlist** that can contain a **Catalog Song** and optional performance details.
 
+**Team Singer**:
+A singer listed on a team's roster for weekly service planning.
+
 **Section Leader**:
 The singer assigned to a Praise or Worship section of a **Weekly Setlist**.
 
