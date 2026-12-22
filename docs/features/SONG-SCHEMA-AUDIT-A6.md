@@ -21,3 +21,7 @@ Replaced the admin update function with the protected claim and an unambiguous r
 ## A.6.4 — direct personal-save writes
 
 Restricted direct create, update and delete to the owner. Admin reads and audited admin RPCs remain available. The 32-migration replay verified owner writes, blocked direct cross-owner admin writes, and verified audited admin create/update/delete.
+
+## A.6.5 — planning change references
+
+The planning insert policy now requires a supplied slot to belong to the same setlist. The 33-migration replay allowed own-slot and slotless entries and rejected a cross-setlist reference.
