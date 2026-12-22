@@ -20,7 +20,14 @@ begin
       order by l.service_date desc, i.id limit 200
     ) as x), '[]'::jsonb),
     'service_count', (select count(*) from public.setlist_items where song_id in (c.song_a, c.song_b)),
-    'team_count', (select count(distinct team_id) from public.team_repertoire where song_id in (c.song_a, c.song_b)),
+    'team_count', (select count(*) from (
+      select team_id from public.team_repertoire where song_id in (c.song_a, c.song_b)
+      union select l.team_id from public.setlists as l join public.setlist_items as i on i.setlist_id = l.id
+        where i.song_id in (c.song_a, c.song_b)
+    ) as teams),
+    'repertoire_count', (select count(*) from public.team_repertoire where song_id in (c.song_a, c.song_b)),
+    'invalid_video_count', (select count(*) from public.setlist_items where song_id in (c.song_a, c.song_b)
+      and nullif(btrim(youtube_url), '') is not null and private.song_video_id(btrim(youtube_url)) is null),
     'conflicts', (select coalesce(jsonb_agg(setlist_id), '[]'::jsonb) from (
       select setlist_id from public.setlist_items where song_id in (c.song_a, c.song_b)
       group by setlist_id having count(*) > 1
