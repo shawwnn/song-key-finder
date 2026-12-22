@@ -123,7 +123,7 @@ type AuthorizedHandler = (
   actor: string,
 ) => Promise<void>;
 
-function authorized(handler: AuthorizedHandler): RequestHandler {
+export function authorized(handler: AuthorizedHandler): RequestHandler {
   return async (req, res) => {
     const url = process.env.VITE_SUPABASE_URL;
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -157,7 +157,7 @@ function authorized(handler: AuthorizedHandler): RequestHandler {
   };
 }
 
-function checkedId(req: Request, res: Response): string | null {
+export function checkedId(req: Request, res: Response): string | null {
   const parsed = idSchema.safeParse(req.params.id);
   if (!parsed.success) {
     res.status(400).json({ code: "INVALID_SETLIST" });
