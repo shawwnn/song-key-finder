@@ -152,7 +152,7 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { status, isAdmin } = useAuth();
+  const { status, isAdmin, authError, retryAuth } = useAuth();
   const activeAnalysis = useActiveAnalysis();
   const accessDenied = status === "accessDenied";
   const allLinks = [
@@ -243,6 +243,22 @@ function Header() {
           )}
         </nav>
       ) : null}
+      {authError && (
+        <div className="border-t border-destructive/20 bg-destructive/5 px-4 py-3">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+            <p role="alert" className="text-sm text-destructive">
+              {authError}
+            </p>
+            <button
+              type="button"
+              onClick={retryAuth}
+              className="rounded-md border border-border px-3 py-1 text-sm"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
       {accessDenied ? <AccessDeniedBanner /> : null}
     </header>
   );

@@ -12,40 +12,49 @@ export const handleAuthAccess: RequestHandler = async (req, res) => {
     ? authorization.slice(7).trim()
     : "";
 
+  const respond = (status: number, code: AuthAccessResponse["code"]) => {
+    res
+      .status(status)
+      .json({ allowed: false, code } satisfies AuthAccessResponse);
+  };
   if (!supabaseUrl || !supabaseKey || allowedEmails().size === 0) {
-    const response: AuthAccessResponse = {
-      allowed: false,
-      code: "AUTH_NOT_CONFIGURED",
-    };
-    res.status(503).json(response);
+    respond(503, "AUTH_NOT_CONFIGURED");
     return;
   }
-
   if (!token) {
-    const response: AuthAccessResponse = {
-      allowed: false,
-      code: "AUTH_UNAUTHORIZED",
-    };
-    res.status(401).json(response);
+    respond(401, "AUTH_UNAUTHORIZED");
     return;
   }
 
-  const supabase = createClient(supabaseUrl, supabaseKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user?.email) {
-    const response: AuthAccessResponse = {
-      allowed: false,
-      code: "AUTH_UNAUTHORIZED",
-    };
-    res.status(401).json(response);
-    return;
+  try {
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error) {
+      if (
+        error.name === "AuthRetryableFetchError" ||
+        error.status === 0 ||
+        error.status === 408 ||
+        error.status === 429 ||
+        (error.status ?? 0) >= 500
+      ) {
+        respond(503, "AUTH_UNAVAILABLE");
+      } else {
+        respond(401, "AUTH_UNAUTHORIZED");
+      }
+      return;
+    }
+    if (!data.user?.email) {
+      respond(401, "AUTH_UNAUTHORIZED");
+      return;
+    }
+    if (!isAllowedEmail(data.user.email)) {
+      respond(403, "AUTH_FORBIDDEN");
+      return;
+    }
+    res.status(200).json({ allowed: true } satisfies AuthAccessResponse);
+  } catch {
+    respond(503, "AUTH_UNAVAILABLE");
   }
-
-  const allowed = isAllowedEmail(data.user.email);
-  const response: AuthAccessResponse = allowed
-    ? { allowed: true }
-    : { allowed: false, code: "AUTH_FORBIDDEN" };
-  res.status(allowed ? 200 : 403).json(response);
 };
