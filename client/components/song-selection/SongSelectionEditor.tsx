@@ -33,11 +33,14 @@ export function SongSelectionEditor({
   return (
     <form
       className="space-y-3"
+      data-setlist-draft="Song"
+      data-original=""
       onSubmit={(event) => {
         event.preventDefault();
         void editor.submit(title, match?.songId);
       }}
     >
+      <input type="hidden" name="draft" value={title} readOnly />
       <h4 className="text-xl font-bold sm:text-2xl">{title}</h4>
       <fieldset disabled={editor.busy} className="space-y-3">
         <SongEditorFields

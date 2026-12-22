@@ -350,12 +350,13 @@ export default function SetlistEditor({
         previousView.current.id !== data.setlist.id
       ) {
         const drafts = Array.from(
-          root.current?.querySelectorAll<HTMLFormElement>(
-            "form[data-setlist-draft]",
+          root.current?.querySelectorAll<HTMLElement>(
+            "[data-setlist-draft]",
           ) ?? [],
         ).flatMap((form) => {
-          const input = form.elements.namedItem("draft") as
-            HTMLInputElement | HTMLSelectElement | null;
+          const input = form.querySelector<HTMLInputElement | HTMLSelectElement>(
+            '[name="draft"]',
+          );
           if (!input || input.value === form.dataset.original) return [];
           const section = form.closest<HTMLElement>("[data-setlist-section]")
             ?.dataset.setlistSection;
