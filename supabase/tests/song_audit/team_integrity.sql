@@ -2,11 +2,14 @@
 set local role authenticated;
 select set_config('request.jwt.claim.sub', pg_temp.audit_id(1)::text, true);
 
-insert into public.setlist_changes(setlist_id, setlist_item_id, change_kind, changed_field, changed_by)
-  values (pg_temp.audit_id(6), pg_temp.audit_id(9), 'planning', 'song', pg_temp.audit_id(1));
-
 do $$
 begin
+  begin
+    insert into public.setlist_changes(setlist_id, setlist_item_id, change_kind, changed_field, changed_by)
+      values (pg_temp.audit_id(6), pg_temp.audit_id(9), 'planning', 'song', pg_temp.audit_id(1));
+    raise exception 'Direct audit insert was allowed';
+  exception when insufficient_privilege then null;
+  end;
   begin
     insert into public.setlist_changes(setlist_id, setlist_item_id, change_kind, changed_field, changed_by)
       values (pg_temp.audit_id(6), pg_temp.audit_id(10), 'planning', 'song', pg_temp.audit_id(1));
