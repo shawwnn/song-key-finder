@@ -4,14 +4,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ArrowUpRight } from "lucide-react";
 import { formatServiceDate } from "@/lib/service-date";
 import { getSetlistHistory, getSetlistSummaries } from "@/lib/setlist-edit-api";
 import type {
@@ -30,15 +23,22 @@ function formatTime(value: string) {
   return Number.isNaN(date.getTime()) ? value : dateTime.format(date);
 }
 
-function SectionHistory({ section }: { section: SetlistSectionView }) {
+function SectionHistory({
+  title,
+  section,
+}: {
+  title: string;
+  section: SetlistSectionView;
+}) {
   return (
-    <div className="min-w-40 space-y-1">
-      <p className="text-muted-foreground">
+    <div className="min-w-0 space-y-2">
+      <h4 className="font-semibold">{title}</h4>
+      <p className="text-sm text-muted-foreground">
         {section.leader?.name ?? "No leader"}
       </p>
-      <ol className="list-inside list-decimal space-y-1">
+      <ol className="list-outside list-decimal space-y-2 pl-5 text-sm">
         {section.slots.map((song, index) => (
-          <li key={index}>
+          <li key={index} className="break-words pl-1">
             {song ? (
               <>
                 {song.title} · {song.key ?? "Key pending"}{" "}
@@ -125,35 +125,30 @@ function HistoryContent() {
           Saved weeks
         </h2>
         {weeks.length ? (
-          <Table aria-label="Weekly setlist history">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Service date</TableHead>
-                <TableHead>Praise</TableHead>
-                <TableHead>Worship</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {weeks.map((week) => (
-                <TableRow key={week.id}>
-                  <TableCell>
-                    <Link
-                      className="text-primary underline"
-                      to={`/weekly-setlist/${week.id}`}
-                    >
-                      {formatServiceDate(week.serviceDate)}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    <SectionHistory section={week.praise} />
-                  </TableCell>
-                  <TableCell>
-                    <SectionHistory section={week.worship} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ol aria-label="Weekly setlist history" className="space-y-4">
+            {weeks.map((week) => (
+              <li key={week.id}>
+                <Card className="space-y-4 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                    <h3 className="text-base font-semibold">
+                      <Link
+                        className="inline-flex items-center gap-2 rounded-sm text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+                        to={`/weekly-setlist/${week.id}`}
+                      >
+                        <time dateTime={week.serviceDate}>{formatServiceDate(week.serviceDate)}</time>
+                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </h3>
+                    <span className="text-xs text-muted-foreground">Service date</span>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+                    <SectionHistory title="Praise" section={week.praise} />
+                    <SectionHistory title="Worship" section={week.worship} />
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ol>
         ) : (
           <p className="text-sm text-muted-foreground">No saved weeks.</p>
         )}
@@ -232,7 +227,7 @@ export default function SetlistHistory() {
   const { status } = useAuth();
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-display text-3xl font-semibold">Setlist history</h1>
         <Button asChild variant="outline">
           <Link to="/weekly-setlist">Weekly setlist</Link>

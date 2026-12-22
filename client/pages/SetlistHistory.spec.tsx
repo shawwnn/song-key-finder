@@ -70,12 +70,18 @@ it("shows the weekly lineup, blanks, and audit entries to signed-in users", asyn
       <SetlistHistory />
     </MemoryRouter>,
   );
-  const table = await screen.findByRole("table", {
+  const weeks = await screen.findByRole("list", {
     name: "Weekly setlist history",
   });
-  expect(within(table).getByText(/Morning Song/)).toBeInTheDocument();
-  expect(within(table).getAllByText("Open slot")).toHaveLength(3);
-  expect(within(table).getByRole("link", { name: "YouTube" })).toHaveAttribute(
+  expect(within(weeks).getByRole("link", { name: "Sunday, December 20, 2026" })).toHaveAttribute(
+    "href",
+    "/weekly-setlist/week",
+  );
+  expect(within(weeks).getByRole("heading", { name: "Praise" })).toBeInTheDocument();
+  expect(within(weeks).getByRole("heading", { name: "Worship" })).toBeInTheDocument();
+  expect(within(weeks).getByText(/Morning Song/)).toBeInTheDocument();
+  expect(within(weeks).getAllByText("Open slot")).toHaveLength(3);
+  expect(within(weeks).getByRole("link", { name: "YouTube" })).toHaveAttribute(
     "href",
     "https://youtu.be/abcd1234efg",
   );
