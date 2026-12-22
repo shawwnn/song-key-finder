@@ -161,6 +161,7 @@ export async function saveWeeklySetlistItem(
     youtubeUrl?: string;
     artist?: string;
     createNew?: boolean;
+    leader?: SongLeaderChoice;
   } = {},
 ): Promise<void> {
   if (!supabase) return;
@@ -168,7 +169,7 @@ export async function saveWeeklySetlistItem(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Sign in to save the setlist.");
-  const { error } = await supabase.rpc("save_setlist_song", {
+  const { error } = await supabase.rpc(selection.leader ? "save_setlist_song_with_leader" : "save_setlist_song", {
     p_setlist: setlistId,
     p_section: section,
     p_position: position,
@@ -179,6 +180,10 @@ export async function saveWeeklySetlistItem(
     p_artist: selection.artist ?? null,
     p_version: selection.versionId ?? null,
     p_create_new: selection.createNew ?? false,
+    ...(selection.leader ? {
+      p_source: selection.leader.source,
+      p_leader: selection.leader.source === "manual" ? selection.leader.memberId : null,
+    } : {}),
   });
   if (error) throw new Error("Setlist item could not be saved.");
 }
