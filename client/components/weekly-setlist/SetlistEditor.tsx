@@ -292,7 +292,9 @@ function SectionCard({
   );
 }
 
-export default function SetlistEditor() {
+export default function SetlistEditor({
+  onCurrentId,
+}: { onCurrentId?: (id: string) => void } = {}) {
   const { id } = useParams();
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -352,6 +354,7 @@ export default function SetlistEditor() {
       }
       previousView.current = data.setlist;
       setView(data.setlist);
+      onCurrentId?.(data.setlist.id);
       setMembers(data.members);
       setWeekContext({
         activeServiceDate: data.activeServiceDate,
@@ -369,7 +372,7 @@ export default function SetlistEditor() {
     } finally {
       if (request === requestSequence.current) setLoading(false);
     }
-  }, [id]);
+  }, [id, onCurrentId]);
   useEffect(() => {
     setLoading(true);
     setStatus("");

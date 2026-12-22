@@ -11,7 +11,7 @@ Sunday celebration, Devotional, Midweek service, Church anniversary, GIMIK anniv
 1. Open Admin and choose the team, date, and service type.
 2. Select **Create setlist**. The app opens the new setlist for editing.
 3. Add leaders and songs in the setlist editor.
-4. Use **Browse current and upcoming services** to reopen an active saved service. Services appear in date order from today onward, using Philippine time. Select **Load more services** for later pages. Use **View history** to find older active setlists. The service name appears as the large page heading.
+4. Use **Select service date** to reopen an active saved service. On the setlist page, **Previous** and **Next** move between actual saved services, including earlier services, and skip empty dates. Services appear in date order from today onward, using Philippine time. Select **Load more services** for later pages. Use **View history** to find older active setlists. The service name appears as the large page heading.
 
 Only admins can create services. Approved users can edit additional services in the active service week. Admins can edit additional services outside that week. Sunday editing retains its existing rules. The active Sunday rolls over at 11 p.m. Philippine time each Sunday.
 

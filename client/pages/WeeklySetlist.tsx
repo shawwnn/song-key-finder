@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { ServicePicker } from "@/components/weekly-setlist/ServicePicker";
 import SetlistEditor from "@/components/weekly-setlist/SetlistEditor";
@@ -246,11 +247,13 @@ function WeeklySetlistPreview() {
 
 export default function WeeklySetlist() {
   const { status } = useAuth();
+  const { id } = useParams();
+  const [currentId, setCurrentId] = useState<string>();
   if (status === "signedIn")
     return (
       <>
-        <ServicePicker />
-        <SetlistEditor />
+        <ServicePicker currentId={id ?? currentId} />
+        <SetlistEditor onCurrentId={setCurrentId} />
       </>
     );
   if (status === "loading")

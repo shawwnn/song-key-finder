@@ -66,6 +66,16 @@ export function getSetlistSummaries(offset = 0) {
     `/api/setlists?offset=${offset}`,
   );
 }
+export function getServiceNeighbors(id: string) {
+  return request<{
+    current: Pick<
+      SetlistSummary,
+      "id" | "serviceDate" | "serviceType" | "customServiceLabel"
+    >;
+    previousId: string | null;
+    nextId: string | null;
+  }>(`/api/setlists/${encodeURIComponent(id)}/neighbors`);
+}
 export function getUpcomingServices(offset = 0) {
   const query = new URLSearchParams({ upcoming: "1", offset: String(offset) });
   return request<{ items: SetlistSummary[]; hasMore: boolean }>(

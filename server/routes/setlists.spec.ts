@@ -12,6 +12,7 @@ import {
   currentSetlist,
   editSetlist,
   listSetlists,
+  serviceNeighbors,
 } from "./setlists";
 
 const id = "00000000-0000-4000-8000-000000000004";
@@ -271,5 +272,70 @@ describe("upcoming service browsing", () => {
       vi.fn(),
     );
     expect(denied.status).toHaveBeenCalledWith(403);
+  });
+});
+
+describe("service navigation", () => {
+  it("finds adjacent active services using date and id for ties", async () => {
+    const current = {
+      id,
+      service_date: "2027-01-01",
+      service_type: "thanksgiving",
+      custom_service_label: null,
+    };
+    const currentQuery = {
+      select: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: current, error: null }),
+    };
+    const adjacentQueries: any[] = [];
+    mocks.createClient.mockReturnValue({
+      from: () => {
+        if (!adjacentQueries.length) {
+          adjacentQueries.push(currentQuery);
+          return currentQuery;
+        }
+        const query = {
+          select: vi.fn().mockReturnThis(),
+          is: vi.fn().mockReturnThis(),
+          or: vi.fn().mockReturnThis(),
+          order: vi.fn().mockReturnThis(),
+          limit: vi.fn().mockReturnThis(),
+          maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+        };
+        adjacentQueries.push(query);
+        return query;
+      },
+    });
+    const res = response();
+    await serviceNeighbors({ params: { id } } as any, res as any, vi.fn());
+    expect(adjacentQueries[1].or).toHaveBeenCalledWith(
+      `service_date.lt.2027-01-01,and(service_date.eq.2027-01-01,id.lt.${id})`,
+    );
+    expect(adjacentQueries[2].or).toHaveBeenCalledWith(
+      `service_date.gt.2027-01-01,and(service_date.eq.2027-01-01,id.gt.${id})`,
+    );
+    expect(adjacentQueries[1].is).toHaveBeenCalledWith("deleted_at", null);
+    expect(res.json).toHaveBeenCalledWith({
+      current: {
+        id,
+        serviceDate: "2027-01-01",
+        serviceType: "thanksgiving",
+        customServiceLabel: null,
+      },
+      previousId: null,
+      nextId: null,
+    });
+  });
+
+  it("rejects invalid ids before querying", async () => {
+    const res = response();
+    await serviceNeighbors(
+      { params: { id: "invalid" } } as any,
+      res as any,
+      vi.fn(),
+    );
+    expect(res.status).toHaveBeenCalledWith(400);
   });
 });

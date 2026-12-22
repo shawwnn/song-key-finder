@@ -1,19 +1,35 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { formatServiceDate } from "@/lib/service-date";
+import { formatShortServiceDate } from "@/lib/service-date";
 import { serviceTypeLabel } from "@/lib/service-type";
-import { getUpcomingServices } from "@/lib/setlist-edit-api";
+import {
+  getServiceNeighbors,
+  getUpcomingServices,
+} from "@/lib/setlist-edit-api";
 import type { SetlistSummary } from "@shared/weekly-setlist-edit";
 
-export function ServicePicker() {
+type ServiceOption = Pick<
+  SetlistSummary,
+  "id" | "serviceDate" | "serviceType" | "customServiceLabel"
+>;
+
+export function ServicePicker({ currentId }: { currentId?: string } = {}) {
   const navigate = useNavigate();
-  const { id } = useParams();
-  const [items, setItems] = useState<SetlistSummary[]>([]);
+  const [items, setItems] = useState<ServiceOption[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState(false);
+  const [neighbors, setNeighbors] = useState<{
+    current: ServiceOption;
+    previousId: string | null;
+    nextId: string | null;
+  } | null>(null);
+  const [neighborError, setNeighborError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+  const [listRetry, setListRetry] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -29,7 +45,23 @@ export function ServicePicker() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [listRetry]);
+
+  useEffect(() => {
+    if (!currentId) return;
+    let active = true;
+    void getServiceNeighbors(currentId)
+      .then((result) => {
+        if (active) {
+          setNeighbors(result);
+          setNeighborError(null);
+        }
+      })
+      .catch(() => active && setNeighborError(currentId));
+    return () => {
+      active = false;
+    };
+  }, [currentId, retry]);
 
   async function loadMore() {
     if (loadingMore) return;
@@ -46,37 +78,111 @@ export function ServicePicker() {
     }
   }
 
+  const adjacent = neighbors?.current.id === currentId ? neighbors : null;
+  const options =
+    adjacent && !items.some((item) => item.id === currentId)
+      ? [adjacent.current, ...items]
+      : items;
+  const selected = options.some((item) => item.id === currentId)
+    ? currentId
+    : "";
+  const open = (id: string) =>
+    navigate(`/weekly-setlist/${encodeURIComponent(id)}`);
+
   return (
-    <section className="mx-auto w-full max-w-5xl space-y-2 px-4 pt-5 sm:px-6">
-      <label htmlFor="browse-service">
-        Browse current and upcoming services
+    <section
+      aria-label="Service navigation"
+      className="mx-auto w-full max-w-5xl space-y-3 px-4 pt-5 sm:px-6"
+    >
+      <label
+        htmlFor="browse-service"
+        className="flex items-center gap-2 text-sm font-semibold"
+      >
+        <CalendarDays aria-hidden="true" className="size-4 text-primary" />
+        Select service date
       </label>
       <select
         id="browse-service"
-        className="block h-10 w-full rounded-md border border-input bg-background px-3"
-        value={id && items.some((item) => item.id === id) ? id : ""}
-        disabled={state !== "ready" || !items.length}
-        onChange={(event) => navigate(`/weekly-setlist/${event.target.value}`)}
+        className="block h-12 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-ring"
+        value={selected ?? ""}
+        disabled={state !== "ready" || !options.length}
+        onChange={(event) => {
+          if (event.target.value) open(event.target.value);
+        }}
       >
         <option value="">
           {state === "loading"
             ? "Loading services…"
-            : items.length
+            : options.length
               ? "Choose a service"
               : "No upcoming services"}
         </option>
-        {items.map((item) => (
+        {options.map((item) => (
           <option key={item.id} value={item.id}>
-            {serviceTypeLabel(item.serviceType, item.customServiceLabel)} ·{" "}
-            {formatServiceDate(item.serviceDate)}
+            {formatShortServiceDate(item.serviceDate)} ·{" "}
+            {serviceTypeLabel(item.serviceType, item.customServiceLabel)}
           </option>
         ))}
       </select>
-      {state === "error" && <p role="alert">Services could not be loaded.</p>}
+      {currentId && (
+        <nav
+          aria-label="Adjacent services"
+          className="grid grid-cols-2 gap-2 sm:flex"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 px-3"
+            disabled={!adjacent?.previousId}
+            onClick={() => adjacent?.previousId && open(adjacent.previousId)}
+          >
+            <ChevronLeft aria-hidden="true" /> Previous
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 px-3"
+            disabled={!adjacent?.nextId}
+            onClick={() => adjacent?.nextId && open(adjacent.nextId)}
+          >
+            Next <ChevronRight aria-hidden="true" />
+          </Button>
+        </nav>
+      )}
+      {state === "error" && (
+        <p role="alert">
+          Services could not be loaded.{" "}
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => {
+              setState("loading");
+              setListRetry((n) => n + 1);
+            }}
+          >
+            Retry
+          </Button>
+        </p>
+      )}
+      {neighborError === currentId && currentId && (
+        <p role="alert">
+          Service navigation could not be loaded.{" "}
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => {
+              setNeighborError(null);
+              setRetry((n) => n + 1);
+            }}
+          >
+            Retry
+          </Button>
+        </p>
+      )}
       {hasMore && (
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="sm"
           disabled={loadingMore}
           onClick={() => void loadMore()}

@@ -312,6 +312,49 @@ export const currentSetlist = authorized(async (_req, res, db, actor) => {
   if (error) throw error;
   await sendSetlist(res, db, data.setlist_id, data);
 });
+// Find adjacent active services in date order, including services on the same date.
+export const serviceNeighbors = authorized(async (req, res, db) => {
+  const id = checkedId(req, res);
+  if (!id) return;
+  const { data: current, error } = await db
+    .from("setlists")
+    .select("id,service_date,service_type,custom_service_label")
+    .is("deleted_at", null)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!current) {
+    res.status(404).json({ code: "SETLIST_NOT_FOUND" });
+    return;
+  }
+  const date = current.service_date;
+  const adjacent = (direction: "lt" | "gt") =>
+    db
+      .from("setlists")
+      .select("id")
+      .is("deleted_at", null)
+      .or(
+        `service_date.${direction}.${date},and(service_date.eq.${date},id.${direction}.${id})`,
+      )
+      .order("service_date", { ascending: direction === "gt" })
+      .order("id", { ascending: direction === "gt" })
+      .limit(1)
+      .maybeSingle();
+  const [previous, next] = await Promise.all([adjacent("lt"), adjacent("gt")]);
+  if (previous.error) throw previous.error;
+  if (next.error) throw next.error;
+  res.json({
+    current: {
+      id: current.id,
+      serviceDate: date,
+      serviceType: current.service_type,
+      customServiceLabel: current.custom_service_label,
+    },
+    previousId: previous.data?.id ?? null,
+    nextId: next.data?.id ?? null,
+  });
+});
+
 export const getSetlist = authorized(async (req, res, db) => {
   const id = checkedId(req, res);
   if (id) await sendSetlist(res, db, id);

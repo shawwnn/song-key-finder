@@ -14,6 +14,7 @@ import {
   getSetlist,
   listSetlists,
   setlistHistory,
+  serviceNeighbors,
 } from "./routes/setlists";
 
 // Local development keeps browser-safe and server-only values in .env.local.
@@ -69,6 +70,7 @@ export function createServer(
   app.post("/api/setlists/current", currentSetlist);
   app.post("/api/setlists/services", createServiceSetlist);
   app.get("/api/setlists/history", setlistHistory);
+  app.get("/api/setlists/:id/neighbors", serviceNeighbors);
   app.get("/api/setlists/:id", getSetlist);
   app.post("/api/setlists/:id/edit", editSetlist);
   app.post("/api/analyze", analyze.submit);
