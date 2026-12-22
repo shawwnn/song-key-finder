@@ -24,6 +24,7 @@ export function SongMatchChoices({
           <Button
             type="button"
             variant="outline"
+            aria-label={`Use this song: ${match.title}${match.preview ? `, recorded ${match.preview.serviceDate}` : ""}`}
             onClick={() => onSelect(match)}
           >
             Use this song

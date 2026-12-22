@@ -34,6 +34,7 @@ export function SongVersionHistory({
             <Button
               type="button"
               variant="outline"
+              aria-label={`Use version recorded ${entry.serviceDate}${entry.key ? `, key ${entry.key}` : ""}`}
               onClick={() => onSelect(entry)}
             >
               Use this version
