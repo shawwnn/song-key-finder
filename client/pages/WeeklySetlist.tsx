@@ -11,7 +11,7 @@ import SetlistProgress from "@/components/weekly-setlist/SetlistProgress";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { formatServiceDate } from "@/lib/service-date";
-import { formatSetlistMessage } from "@/lib/setlist-message";
+import { formatSetlistMessage, hasSetlistContent } from "@/lib/setlist-message";
 import { cn } from "@/lib/utils";
 
 const sections = ["praise", "worship"] as const;
@@ -22,6 +22,7 @@ function WeeklySetlistPreview() {
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
+  const [manualCopy, setManualCopy] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const songCount = sections.reduce(
     (count, section) =>
@@ -39,26 +40,37 @@ function WeeklySetlistPreview() {
     const order = sample[section].slots.map((_, index) => index);
     return reversed[section] ? order.reverse() : order;
   };
+  const messageSection = (section: (typeof sections)[number]) => ({
+    leader: sample[section].leader,
+    slots: positions(section).map((position) => {
+      const slot = `${section}-${position}`;
+      const song = sample[section].slots[position];
+      const title = song?.title ?? titles[slot];
+      return title ? {
+        title,
+        key: song?.key ?? keys[slot],
+        youtubeUrl: song?.youtubeUrl ?? links[slot],
+      } : null;
+    }),
+  });
+  const message = {
+    serviceDate: sample.serviceDate,
+    serviceLabel: "Sunday celebration",
+    sample: true,
+    praise: messageSection("praise"),
+    worship: messageSection("worship"),
+  };
   async function copySetlist() {
-    const songs = sections.flatMap((section) =>
-      positions(section).map((position) => {
-        const song = sample[section].slots[position];
-        const title = titles[`${section}-${position}`];
-        const key = keys[`${section}-${position}`];
-        const youtubeUrl = song?.youtubeUrl ?? links[`${section}-${position}`];
-        return song
-          ? { ...song, key: song.key ?? key, youtubeUrl }
-          : title
-            ? { title, key, youtubeUrl }
-            : null;
-      }),
-    );
+    if (!hasSetlistContent(message)) return;
+    const text = formatSetlistMessage(message);
     setCopyStatus("");
+    setManualCopy("");
     try {
-      await navigator.clipboard.writeText(formatSetlistMessage(songs));
+      await navigator.clipboard.writeText(text);
       setCopyStatus("Setlist copied.");
     } catch {
-      setCopyStatus("Could not copy the setlist. Check clipboard permissions.");
+      setManualCopy(text);
+      setCopyStatus("Clipboard unavailable. Select and copy the text below.");
     }
   }
 
@@ -234,6 +246,7 @@ function WeeklySetlistPreview() {
           className="w-full sm:w-auto"
           type="button"
           onClick={copySetlist}
+          disabled={!hasSetlistContent(message)}
         >
           Copy setlist
         </Button>
@@ -241,6 +254,17 @@ function WeeklySetlistPreview() {
       <p role="status" className="text-sm text-muted-foreground">
         {copyStatus}
       </p>
+      {manualCopy && (
+        <label className="mt-3 block space-y-2">
+          <span>Setlist text for manual copying</span>
+          <textarea
+            className="min-h-48 w-full rounded-md border border-input bg-background p-3"
+            readOnly
+            value={manualCopy}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </label>
+      )}
     </section>
   );
 }

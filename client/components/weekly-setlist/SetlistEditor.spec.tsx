@@ -123,3 +123,65 @@ it("opens one field at a time and keeps drafts when switching", async () => {
   ).toBe("Original");
   expect(api.saveSetlistEdit).not.toHaveBeenCalled();
 });
+
+it("copies the selected service and leaders before songs are entered", async () => {
+  api.getSetlist.mockResolvedValue({
+    setlist: {
+      ...view,
+      serviceDate: "2026-12-27",
+      serviceType: "others",
+      customServiceLabel: "Youth gathering",
+      praise: { leader: { id: "r", name: "Rara" }, slots: [null, null] },
+      worship: { leader: { id: "k", name: "Kiro" }, slots: [null, null] },
+    },
+    members: [],
+    activeServiceDate: "2026-12-27",
+    rolloverInMs: 604800000,
+  });
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  render(
+    <MemoryRouter>
+      <SetlistEditor />
+    </MemoryRouter>,
+  );
+  await screen.findByRole("heading", { name: "Youth gathering" });
+  fireEvent.click(screen.getByRole("button", { name: "Copy setlist" }));
+  await screen.findByText("Setlist copied.");
+  expect(writeText).toHaveBeenCalledWith(
+    [
+      "Youth gathering",
+      "December 27, 2026",
+      "",
+      "PRAISE",
+      "Leader: Rara",
+      "Songs: Pending",
+      "",
+      "WORSHIP",
+      "Leader: Kiro",
+      "Songs: Pending",
+    ].join("\n"),
+  );
+  vi.unstubAllGlobals();
+});
+
+it("offers selectable text when clipboard access fails", async () => {
+  const writeText = vi.fn().mockRejectedValue(new Error("Denied"));
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  render(
+    <MemoryRouter>
+      <SetlistEditor />
+    </MemoryRouter>,
+  );
+  await screen.findByText("Original", { exact: false });
+  fireEvent.click(screen.getByRole("button", { name: "Copy setlist" }));
+  await screen.findByText(/clipboard unavailable/i);
+  expect(
+    (
+      screen.getByLabelText(
+        "Setlist text for manual copying",
+      ) as HTMLTextAreaElement
+    ).value,
+  ).toContain("1. Original");
+  vi.unstubAllGlobals();
+});

@@ -37,7 +37,7 @@ week entry before planning. The app should never make a sample look like saved p
 | W1. Start a week | A user can create or open the current week in Supabase. | Reloading shows the same saved week; no sample is used for authenticated planning. |
 | W2. Progressive planning | Leaders and songs appear in separate, short steps. | The first screen does not show key, link, correction, roster, or repertoire fields. |
 | W3. Optional details | Key and YouTube reference can be added after a song exists. | Skipping either detail still produces a valid setlist. |
-| W4. Copy and handoff | The saved week becomes a Messenger-ready message. | Copy includes only entered songs and available details, in Praise-then-Worship order. |
+| W4. Copy and handoff | The saved week becomes a Messenger-ready message. | Copy includes the service date, both leaders and entered songs in Praise-then-Worship order, with pending labels for missing information. |
 | W5. Sunday correction | Admin can record actual song or singer changes later. | Original plan remains visible and corrected history is auditable. |
 | W6. Recency | The team can choose songs using past performance history. | Recency is read-only, oldest-first, and excludes future weeks. |
 

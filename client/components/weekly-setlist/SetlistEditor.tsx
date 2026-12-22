@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { serviceTypeLabel } from "@/lib/service-type";
 import { formatServiceDate } from "@/lib/service-date";
-import { formatSetlistMessage } from "@/lib/setlist-message";
+import { formatSetlistMessage, hasSetlistContent } from "@/lib/setlist-message";
 import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import type {
@@ -342,6 +342,7 @@ export default function SetlistEditor({
   const requestSequence = useRef(0);
   const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
   const [status, setStatus] = useState("");
+  const [manualCopy, setManualCopy] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [warning, setWarning] = useState<{
@@ -386,6 +387,7 @@ export default function SetlistEditor({
             `${previousView.current.serviceDate}\n${drafts.join("\n")}`,
           );
       }
+      setManualCopy("");
       previousView.current = data.setlist;
       setView(data.setlist);
       onCurrentId?.(data.setlist.id);
@@ -478,13 +480,18 @@ export default function SetlistEditor({
   }
 
   async function copy() {
-    if (!view) return;
+    if (!view || busy || !hasSetlistContent(view)) return;
+    const text = formatSetlistMessage({
+      ...view,
+      serviceLabel: serviceTypeLabel(view.serviceType, view.customServiceLabel),
+    });
+    setManualCopy("");
     try {
-      const songs = sections.flatMap((section) => view[section].slots);
-      await navigator.clipboard.writeText(formatSetlistMessage(songs));
+      await navigator.clipboard.writeText(text);
       setStatus("Setlist copied.");
     } catch {
-      setStatus("Could not copy the setlist. Check clipboard permissions.");
+      setManualCopy(text);
+      setStatus("Clipboard unavailable. Select and copy the text below.");
     }
   }
 
@@ -522,6 +529,17 @@ export default function SetlistEditor({
             <Link to="/weekly-setlist/history">View history</Link>
           </Button>
         </div>
+        {manualCopy && (
+          <label className="block space-y-2">
+            <span>Setlist text for manual copying</span>
+            <textarea
+              className="min-h-48 w-full rounded-md border border-input bg-background p-3"
+              readOnly
+              value={manualCopy}
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          </label>
+        )}
         {recoveredDraft && (
           <div role="alert" className="space-y-2 rounded-lg border p-4">
             <p>The week changed. Copy these unsaved edits for review.</p>
@@ -621,9 +639,18 @@ export default function SetlistEditor({
                 ))}
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={() => void copy()}>
+                <Button
+                  type="button"
+                  disabled={busy || !hasSetlistContent(view)}
+                  onClick={() => void copy()}
+                >
                   Copy setlist
                 </Button>
+                {!hasSetlistContent(view) && (
+                  <p className="self-center text-sm text-muted-foreground">
+                    Assign a leader or add a song to copy.
+                  </p>
+                )}
                 {isAdmin &&
                   (additional ||
                     view.serviceDate < weekContext.activeServiceDate) && (
