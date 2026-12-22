@@ -15,7 +15,7 @@ Review shared songs, setlists, roster, repertoire, correction history and person
 | High | Personal saves grant direct update/delete to admins. These writes can bypass the admin-operation audit RPCs. | [Admin RLS](../../supabase/migrations/202612030001_add_admin_saved_song_access.sql), [admin operations](../../supabase/migrations/202612030002_add_admin_saved_song_operations.sql) | Verify whether all admin changes must be audited. If so, constrain direct admin writes while retaining owner access and protected admin operations. |
 | Medium | Song titles are not unique, and a title lookup chooses one ID. Different compositions can share a title. | [Catalog](../../supabase/migrations/202612100001_create_song_catalog.sql), [client save](../../client/lib/weekly-setlist-repository.ts) | Keep stable IDs and explicit matching. Never auto-group existing titles. |
 | Medium | A service has unique positions, but no database rule prevents the same song appearing twice. Corrections can also change the song. | [Setlist schema](../../supabase/migrations/202612100002_create_weekly_setlists.sql), [correction RPC](../../supabase/migrations/202612120005_support_roster_identity_corrections.sql) | Apply the approved identity check to planning and corrections, with a concurrency-safe guard. |
-| Medium | Setlists have no unique team/date constraint in the migrations. The reader picks the latest visible date. | [Team scope](../../supabase/migrations/202612100003_scope_weekly_setlists_to_teams.sql), [reader](../../client/lib/weekly-setlist-repository.ts) | Check existing data and confirm the one-service-per-team/date assumption before adding a constraint. |
+| Medium | Setlists have no unique team/date constraint in the migrations. The reader picks the latest visible date. | [Team scope](../../supabase/migrations/202612100003_scope_weekly_setlists_to_teams.sql), [reader](../../client/lib/weekly-setlist-repository.ts) | Check service types and existing data. Multiple services on one date may be intentional. |
 | Medium | Section leader foreign keys do not enforce that the roster member belongs to the setlist's team. The admin assignment RPC checks this, but an admin roster edit can move a member between teams. | [Roster schema](../../supabase/migrations/202612120004_add_setlist_roster_members.sql), [roster edit](../../supabase/migrations/202612120007_admin_manage_roster_members.sql), [assignment](../../supabase/migrations/202612120013_admin_assign_setlist_leaders.sql) | Protect existing references when moving a roster member and verify team consistency at the database boundary. |
 | Medium | A roster account can be linked to multiple rows in the same team. Names are unique only as stored. | [Roster schema](../../supabase/migrations/202612120004_add_setlist_roster_members.sql) | Confirm the desired account-link rule. Audit duplicates before adding any per-team constraint. |
 | Medium | Shared catalog reads are allowed for all authenticated users by a permissive policy. | [Read/write policies](../../supabase/migrations/202612110001_allow_weekly_setlist_writes.sql) | Confirm the catalog is intended to be global. Keep team history and roster details scoped to authorized users. |
@@ -39,13 +39,13 @@ This is the first workstream. Each implementation sub-phase follows the 50 chang
 | --- | --- | --- |
 | A.1 | Inventory migration-defined tables, relationships, policies and functions. | Static findings recorded above. |
 | A.2 | Replay migrations and verify effective grants with synthetic roles. | [Local results](./SONG-SCHEMA-AUDIT-A2.md) recorded. Hosted drift remains unverified. |
-| A.3 | Check data integrity and collisions with read-only queries. | Counts, ambiguous rows and reference risks recorded. |
+| A.3 | Check data integrity and collisions with read-only queries. | [Synthetic results](./SONG-SCHEMA-AUDIT-A3.md) recorded. Real-data inventory remains pending. |
 | A.4 | Verify high-priority write and audit paths using test identities. | Reproducible authorization and audit tests. |
 | A.5 | Review remediation options and approve a safe rollout order. | Owner approves scope and rollback plan. |
 | A.6 | Implement each approved fix in separately reviewed sub-phases. | Local tests pass, diff budget checked, local commit recorded. |
 | A.7 | Recheck schema and access after approved fixes. | Owner reviews evidence before uniqueness migration. |
 
-A.2 is complete for the synthetic local replay. A.3–A.7 remain pending. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
+A.2 and A.3 have local synthetic results. Real-data checks and A.4–A.7 remain pending. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
 
 ## Decision on column count
 
