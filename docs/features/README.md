@@ -7,6 +7,7 @@
 
 ## Supporting records
 
+- [Song uniqueness release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md) — manual checks, integration findings and release steps.
 - [Supabase design](./SAVED-SONG-KEYS-SUPABASE-DESIGN.md) — approved table and RLS design.
 - [RLS evidence](./SAVED-SONG-KEYS-RLS-EVIDENCE.md) — recorded authorization checks.
 - [OAuth runbook](./SAVED-SONG-KEYS-OAUTH-RUNBOOK.md) — Google sign-in setup and callback notes.
