@@ -1,3 +1,6 @@
+import { SongLeaderLabel } from "@/components/song-selection/SongLeaderLabel";
+import { SongLeaderEditor } from "@/components/song-selection/SongLeaderEditor";
+import { isEditableSetlistDate } from "@/lib/setlist-edit-date";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import type { SongSelection } from "@/lib/song-selection";
@@ -412,6 +415,15 @@ export default function WeeklySetlist() {
                           Add approved song
                         </Button>
                       </form>
+                    )}
+                    {song?.slotId && sample.id && (
+                      <>
+                        <SongLeaderLabel name={song.songLeader?.name} />
+                        {isEditableSetlistDate(sample.serviceDate) && (
+                          <SongLeaderEditor setlistId={sample.id} itemId={song.slotId} section={section}
+                            leader={song.songLeader} onSaved={refresh} />
+                        )}
+                      </>
                     )}
                     {title && (
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
