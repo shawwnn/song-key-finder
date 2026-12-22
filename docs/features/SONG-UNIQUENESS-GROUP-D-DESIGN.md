@@ -14,4 +14,4 @@ Song titles remain prominent. YouTube links open the validated video through the
 
 ## Next review
 
-The owner approved implementation and later revised the mobile thumbnail size. Use a standard 16:9 landscape image across the card width on mobile. Keyboard access, visible focus and meaningful link labels remain acceptance criteria.
+The owner approved implementation. Group D is complete locally. The owner later revised the mobile thumbnail size. Use a standard 16:9 landscape image across the card width on mobile. Keyboard access, visible focus and meaningful link labels remain acceptance criteria.

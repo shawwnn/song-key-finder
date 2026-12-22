@@ -1,6 +1,6 @@
 # Song uniqueness — phased delivery plan
 
-Status: Groups A, B and C are complete locally. Review the [Group C checkpoint](./SONG-UNIQUENESS-GROUP-C-SUMMARY.md) before Phase 3. Hosted verification and owner review remain pending.
+Status: Groups A through D are complete locally. Review the [Group D checkpoint](./SONG-UNIQUENESS-GROUP-D-SUMMARY.md) before Phase 4. Hosted verification and owner review remain pending.
 
 ## Review rules
 
@@ -120,3 +120,7 @@ The [Group B summary](./SONG-UNIQUENESS-GROUP-B-SUMMARY.md) connects the local i
 ## C-group checkpoint
 
 The [Group C summary](./SONG-UNIQUENESS-GROUP-C-SUMMARY.md) connects the matching, history, selection and editing commits. Phase 3 UI polish and hosted verification remain pending.
+
+## D-group checkpoint
+
+The [Group D summary](./SONG-UNIQUENESS-GROUP-D-SUMMARY.md) connects the responsive previews, history navigation and accessibility commits. The admin bulletin remains a separate later feature.
