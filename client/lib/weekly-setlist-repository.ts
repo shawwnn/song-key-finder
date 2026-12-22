@@ -164,26 +164,16 @@ export async function saveWeeklySetlistItem(
 }
 
 export async function updateWeeklySetlistItem(
-  setlistId: string,
-  section: "praise" | "worship",
-  position: 1 | 2,
-  details: { key?: string; youtubeUrl?: string },
+  setlistId: string, section: "praise" | "worship", position: 1 | 2,
+  details: { key?: string | null; youtubeUrl?: string | null },
 ): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from("setlist_items")
-    .update({
-      ...(details.key !== undefined ? { service_key: details.key } : {}),
-      ...(details.youtubeUrl !== undefined
-        ? { youtube_url: details.youtubeUrl }
-        : {}),
-    })
-    .eq("setlist_id", setlistId)
-    .eq("section", section)
-    .eq("position", position)
-    .select("id")
-    .maybeSingle();
-  if (error || !data) throw new Error("Setlist details could not be saved.");
+  const { error } = await supabase.rpc("update_setlist_song_details", {
+    p_setlist: setlistId, p_section: section, p_position: position,
+    p_key: details.key ?? null, p_url: details.youtubeUrl ?? null,
+    p_set_key: details.key !== undefined, p_set_url: details.youtubeUrl !== undefined,
+  });
+  if (error) throw new Error("Setlist details could not be saved.");
 }
 
 export async function applyWeeklySetlistCorrection(input: {
