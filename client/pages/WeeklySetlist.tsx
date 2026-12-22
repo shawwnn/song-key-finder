@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import type { SongSelection } from "@/lib/song-selection";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -300,6 +301,17 @@ export default function WeeklySetlist() {
       .then(onSaved)
       .catch(() => setCopyStatus("Could not save setlist details."));
   };
+
+  async function saveSelection(section: (typeof sections)[number], position: number, selection: SongSelection) {
+    if (!sample.id) throw new Error("Setlist is unavailable.");
+    const { title, songId, versionId, key, youtubeUrl, artist, createNew } = selection;
+    const details = versionId ? { songId, versionId } : { songId, key, youtubeUrl, artist, createNew };
+    await saveWeeklySetlistItem(sample.id, section, (position + 1) as 1 | 2, title, details);
+    const slot = `${section}-${position}`;
+    setTitles((current) => ({ ...current, [slot]: title }));
+    if (key) setKeys((current) => ({ ...current, [slot]: key }));
+    if (youtubeUrl) setLinks((current) => ({ ...current, [slot]: youtubeUrl }));
+  }
 
   async function copySetlist() {
     const songs = sections.flatMap((section) =>
