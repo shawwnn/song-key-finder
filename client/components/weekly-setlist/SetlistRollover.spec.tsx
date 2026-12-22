@@ -53,8 +53,7 @@ it("switches weeks at the cutoff and keeps an unsaved draft available to copy", 
       </MemoryRouter>,
     );
   });
-  fireEvent.click(screen.getAllByRole("button", { name: "Edit Song" })[0]);
-  fireEvent.change(screen.getByRole("textbox", { name: "Song" }), {
+  fireEvent.change(screen.getAllByLabelText("Find or create a song")[0], {
     target: { value: "Unfinished" },
   });
   await act(async () => {
@@ -64,7 +63,7 @@ it("switches weeks at the cutoff and keeps an unsaved draft available to copy", 
     screen.getByText(/Service date · Sunday, December 27, 2026/),
   ).toBeTruthy();
   expect(screen.getByRole("alert").textContent).toContain("Unfinished");
-  expect(screen.queryByRole("textbox", { name: "Song" })).toBeNull();
+  expect(screen.queryByDisplayValue("Unfinished")).toBeNull();
   expect(mocks.saveSetlistEdit).not.toHaveBeenCalled();
 });
 
@@ -81,9 +80,7 @@ it("restricts past-week editing to admins", async () => {
   );
   const first = render(page());
   await screen.findByText(/Past week/);
-  expect(
-    screen.getAllByRole("button", { name: "Edit Song" })[0],
-  ).toBeDisabled();
+  expect(screen.queryByLabelText("Find or create a song")).toBeNull();
   expect(
     screen.queryByRole("button", { name: "Edit Service date" }),
   ).toBeNull();
@@ -91,7 +88,7 @@ it("restricts past-week editing to admins", async () => {
   mocks.admin = true;
   render(page());
   await screen.findByText(/Past week/);
-  expect(screen.getAllByRole("button", { name: "Edit Song" })[0]).toBeEnabled();
+  expect(screen.getAllByLabelText("Find or create a song")[0]).toBeEnabled();
 });
 
 it("renders the selected service type as the prominent heading", async () => {
