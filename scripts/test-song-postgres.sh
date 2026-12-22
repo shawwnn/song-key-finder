@@ -39,3 +39,4 @@ for file in supabase/tests/song_audit/*.sql; do
 done
 echo "$count SQL checks passed"
 bash scripts/test-song-postgres-saves.sh "$name"
+bash scripts/test-song-postgres-merge.sh "$name"
