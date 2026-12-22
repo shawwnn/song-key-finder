@@ -3,6 +3,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import type { SongSelection } from "@/lib/song-selection";
 import type { SavedDetails } from "@/lib/use-saved-song-details";
 import { SongPicker } from "@/components/song-selection/SongPicker";
+import { SavedSongDetailsEditor } from "@/components/song-selection/SavedSongDetailsEditor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -328,9 +329,9 @@ export default function WeeklySetlist() {
         const song = sample[section].slots[position];
         const title = titles[`${section}-${position}`];
         const key = keys[`${section}-${position}`];
-        const youtubeUrl = song?.youtubeUrl ?? links[`${section}-${position}`];
+        const youtubeUrl = links[`${section}-${position}`] ?? song?.youtubeUrl;
         return song
-          ? { ...song, key: song.key ?? key, youtubeUrl }
+          ? { ...song, key: key ?? song.key, youtubeUrl }
           : title
             ? { title, key, youtubeUrl }
             : null;
@@ -369,7 +370,8 @@ export default function WeeklySetlist() {
                 const song = sample[section].slots[position];
                 const slot = `${section}-${position}`;
                 const title = song?.title ?? titles[slot];
-                const key = song?.key ?? keys[slot];
+                const key = keys[slot] ?? song?.key;
+                const youtubeUrl = links[slot] ?? song?.youtubeUrl;
                 return (
                   <li key={slot} className="min-w-0 space-y-2 py-3 sm:py-4">
                     {title ? (
@@ -408,10 +410,18 @@ export default function WeeklySetlist() {
                     )}
                     {title && (
                       <small className="block text-muted-foreground">
-                        {key ?? "Key pending"}
+                        {key || "Key pending"}
                       </small>
                     )}
-                    {title && (!key || !(song?.youtubeUrl || links[slot])) && (
+                    {title && sample.id && (
+                      <SavedSongDetailsEditor
+                        title={title}
+                        songKey={key}
+                        url={youtubeUrl}
+                        onSave={(details) => saveDetails(section, position, details)}
+                      />
+                    )}
+                    {title && !sample.id && (!key || !youtubeUrl) && (
                       <Button
                         type="button"
                         variant="outline"
@@ -424,7 +434,7 @@ export default function WeeklySetlist() {
                         {editing === slot ? "Done" : "Edit details"}
                       </Button>
                     )}
-                    {title && !key && (
+                    {title && !sample.id && !key && (
                       <form
                         hidden={editing !== slot}
                         className="space-y-2"
@@ -450,8 +460,8 @@ export default function WeeklySetlist() {
                         </Button>
                       </form>
                     )}
-                    {title &&
-                      (song?.youtubeUrl || links[slot] ? (
+                    {title && !sample.id &&
+                      (youtubeUrl ? (
                         <small className="block text-muted-foreground">
                           YouTube link added
                         </small>
