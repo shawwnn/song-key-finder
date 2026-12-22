@@ -1,25 +1,27 @@
 import type { SongHistoryEntry } from "@/lib/song-selection";
-import { getSongVideoId } from "@/lib/song-identity";
+import { SongVideoThumbnail } from "./SongVideoThumbnail";
 
-export function SongHistoryDetails({ entry }: { entry: SongHistoryEntry }) {
-  const videoId = entry.youtubeUrl ? getSongVideoId(entry.youtubeUrl) : null;
+export function SongHistoryDetails({
+  entry,
+}: {
+  entry: SongHistoryEntry | null;
+}) {
   return (
-    <div className="space-y-1 text-sm text-muted-foreground">
-      <p>
-        Recorded {entry.serviceDate} · {entry.section}
-      </p>
-      {entry.sectionLeader && <p>Section leader · {entry.sectionLeader}</p>}
-      <p>Key · {entry.key || "Not recorded"}</p>
-      {entry.artist && <p>Artist · {entry.artist}</p>}
-      {videoId && (
-        <a
-          className="text-primary underline"
-          href={`https://www.youtube.com/watch?v=${videoId}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open YouTube video
-        </a>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+      <SongVideoThumbnail url={entry?.youtubeUrl} />
+      {entry ? (
+        <div className="space-y-1 text-sm text-muted-foreground">
+          <p>
+            Recorded {entry.serviceDate} · {entry.section}
+          </p>
+          {entry.sectionLeader && <p>Section leader · {entry.sectionLeader}</p>}
+          <p>Key · {entry.key || "Not recorded"}</p>
+          {entry.artist && <p>Artist · {entry.artist}</p>}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          No team history recorded.
+        </p>
       )}
     </div>
   );
