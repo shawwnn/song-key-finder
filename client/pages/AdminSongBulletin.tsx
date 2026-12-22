@@ -31,7 +31,16 @@ function BulletinContent() {
 
 export default function AdminSongBulletin() {
   const { status, isAdmin } = useAuth();
-  if (status === "signedOut") return <AuthControl />;
+  if (status === "loading") return <p role="status">Checking admin access…</p>;
+  if (status === "unconfigured")
+    return <p>Administration is not configured.</p>;
+  if (status === "signedOut")
+    return (
+      <section className="space-y-4 p-6">
+        <h1 className="text-2xl font-semibold">Sign in to continue</h1>
+        <AuthControl />
+      </section>
+    );
   if (status !== "signedIn" || !isAdmin) return <p>Admin access required.</p>;
   return (
     <section className="mx-auto w-full max-w-4xl space-y-6 px-5 py-12 sm:px-8">
