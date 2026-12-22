@@ -2,6 +2,7 @@ import {
   AudioLines,
   Bookmark,
   CalendarDays,
+  CircleAlert,
   ExternalLink,
   History,
   ShieldCheck,
@@ -16,6 +17,7 @@ import { AuthControl } from "@/components/auth/AuthControl";
 import { ActiveAnalysisStrip } from "@/components/analysis/ActiveAnalysisStrip";
 import { useActiveAnalysis } from "@/analysis/AnalysisProvider";
 import { cn } from "@/lib/utils";
+import { useSongBulletinCount } from "@/lib/use-song-bulletin-count";
 
 const focusRing =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -68,6 +70,7 @@ function PrimaryNavLink({
   onNavigate,
   className,
   badge,
+  adminAlert,
 }: {
   to: string;
   label: string;
@@ -75,6 +78,7 @@ function PrimaryNavLink({
   onNavigate?: () => void;
   className?: string;
   badge?: boolean;
+  adminAlert?: boolean;
 }) {
   return (
     <NavLink
@@ -93,6 +97,13 @@ function PrimaryNavLink({
     >
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       {label}
+      {adminAlert && (
+        <CircleAlert
+          className="size-4 text-warning"
+          aria-label="Unresolved song duplicates"
+          role="img"
+        />
+      )}
       {badge ? (
         <span
           className="inline-flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground"
@@ -154,6 +165,7 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { status, isAdmin } = useAuth();
   const activeAnalysis = useActiveAnalysis();
+  const bulletinCount = useSongBulletinCount(status === "signedIn" && isAdmin);
   const accessDenied = status === "accessDenied";
   const allLinks = [
     ...primaryLinks,
@@ -197,6 +209,7 @@ function Header() {
             <PrimaryNavLink
               key={link.to}
               {...link}
+              adminAlert={link.to === "/admin" && bulletinCount > 0}
               badge={
                 link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
@@ -209,7 +222,13 @@ function Header() {
           type="button"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-label={
+            menuOpen
+              ? "Close menu"
+              : bulletinCount > 0
+                ? "Open menu, unresolved song duplicates"
+                : "Open menu"
+          }
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
             "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 lg:hidden",
@@ -217,6 +236,12 @@ function Header() {
           )}
         >
           <MenuIcon open={menuOpen} />
+          {bulletinCount > 0 && (
+            <CircleAlert
+              className="absolute -right-1 -top-1 size-4 text-warning"
+              aria-hidden="true"
+            />
+          )}
         </button>
       </div>
       {menuOpen ? (
@@ -229,6 +254,7 @@ function Header() {
             <PrimaryNavLink
               key={link.to}
               {...link}
+              adminAlert={link.to === "/admin" && bulletinCount > 0}
               badge={
                 link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
