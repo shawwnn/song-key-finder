@@ -147,31 +147,54 @@ export async function setTeamRepertoireMembership(
 }
 
 export async function saveWeeklySetlistItem(
-  setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string,
-  selection: { songId?: string; versionId?: string; key?: string; youtubeUrl?: string; artist?: string;
-    createNew?: boolean } = {},
+  setlistId: string,
+  section: "praise" | "worship",
+  position: 1 | 2,
+  title: string,
+  selection: {
+    songId?: string;
+    versionId?: string;
+    key?: string;
+    youtubeUrl?: string;
+    artist?: string;
+    createNew?: boolean;
+  } = {},
 ): Promise<void> {
   if (!supabase) return;
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Sign in to save the setlist.");
   const { error } = await supabase.rpc("save_setlist_song", {
-    p_setlist: setlistId, p_section: section, p_position: position, p_song: selection.songId ?? null,
-    p_title: title, p_key: selection.key ?? null, p_url: selection.youtubeUrl ?? null,
-    p_artist: selection.artist ?? null, p_version: selection.versionId ?? null,
+    p_setlist: setlistId,
+    p_section: section,
+    p_position: position,
+    p_song: selection.songId ?? null,
+    p_title: title,
+    p_key: selection.key ?? null,
+    p_url: selection.youtubeUrl ?? null,
+    p_artist: selection.artist ?? null,
+    p_version: selection.versionId ?? null,
     p_create_new: selection.createNew ?? false,
   });
   if (error) throw new Error("Setlist item could not be saved.");
 }
 
 export async function updateWeeklySetlistItem(
-  setlistId: string, section: "praise" | "worship", position: 1 | 2,
+  setlistId: string,
+  section: "praise" | "worship",
+  position: 1 | 2,
   details: { key?: string | null; youtubeUrl?: string | null },
 ): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase.rpc("update_setlist_song_details", {
-    p_setlist: setlistId, p_section: section, p_position: position,
-    p_key: details.key ?? null, p_url: details.youtubeUrl ?? null,
-    p_set_key: details.key !== undefined, p_set_url: details.youtubeUrl !== undefined,
+    p_setlist: setlistId,
+    p_section: section,
+    p_position: position,
+    p_key: details.key ?? null,
+    p_url: details.youtubeUrl ?? null,
+    p_set_key: details.key !== undefined,
+    p_set_url: details.youtubeUrl !== undefined,
   });
   if (error) throw new Error("Setlist details could not be saved.");
 }
