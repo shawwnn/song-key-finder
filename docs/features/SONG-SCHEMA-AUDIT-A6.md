@@ -25,3 +25,7 @@ Restricted direct create, update and delete to the owner. Admin reads and audite
 ## A.6.5 — planning change references
 
 The planning insert policy now requires a supplied slot to belong to the same setlist. The 33-migration replay allowed own-slot and slotless entries and rejected a cross-setlist reference.
+
+## A.6.6 — detail correction audit values
+
+The detail correction RPC derives the previous key or URL from the locked slot. The 34-migration replay verified the stored previous and next values and denied a nonadmin call.
