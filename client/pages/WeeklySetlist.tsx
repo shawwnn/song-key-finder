@@ -3,6 +3,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import type { SongSelection } from "@/lib/song-selection";
 import type { SavedDetails } from "@/lib/use-saved-song-details";
 import { SongPicker } from "@/components/song-selection/SongPicker";
+import { SongVideoThumbnail } from "@/components/song-selection/SongVideoThumbnail";
 import { SavedSongDetailsEditor } from "@/components/song-selection/SavedSongDetailsEditor";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -409,9 +410,12 @@ export default function WeeklySetlist() {
                       </form>
                     )}
                     {title && (
-                      <small className="block text-muted-foreground">
-                        {key || "Key pending"}
-                      </small>
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                        {sample.id && <SongVideoThumbnail url={youtubeUrl} title={title} />}
+                        <small className="block text-muted-foreground">
+                          {key || "Key pending"}
+                        </small>
+                      </div>
                     )}
                     {title && sample.id && (
                       <SavedSongDetailsEditor
