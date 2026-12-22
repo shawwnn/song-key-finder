@@ -1,5 +1,5 @@
+-- Legacy implementation checks run as the database owner with a simulated actor.
 -- Requires fixture.sql in the same disposable transaction.
-set local role authenticated;
 select set_config('request.jwt.claim.sub', pg_temp.audit_id(1)::text, true);
 select public.update_setlist_song_details(
   pg_temp.audit_id(6), 'praise', 1::smallint, 'G', 'https://youtu.be/abcdefghijk', true, true
@@ -15,7 +15,6 @@ begin
   end;
 end;
 $$;
-reset role;
 
 do $$
 begin

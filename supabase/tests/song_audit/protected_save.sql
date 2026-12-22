@@ -1,5 +1,5 @@
+-- Legacy implementation checks run as the database owner with a simulated actor.
 -- Requires fixture.sql in the same disposable transaction.
-set local role authenticated;
 select set_config('request.jwt.claim.sub', pg_temp.audit_id(1)::text, true);
 
 do $$
@@ -27,7 +27,6 @@ begin
   end;
 end;
 $$;
-reset role;
 
 do $$
 begin

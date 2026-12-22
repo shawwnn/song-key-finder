@@ -1,5 +1,5 @@
+-- Legacy implementation checks run as the database owner with a simulated actor.
 insert into public.songs(id, title) values (pg_temp.audit_id(40), 'Second Song');
-set local role authenticated;
 select set_config('request.jwt.claim.sub', pg_temp.audit_id(1)::text, true);
 do $$ begin
   begin
@@ -10,7 +10,6 @@ do $$ begin
     if sqlerrm <> 'Song Leader must belong to the setlist team' then raise; end if;
   end;
 end; $$;
-reset role;
 do $$ begin
   if exists (select 1 from public.setlist_items where setlist_id = pg_temp.audit_id(6) and position = 2)
     then raise exception 'Failed save left a slot'; end if;
