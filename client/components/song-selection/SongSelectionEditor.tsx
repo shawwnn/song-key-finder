@@ -1,3 +1,6 @@
+import { useState } from "react";
+import type { SongLeaderChoice, SongSection } from "@/lib/song-leader";
+import { SongLeaderSelect } from "./SongLeaderSelect";
 import type { SongMatch, SongSelection } from "@/lib/song-selection";
 import { useSongEditor } from "@/lib/use-song-editor";
 import { Button } from "@/components/ui/button";
@@ -5,6 +8,7 @@ import { SongEditorFields } from "./SongEditorFields";
 
 export function SongSelectionEditor({
   setlistId,
+  section,
   title,
   match,
   matches,
@@ -12,13 +16,20 @@ export function SongSelectionEditor({
   onSave,
 }: {
   setlistId: string;
+  section?: SongSection;
   title: string;
   match?: SongMatch;
   matches: SongMatch[];
   onBack: () => void;
   onSave: (selection: SongSelection) => Promise<void>;
 }) {
-  const editor = useSongEditor(setlistId, match?.preview ?? null, onSave);
+  const [leader, setLeader] = useState<SongLeaderChoice>({
+    source: "suggested",
+    memberId: null,
+  });
+  const editor = useSongEditor(setlistId, match?.preview ?? null, (selection) =>
+    onSave(section ? { ...selection, leader } : selection),
+  );
   return (
     <form
       className="space-y-3"
@@ -35,6 +46,14 @@ export function SongSelectionEditor({
           match={match}
           matches={matches}
         />
+        {section && (
+          <SongLeaderSelect
+            setlistId={setlistId}
+            section={section}
+            choice={leader}
+            onChange={setLeader}
+          />
+        )}
         <div className="flex flex-wrap gap-2">
           <Button type="submit">Save song</Button>
           <Button type="button" variant="ghost" onClick={onBack}>
