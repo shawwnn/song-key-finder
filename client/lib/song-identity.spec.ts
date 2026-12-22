@@ -16,7 +16,8 @@ it("recognizes equivalent video URLs", () => {
     "https://youtu.be/abcdefghijk",
     "https://www.youtube.com/watch?v=abcdefghijk&t=10",
     "https://youtube.com/shorts/abcdefghijk",
-  ]) expect(getSongVideoId(url)).toBe("abcdefghijk");
+  ])
+    expect(getSongVideoId(url)).toBe("abcdefghijk");
 });
 
 it("rejects unsafe or malformed video references", () => {
@@ -26,5 +27,6 @@ it("rejects unsafe or malformed video references", () => {
     "https://user@youtube.com/watch?v=abcdefghijk",
     "https://youtube.com.evil.test/watch?v=abcdefghijk",
     "https://youtube.com/watch?v=short",
-  ]) expect(getSongVideoId(url)).toBeNull();
+  ])
+    expect(getSongVideoId(url)).toBeNull();
 });
