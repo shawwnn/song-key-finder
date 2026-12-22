@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ auth: { getUser: vi.fn() }, rpc: vi.fn() }));
 vi.mock("@/lib/supabase", () => ({ supabase: mocks }));
 
-import { saveWeeklySetlistItem } from "./weekly-setlist-repository";
+import { saveWeeklySetlistItem, updateWeeklySetlistItem } from "./weekly-setlist-repository";
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -22,4 +22,12 @@ it("sends the selected version to the protected save", async () => {
 it("propagates a failed save", async () => {
   mocks.rpc.mockResolvedValue({ error: { code: "23505" } });
   await expect(saveWeeklySetlistItem("list", "worship", 2, "Grace")).rejects.toThrow("could not be saved");
+});
+
+it("distinguishes clearing a detail from leaving it unchanged", async () => {
+  await updateWeeklySetlistItem("list", "praise", 1, { key: null });
+  expect(mocks.rpc).toHaveBeenCalledWith("update_setlist_song_details", {
+    p_setlist: "list", p_section: "praise", p_position: 1,
+    p_key: null, p_url: null, p_set_key: true, p_set_url: false,
+  });
 });
