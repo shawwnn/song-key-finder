@@ -1,35 +1,22 @@
-import { useState } from "react";
 import type { SongHistoryEntry } from "@/lib/song-selection";
+import { useHistoryNavigation } from "@/lib/song-history-navigation";
 import { Button } from "@/components/ui/button";
-import { SongVersionHistory } from "./SongVersionHistory";
 
-export function SongHistoryBrowser({
-  setlistId,
-  songId,
-  onSelect,
-}: {
+export function SongHistoryBrowser(props: {
   setlistId: string;
   songId: string;
+  title: string;
   onSelect: (entry: SongHistoryEntry) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const navigation = useHistoryNavigation();
   return (
-    <div className="space-y-2">
-      <Button
-        type="button"
-        variant="outline"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? "Hide history" : "View previous versions"}
-      </Button>
-      {open && (
-        <SongVersionHistory
-          setlistId={setlistId}
-          songId={songId}
-          onSelect={onSelect}
-        />
-      )}
-    </div>
+    <Button
+      type="button"
+      variant="outline"
+      disabled={!navigation}
+      onClick={() => navigation?.open(props)}
+    >
+      View previous versions
+    </Button>
   );
 }
