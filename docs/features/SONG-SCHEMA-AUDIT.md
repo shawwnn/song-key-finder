@@ -45,10 +45,17 @@ This is the first workstream. Each implementation sub-phase follows the 50 chang
 | A.6 | Implement each approved fix in separately reviewed sub-phases. | Local tests pass, diff budget checked, local commit recorded. |
 | A.7 | Recheck schema and access after approved fixes. | Owner reviews evidence before uniqueness migration. |
 
-A.2–A.4 have local synthetic results. Real-data checks and A.5–A.7 remain pending. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
+A.2–A.4 have local synthetic results. A.5–A.7 local remediation and verification are recorded below. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
 
 ## Decision on column count
 
 There is no fixed column maximum. Keep fields together when they describe one concept, use foreign keys for relationships, and add constraints for actual invariants. Avoid splitting tables merely to reach three or five columns.
 
 A.4 also found caller-supplied previous values in correction logs and planning logs that can reference another setlist’s slot. Validate the actual prior value and enforce slot/setlist consistency.
+
+## Local remediation status
+
+- [A.5 review](./SONG-SCHEMA-AUDIT-A5.md) records the local scope and rollback plan.
+- [A.6 fixes](./SONG-SCHEMA-AUDIT-A6.md) address cross-owner personal writes, audit values, planning references and roster consistency.
+- [A.7 recheck](./SONG-SCHEMA-AUDIT-A7.md) records regression checks and remaining release blockers.
+- Direct setlist and catalog writes remain open until the protected uniqueness save path replaces them. Hosted schema and real-data checks remain pending.

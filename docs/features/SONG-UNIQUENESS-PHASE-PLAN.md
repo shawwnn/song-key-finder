@@ -1,6 +1,6 @@
 # Song uniqueness — phased delivery plan
 
-Status: Static review and A.2 synthetic permission replay are complete. Data review and owner approval remain pending. No application implementation has started.
+Status: A-group local audit and scoped remediation are complete. Hosted verification and owner review remain pending. Song uniqueness implementation has not started.
 
 ## Review rules
 
@@ -104,3 +104,7 @@ See the [Phase 0 review](./SONG-UNIQUENESS-PHASE-0-REVIEW.md) for findings, migr
 ## Audit priority
 
 The [schema audit](./SONG-SCHEMA-AUDIT.md) is the first gate. Static review found risks in direct write paths and audit enforcement. Validate them in an authorized test database before uniqueness implementation.
+
+## A-group checkpoint
+
+See the [local recheck](./SONG-SCHEMA-AUDIT-A7.md). The protected setlist save and direct-write restrictions remain a release blocker for the uniqueness phase.
