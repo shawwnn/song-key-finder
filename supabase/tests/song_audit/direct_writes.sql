@@ -14,7 +14,11 @@ begin
     raise exception 'Direct slot update allowed';
   exception when insufficient_privilege then null;
   end;
-  perform public.update_setlist_song_details(pg_temp.audit_id(6), 'praise', 1::smallint, 'G', null, true, false);
+  begin
+    perform public.update_setlist_song_details(pg_temp.audit_id(6), 'praise', 1::smallint, 'G', null, true, false);
+    raise exception 'Legacy song write allowed';
+  exception when insufficient_privilege then null;
+  end;
 end;
 $$;
 reset role;
