@@ -1,3 +1,4 @@
+import { readSharedSongTool } from "./shared-song-tool";
 import { supabase } from "@/lib/supabase";
 import type { SongHistoryEntry, SongMatch } from "./song-selection";
 
@@ -33,26 +34,18 @@ export async function searchSongMatches(
   setlistId: string,
   query: string,
 ): Promise<SongMatch[]> {
-  if (!supabase) throw new Error("Song search is unavailable.");
-  const { data, error } = await supabase.rpc("search_setlist_songs", {
-    p_setlist: setlistId,
-    p_query: query,
-  });
-  if (error) throw new Error("Song search failed.");
+  const data = await readSharedSongTool<{ song_id: string; title: string; match_kind: SongMatch["kind"] }[]>(
+    setlistId, { action: "search", query },
+  );
   const rows = (data ?? []) as {
     song_id: string;
     title: string;
     match_kind: SongMatch["kind"];
   }[];
   if (!rows.length) return [];
-  const { data: previews, error: previewError } = await supabase.rpc(
-    "read_setlist_song_previews_with_leader",
-    {
-      p_setlist: setlistId,
-      p_songs: rows.map((row) => row.song_id),
-    },
-  );
-  if (previewError) throw new Error("Song previews could not be loaded.");
+  const previews = await readSharedSongTool<HistoryRow[]>(setlistId, {
+    action: "preview", songs: rows.map((row) => row.song_id),
+  });
   const bySong = new Map(
     ((previews as HistoryRow[] | null) ?? []).map((row) => [
       row.song_id,
