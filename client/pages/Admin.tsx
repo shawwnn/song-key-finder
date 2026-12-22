@@ -62,6 +62,14 @@ export default function Admin() {
           </Link>
         ))}
       </div>
+      <Link to="/admin/song-duplicates">
+        <Card className="p-5 hover:border-primary/60">
+          <h2 className="font-semibold">Song duplicate bulletin</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Review possible duplicates and resolution history across teams.
+          </p>
+        </Card>
+      </Link>
       <Link className="text-sm text-primary underline" to="/admin/saved-songs">
         Saved-song administration
       </Link>
