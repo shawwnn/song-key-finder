@@ -38,5 +38,26 @@ for file in supabase/tests/song_audit/*.sql; do
   count=$((count + 1))
 done
 echo "$count SQL checks passed"
+if ! {
+  cat supabase/tests/song_audit/fixture.sql
+  cat <<'SQL'
+insert into public.setlist_changes(setlist_id, change_kind, changed_field, changed_by)
+  select pg_temp.audit_id(6), 'planning', field, pg_temp.audit_id(1)
+  from unnest(array['order','service_date','setlist']) as field;
+SQL
+  cat supabase/migrations/202612270006_song_leader_correction_audit.sql
+  cat <<'SQL'
+do $$ begin
+  if (select count(*) from public.setlist_changes where setlist_id=pg_temp.audit_id(6)
+    and changed_field in ('order','service_date','setlist')) <> 3 then
+    raise exception 'Legacy audit fields were lost';
+  end if;
+end; $$;
+rollback;
+SQL
+} | sql > "$tmp/log" 2>&1; then
+  echo 'Legacy audit upgrade failed'; tail -30 "$tmp/log"; exit 1
+fi
+echo 'Legacy audit upgrade passed'
 bash scripts/test-song-postgres-saves.sh "$name"
 bash scripts/test-song-postgres-merge.sh "$name"
