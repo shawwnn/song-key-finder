@@ -27,26 +27,55 @@ function historyEntry(row: HistoryRow): SongHistoryEntry {
   };
 }
 
-export async function searchSongMatches(setlistId: string, query: string): Promise<SongMatch[]> {
+export async function searchSongMatches(
+  setlistId: string,
+  query: string,
+): Promise<SongMatch[]> {
   if (!supabase) throw new Error("Song search is unavailable.");
-  const { data, error } = await supabase.rpc("search_setlist_songs", { p_setlist: setlistId, p_query: query });
-  if (error) throw new Error("Song search failed.");
-  const rows = (data ?? []) as { song_id: string; title: string; match_kind: SongMatch["kind"] }[];
-  if (!rows.length) return [];
-  const { data: previews, error: previewError } = await supabase.rpc("read_setlist_song_previews", {
-    p_setlist: setlistId, p_songs: rows.map((row) => row.song_id),
+  const { data, error } = await supabase.rpc("search_setlist_songs", {
+    p_setlist: setlistId,
+    p_query: query,
   });
+  if (error) throw new Error("Song search failed.");
+  const rows = (data ?? []) as {
+    song_id: string;
+    title: string;
+    match_kind: SongMatch["kind"];
+  }[];
+  if (!rows.length) return [];
+  const { data: previews, error: previewError } = await supabase.rpc(
+    "read_setlist_song_previews",
+    {
+      p_setlist: setlistId,
+      p_songs: rows.map((row) => row.song_id),
+    },
+  );
   if (previewError) throw new Error("Song previews could not be loaded.");
-  const bySong = new Map((previews as HistoryRow[] | null ?? []).map((row) => [row.song_id, historyEntry(row)]));
+  const bySong = new Map(
+    ((previews as HistoryRow[] | null) ?? []).map((row) => [
+      row.song_id,
+      historyEntry(row),
+    ]),
+  );
   return rows.map((row) => ({
-    songId: row.song_id, title: row.title, kind: row.match_kind, preview: bySong.get(row.song_id) ?? null,
+    songId: row.song_id,
+    title: row.title,
+    kind: row.match_kind,
+    preview: bySong.get(row.song_id) ?? null,
   }));
 }
 
-export async function readSongHistory(setlistId: string, songId: string, offset = 0): Promise<SongHistoryEntry[]> {
+export async function readSongHistory(
+  setlistId: string,
+  songId: string,
+  offset = 0,
+): Promise<SongHistoryEntry[]> {
   if (!supabase) throw new Error("Song history is unavailable.");
   const { data, error } = await supabase.rpc("read_setlist_song_history", {
-    p_setlist: setlistId, p_song: songId, p_limit: 20, p_offset: offset,
+    p_setlist: setlistId,
+    p_song: songId,
+    p_limit: 20,
+    p_offset: offset,
   });
   if (error) throw new Error("Song history could not be loaded.");
   return ((data ?? []) as HistoryRow[]).map(historyEntry);
