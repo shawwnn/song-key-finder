@@ -19,7 +19,7 @@ export function SongLeaderCorrectionRow({
         <strong>{slot.title}</strong> · {slot.service_date} · {slot.team}
       </summary>
       <p className="my-2 text-sm text-muted-foreground">
-        {slot.section} {slot.position} · {slot.leader_name ?? "Not recorded"}
+        {slot.section} {slot.slot_position} · {slot.leader_name ?? "Not recorded"}
       </p>
       {open && (
         <SongLeaderCorrectionForm

@@ -6,7 +6,7 @@ export type AdminSongLeaderSlot = {
   service_date: string;
   team: string;
   section: string;
-  position: number;
+  slot_position: number;
   title: string;
   leader_id: string | null;
   leader_name: string | null;
