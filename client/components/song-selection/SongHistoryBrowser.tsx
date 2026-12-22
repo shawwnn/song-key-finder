@@ -7,7 +7,7 @@ export function SongHistoryBrowser(props: {
   setlistId: string;
   songId: string;
   title: string;
-  onSelect: (entry: SongHistoryEntry) => void;
+  onSelect?: (entry: SongHistoryEntry) => void;
 }) {
   const navigation = useHistoryNavigation();
   const button = useRef<HTMLButtonElement>(null);

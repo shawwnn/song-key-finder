@@ -5,7 +5,7 @@ export interface HistoryRequest {
   setlistId: string;
   songId: string;
   title: string;
-  onSelect: (entry: SongHistoryEntry) => void;
+  onSelect?: (entry: SongHistoryEntry) => void;
 }
 
 export interface HistoryNavigation {

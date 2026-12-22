@@ -24,7 +24,7 @@ export function SongHistoryProvider({ children }: { children: ReactNode }) {
     else navigate("/weekly-setlist", { replace: true });
   }
   function select(entry: SongHistoryEntry) {
-    request?.onSelect(entry);
+    request?.onSelect?.(entry);
     close();
   }
   return (

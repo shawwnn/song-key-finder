@@ -32,7 +32,7 @@ export default function SongHistoryPage({ selectedSongId }: { selectedSongId?: s
           setlistId={setlistId}
           songId={songId}
           title={request?.title ?? "song history"}
-          onSelect={request ? navigation?.select : undefined}
+          onSelect={request?.onSelect ? navigation?.select : undefined}
         />
       ) : (
         <p>Return to the setlist and open the song history again.</p>
