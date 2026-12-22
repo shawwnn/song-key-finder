@@ -1,6 +1,12 @@
 import { ImageOff } from "lucide-react";
 
-export function SongThumbnailFallback({ videoId }: { videoId: string | null }) {
+export function SongThumbnailFallback({
+  videoId,
+  title,
+}: {
+  videoId: string | null;
+  title?: string;
+}) {
   const content = (
     <>
       <ImageOff className="size-5" aria-hidden="true" />
@@ -10,14 +16,16 @@ export function SongThumbnailFallback({ videoId }: { videoId: string | null }) {
     </>
   );
   const className =
-    "flex aspect-video w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground sm:w-40";
+    "flex aspect-video w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:w-40";
   return videoId ? (
     <a
       className={className}
       href={`https://www.youtube.com/watch?v=${videoId}`}
       target="_blank"
       rel="noreferrer"
-      aria-label="Open YouTube video"
+      aria-label={
+        title ? `Open YouTube video for ${title}` : "Open YouTube video"
+      }
     >
       {content}
     </a>

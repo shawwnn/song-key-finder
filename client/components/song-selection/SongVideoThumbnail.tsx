@@ -3,20 +3,28 @@ import { Play } from "lucide-react";
 import { SongThumbnailFallback } from "./SongThumbnailFallback";
 import { getSongVideoId } from "@/lib/song-identity";
 
-export function SongVideoThumbnail({ url }: { url?: string | null }) {
+export function SongVideoThumbnail({
+  url,
+  title,
+}: {
+  url?: string | null;
+  title?: string;
+}) {
   const videoId = url ? getSongVideoId(url) : null;
   const [failedId, setFailedId] = useState<string | null>(null);
   const frame =
     "relative block overflow-hidden rounded-lg border border-border bg-muted";
   if (!videoId || failedId === videoId)
-    return <SongThumbnailFallback videoId={videoId} />;
+    return <SongThumbnailFallback videoId={videoId} title={title} />;
   return (
     <a
       className={`${frame} aspect-video w-full shrink-0 focus-visible:ring-2 focus-visible:ring-ring sm:w-40`}
       href={`https://www.youtube.com/watch?v=${videoId}`}
       target="_blank"
       rel="noreferrer"
-      aria-label="Open YouTube video"
+      aria-label={
+        title ? `Open YouTube video for ${title}` : "Open YouTube video"
+      }
     >
       <img
         className="h-full w-full object-cover"
