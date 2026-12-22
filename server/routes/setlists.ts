@@ -18,7 +18,6 @@ const idSchema = z.string().uuid();
 const editSchema = z
   .object({
     field: z.enum([
-      "song",
       "singer",
       "key",
       "youtube_url",
@@ -34,7 +33,7 @@ const editSchema = z
   })
   .strict()
   .superRefine((input, context) => {
-    const slot = ["song", "key", "youtube_url"].includes(input.field);
+    const slot = ["key", "youtube_url"].includes(input.field);
     const section = slot || input.field === "singer" || input.field === "order";
     if (
       (slot && (!input.section || !input.position)) ||
@@ -43,8 +42,6 @@ const editSchema = z
     ) {
       context.addIssue({ code: "custom", message: "Invalid field location." });
     }
-    if (input.field === "song" && input.value !== null)
-      context.addIssue({ code: "custom", message: "Use the protected song picker." });
     if (
       input.field === "key" &&
       input.value !== null &&
@@ -417,14 +414,14 @@ export const editSetlist = authorized(async (req, res, db, actor) => {
         p_actor: actor, p_list: id, p_section: input.section, p_expected: order, p_confirmed: input.confirmed,
       })
     : await db.rpc("edit_shared_setlist_with_week_access", {
-    p_actor: actor,
-    p_setlist_id: id,
-    p_field: input.field,
-    p_section: input.section,
-    p_position: input.position,
-    p_value: input.value?.trim() || null,
-    p_expected: input.expected,
-    p_confirmed: input.confirmed,
+        p_actor: actor,
+        p_setlist_id: id,
+        p_field: input.field,
+        p_section: input.section,
+        p_position: input.position,
+        p_value: input.value?.trim() || null,
+        p_expected: input.expected,
+        p_confirmed: input.confirmed,
       });
   if (error) {
     if (error.code === "42501") {
