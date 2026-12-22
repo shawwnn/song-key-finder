@@ -1,0 +1,28 @@
+export interface SongHistoryEntry {
+  itemId: string;
+  songId: string;
+  versionId: string | null;
+  serviceDate: string;
+  section: "praise" | "worship";
+  sectionLeader: string | null;
+  key: string | null;
+  youtubeUrl: string | null;
+  artist: string | null;
+}
+
+export interface SongMatch {
+  songId: string;
+  title: string;
+  kind: "exact" | "prefix" | "similar";
+  preview: SongHistoryEntry | null;
+}
+
+export interface SongSelection {
+  title: string;
+  songId?: string;
+  versionId?: string;
+  key?: string;
+  youtubeUrl?: string;
+  artist?: string;
+  createNew?: boolean;
+}
