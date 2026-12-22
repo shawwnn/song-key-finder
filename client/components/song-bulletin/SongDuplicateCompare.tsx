@@ -4,6 +4,7 @@ import { SongSurvivorPicker } from "./SongSurvivorPicker";
 import { SongImpact } from "./SongImpact";
 import { SongReviewControls } from "./SongReviewControls";
 import { SongConflictCorrections } from "./SongConflictCorrections";
+import { SongVideoCorrections } from "./SongVideoCorrections";
 
 export function SongDuplicateCompare({
   preview,
@@ -28,6 +29,12 @@ export function SongDuplicateCompare({
       {onCorrection && (
         <SongConflictCorrections
           ids={preview.conflicts}
+          refresh={onCorrection}
+        />
+      )}
+      {onCorrection && (
+        <SongVideoCorrections
+          entries={preview.invalid_video_entries}
           refresh={onCorrection}
         />
       )}
