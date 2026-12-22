@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import type { SongSelection } from "@/lib/song-selection";
+import type { SavedDetails } from "@/lib/use-saved-song-details";
 import { SongPicker } from "@/components/song-selection/SongPicker";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -311,6 +312,14 @@ export default function WeeklySetlist() {
     setTitles((current) => ({ ...current, [slot]: title }));
     if (key) setKeys((current) => ({ ...current, [slot]: key }));
     if (youtubeUrl) setLinks((current) => ({ ...current, [slot]: youtubeUrl }));
+  }
+
+  async function saveDetails(section: (typeof sections)[number], position: number, details: SavedDetails) {
+    if (!sample.id) throw new Error("Setlist is unavailable.");
+    await updateWeeklySetlistItem(sample.id, section, (position + 1) as 1 | 2, details);
+    const slot = `${section}-${position}`;
+    setKeys((current) => ({ ...current, [slot]: details.key ?? "" }));
+    setLinks((current) => ({ ...current, [slot]: details.youtubeUrl ?? "" }));
   }
 
   async function copySetlist() {
