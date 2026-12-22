@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { SharedSongPicker } from "./SharedSongPicker";
 import { SharedSongLeaderEditor } from "./SharedSongLeaderEditor";
 import { SharedSongHistory } from "./SharedSongHistory";
+import { SharedSongRemove } from "./SharedSongRemove";
 import { SongLeaderLabel } from "./SongLeaderLabel";
 import { SongVideoThumbnail } from "./SongVideoThumbnail";
 
-export function SharedSongSlot({ setlistId, section, position, song, editable, onSaved, onClear }: {
+export function SharedSongSlot({ setlistId, section, position, song, editable, onSaved }: {
   setlistId: string; section: SetlistSection; position: 1 | 2; song: SetlistSong | null;
-  editable: boolean; onSaved: () => void; onClear: () => void;
+  editable: boolean; onSaved: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   if (editable && (!song || editing)) return (
@@ -25,7 +26,7 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
       {editable && <>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => setEditing(true)}>Edit song</Button>
-          <Button type="button" variant="ghost" onClick={onClear}>Remove song</Button>
+          <SharedSongRemove setlistId={setlistId} song={song} onSaved={onSaved} />
           <SharedSongHistory setlistId={setlistId} section={section} position={position} song={song}
             onSaved={onSaved} />
         </div>

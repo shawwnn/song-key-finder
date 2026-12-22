@@ -246,9 +246,7 @@ function SectionCard({
           >
             <h3 className="font-semibold">Song {position}</h3>
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
-              editable={!busy} onSaved={onSaved} onClear={() => void save({
-                field: "song", section, position, value: null, expected: song?.title ?? null,
-              })} />
+              editable={!busy} onSaved={onSaved} />
             {song && (
               <>
                 <FieldEditor
