@@ -57,3 +57,26 @@ it("selects an older version and saves edited details under the same song", asyn
     }),
   );
 });
+
+it("preserves edited fields when returning from history", async () => {
+  render(
+    <SongHistoryTestRouter>
+      <SongPicker setlistId="list" onSave={vi.fn()} />
+    </SongHistoryTestRouter>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Use this song/ }));
+  fireEvent.change(screen.getByLabelText("Key (optional)"), {
+    target: { value: "D" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "View previous versions" }),
+  );
+  await screen.findByRole("heading", { name: "Amazing Grace", level: 1 });
+  fireEvent.click(screen.getByRole("button", { name: /Back to setlist/ }));
+  await waitFor(() =>
+    expect(screen.getByLabelText("Key (optional)")).toHaveProperty(
+      "value",
+      "D",
+    ),
+  );
+});
