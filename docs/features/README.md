@@ -6,6 +6,7 @@
 - [Admin Saved-Song Access PRD](./ADMIN-SAVED-SONG-ACCESS-PRD.md) — phased plan for admin authorization, UI, idempotency, and deduplication.
 - [Weekly setlist rollover and history](./WEEKLY-SETLIST-ROLLOVER-AND-HISTORY.md) — product rules, deployment evidence, and remaining verification.
 - [Shared setlist editing](./SHARED-SETLIST-EDITING.md) — permissions, audit behavior, and deployment notes.
+- [Song uniqueness production rollout](./SONG-UNIQUENESS-PRODUCTION-ROLLOUT.md) — hosted evidence and recovery notes.
 - [Song uniqueness release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md) — local verification and release steps.
 - [Shared song integration summary](./SONG-UNIQUENESS-SHARED-INTEGRATION-SUMMARY.md) — connected commits and test evidence.
 

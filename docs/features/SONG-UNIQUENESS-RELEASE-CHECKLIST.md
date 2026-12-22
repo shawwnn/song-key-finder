@@ -10,8 +10,9 @@ The owner selected shared editing for approved accounts. Express verifies each a
 the actor to the restricted song write functions. Database checks protect service weeks, slot identity,
 duplicate prevention, audit history and confirmation after repeated edits.
 
-No hosted migration, production deployment or push to main has been performed. The hosted migration
-history and actual song collisions have not been inspected.
+The production migration was approved, applied and verified through the Supabase SQL Editor.
+See the [production rollout record](./SONG-UNIQUENESS-PRODUCTION-ROLLOUT.md) for the evidence
+and remaining deployment checks.
 
 ## Local checks completed
 
@@ -46,6 +47,9 @@ Use existing approved accounts and disposable data. Record the account role, dev
 
 ## Hosted release preparation
 
+The steps below describe the release controls. The rollout record documents the completed
+production database work and the absent migration ledger.
+
 1. Obtain approval to review and migrate the intended hosted environment. Confirm the project reference.
 2. Compare hosted migration history with the repository and inspect the dry run. There are 95 new
    migration files relative to the fetched main. The actual pending count depends on hosted history.
@@ -68,7 +72,8 @@ supabase db push --dry-run --remote
 For older CLI versions, check their help for the linked-project flags. See the
 [Supabase CLI migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3)
 and [local development workflow](https://supabase.com/docs/guides/local-development/cli-workflows).
-The production migration command requires separate approval.
+The production migration command requires separate approval. The hosted ledger was absent during
+this rollout, so do not run a blind database push or mark migrations applied without reconciliation.
 
 ## Review and push
 

@@ -4,7 +4,8 @@
 
 The local release branch `codex/song-identity-release` combines the song feature with the current shared setlist editor.
 The owner selected shared editing for approved accounts, with song safeguards enforced through the existing Express server.
-The original feature branch remains available. No hosted migration or production deployment was performed.
+The original feature branch remains available. The approved hosted database migration was verified.
+The [production rollout record](./SONG-UNIQUENESS-PRODUCTION-ROLLOUT.md) tracks deployment evidence.
 
 The merge commit `2f70dee` brought in `origin/main` at `354756e`. The following subphase commits build on that merge.
 Earlier feature decisions and their commit stories are in the [phase records](./SONG-UNIQUENESS-PHASE-PLAN.md).
@@ -123,6 +124,13 @@ Type checking, the full Vitest suite, the production build, the security scan an
 All 130 migrations applied to disposable PostgreSQL. The song SQL suite passed 49 checks and both concurrency tests.
 The existing shared edit, rollover and archived-date SQL suites also passed.
 Local GoTrue and PostgREST checks passed for access, saves, stale conflicts, leader changes, removal, merge and audit.
-The hosted data, OAuth flow and physical phone handoff remain unverified. See the [release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md).
+Production schema and access checks passed. Hosted OAuth and physical phone handoff remain unverified.
+See the [release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md).
 
 The summary commit records this story. The release checklist and documentation index are updated in a following commit.
+
+## Production migration correction
+
+The protected production snapshot exposed legacy audit fields during rehearsal. Commit `798e95a`
+preserves those fields in the constraint. Commit `def6d9e` adds an upgrade regression check.
+The corrected transaction passed rehearsal and production verification.
