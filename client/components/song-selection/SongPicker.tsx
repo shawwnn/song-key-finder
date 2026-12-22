@@ -24,7 +24,14 @@ export function SongPicker({
         match={typeof selection === "string" ? undefined : selection}
         matches={matches}
         onBack={() => setSelection(null)}
-        onSave={onSave}
+        onSave={(value) =>
+          onSave(
+            typeof selection === "string" &&
+              !matches.some((match) => match.kind === "exact")
+              ? { ...value, createNew: false }
+              : value,
+          )
+        }
       />
     );
   return (
