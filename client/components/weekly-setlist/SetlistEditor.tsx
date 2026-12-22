@@ -28,6 +28,7 @@ import { formatServiceDate } from "@/lib/service-date";
 import { formatSetlistMessage, hasSetlistContent } from "@/lib/setlist-message";
 import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
+import { SharedSongSlot } from "@/components/song-selection/SharedSongSlot";
 import type {
   SetlistEdit,
   SetlistField,
@@ -206,12 +207,14 @@ function SectionCard({
   members,
   save,
   busy,
+  onSaved,
 }: {
   section: SetlistSection;
   view: SetlistView;
   members: { id: string; name: string }[];
   save: Save;
   busy: boolean;
+  onSaved: () => void;
 }) {
   const data = view[section];
   return (
@@ -242,21 +245,10 @@ function SectionCard({
             data-setlist-slot={position}
           >
             <h3 className="font-semibold">Song {position}</h3>
-            <FieldEditor
-              label="Song"
-              value={song?.title ?? null}
-              maxLength={200}
-              disabled={busy}
-              onSave={(value) =>
-                save({
-                  field: "song",
-                  section,
-                  position,
-                  value,
-                  expected: song?.title ?? null,
-                })
-              }
-            />
+            <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
+              editable={!busy} onSaved={onSaved} onClear={() => void save({
+                field: "song", section, position, value: null, expected: song?.title ?? null,
+              })} />
             {song && (
               <>
                 <FieldEditor
@@ -307,15 +299,7 @@ function SectionCard({
             position: null,
             value: null,
             expected: JSON.stringify(
-              data.slots.map((song) =>
-                song
-                  ? {
-                      song: song.title,
-                      key: song.key ?? null,
-                      youtube_url: song.youtubeUrl ?? null,
-                    }
-                  : null,
-              ),
+              data.slots.map((song) => song ? { id: song.slotId, versionId: song.versionId ?? null } : null),
             ),
           })
         }
@@ -638,6 +622,7 @@ export default function SetlistEditor({
                     members={members}
                     save={save}
                     busy={busy || !editable}
+                    onSaved={() => void load()}
                   />
                 ))}
               </div>
