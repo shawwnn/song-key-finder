@@ -1,6 +1,6 @@
 # Song schema audit — priority gate
 
-Status: static migration review. Live schema, data and access-policy tests remain pending. No database changes were made.
+Status: static review and local synthetic permission replay complete. Hosted schema and real-data verification remain pending. No hosted database changes were made.
 
 ## Scope
 
@@ -38,14 +38,14 @@ This is the first workstream. Each implementation sub-phase follows the 50 chang
 | Gate | Work | Exit evidence |
 | --- | --- | --- |
 | A.1 | Inventory migration-defined tables, relationships, policies and functions. | Static findings recorded above. |
-| A.2 | Compare authorized test database schema and effective grants to migrations. | Record drift and tested roles. |
+| A.2 | Replay migrations and verify effective grants with synthetic roles. | [Local results](./SONG-SCHEMA-AUDIT-A2.md) recorded. Hosted drift remains unverified. |
 | A.3 | Check data integrity and collisions with read-only queries. | Counts, ambiguous rows and reference risks recorded. |
 | A.4 | Verify high-priority write and audit paths using test identities. | Reproducible authorization and audit tests. |
 | A.5 | Review remediation options and approve a safe rollout order. | Owner approves scope and rollback plan. |
 | A.6 | Implement each approved fix in separately reviewed sub-phases. | Local tests pass, diff budget checked, local commit recorded. |
 | A.7 | Recheck schema and access after approved fixes. | Owner reviews evidence before uniqueness migration. |
 
-A.2–A.7 remain pending. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
+A.2 is complete for the synthetic local replay. A.3–A.7 remain pending. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
 
 ## Decision on column count
 

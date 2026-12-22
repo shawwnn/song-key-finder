@@ -1,6 +1,6 @@
 # Song uniqueness — phased delivery plan
 
-Status: Phase 0 repository review is complete. Test-data review and owner approval remain pending. No implementation has started.
+Status: Static review and A.2 synthetic permission replay are complete. Data review and owner approval remain pending. No application implementation has started.
 
 ## Review rules
 
