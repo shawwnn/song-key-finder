@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { SongSection } from "@/lib/song-leader";
 import type { SongMatch, SongSelection } from "@/lib/song-selection";
 import { useSongMatches } from "@/lib/use-song-matches";
 import { Input } from "@/components/ui/input";
@@ -7,9 +8,11 @@ import { SongSelectionEditor } from "./SongSelectionEditor";
 
 export function SongPicker({
   setlistId,
+  section,
   onSave,
 }: {
   setlistId: string;
+  section?: SongSection;
   onSave: (selection: SongSelection) => Promise<void>;
 }) {
   const [query, setQuery] = useState("");
@@ -20,6 +23,7 @@ export function SongPicker({
       <SongSelectionEditor
         key={typeof selection === "string" ? "new" : selection.songId}
         setlistId={setlistId}
+        section={section}
         title={typeof selection === "string" ? selection : selection.title}
         match={typeof selection === "string" ? undefined : selection}
         matches={matches}
