@@ -16,6 +16,19 @@ the song picker, duplicate protections and per-slot leaders with that editor, an
 correction permissions. Preserve the shared setlist access rules and verify both member and admin
 access. The local feature-branch results do not verify the combined application.
 
+## Access decision before integration
+
+Main's shared editor admits approved accounts through the server. The new song tools require
+setlist-team membership in their database functions. The two rules need a deliberate reconciliation.
+
+The recommended option is to retain shared editing for approved accounts and enforce song checks
+through the existing server's verified access path. This needs additional server and database
+authorization tests, with no new service. Rollback would need a reviewed database plan.
+
+An alternative is to keep song editing restricted to team members. This is simpler to secure and
+maintain, but approved accounts outside the team would lose song editing in the shared editor.
+Either option must close the old song-writing path before release.
+
 ## Check the new features
 
 Use an approved disposable test environment and existing approved accounts for database-changing checks.
