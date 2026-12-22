@@ -100,27 +100,26 @@ it("opens one field at a time and keeps drafts when switching", async () => {
     </MemoryRouter>,
   );
   await screen.findByText("Original", { exact: false });
-  const songs = screen.getAllByRole("button", { name: "Edit Song" });
-  fireEvent.click(songs[0]);
-  const song = screen.getByRole("textbox", { name: "Song" });
+  fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
+  const song = screen.getByRole("textbox", { name: "Key" });
   expect(document.activeElement).toBe(song);
   fireEvent.change(song, { target: { value: "Draft title" } });
 
   fireEvent.click(screen.getAllByRole("button", { name: "Edit Leader" })[1]);
   const leader = screen.getByRole("combobox", { name: "Leader" });
   expect(document.activeElement).toBe(leader);
-  expect(screen.queryByRole("textbox", { name: "Song" })).toBeNull();
+  expect(screen.queryByRole("textbox", { name: "Key" })).toBeNull();
 
-  fireEvent.click(screen.getAllByRole("button", { name: "Edit Song" })[0]);
+  fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
   expect(
-    (screen.getByRole("textbox", { name: "Song" }) as HTMLInputElement).value,
+    (screen.getByRole("textbox", { name: "Key" }) as HTMLInputElement).value,
   ).toBe("Draft title");
   expect(screen.queryByRole("combobox", { name: "Leader" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  fireEvent.click(screen.getAllByRole("button", { name: "Edit Song" })[0]);
+  fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
   expect(
-    (screen.getByRole("textbox", { name: "Song" }) as HTMLInputElement).value,
-  ).toBe("Original");
+    (screen.getByRole("textbox", { name: "Key" }) as HTMLInputElement).value,
+  ).toBe("");
   expect(api.saveSetlistEdit).not.toHaveBeenCalled();
 });
 
