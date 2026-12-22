@@ -133,4 +133,4 @@ The [Group E summary](./SONG-UNIQUENESS-GROUP-E-SUMMARY.md) connects the local a
 
 The owner clarified that a Song Leader is the singer assigned to a specific song for a particular week. The assignment belongs to the weekly setlist slot. Section leaders and posting accounts remain distinct.
 
-The default suggestion behavior is awaiting an owner decision. No Phase 5 implementation has started.
+The owner selected A. Suggest the section leader for each song and allow the user to edit or clear the optional Song Leader. The behavior when the section leader changes remains open. No Phase 5 implementation has started.
