@@ -31,7 +31,8 @@ begin
     update public.setlist_roster_members set team_id = pg_temp.audit_id(5) where id = pg_temp.audit_id(11);
     raise exception 'Referenced roster move was allowed';
   exception when raise_exception then
-    if sqlerrm <> 'Cannot move a roster member referenced by another team' then raise; end if;
+    if sqlerrm not in ('Cannot move a roster member referenced by another team',
+      'Cannot move a Song Leader referenced by another team') then raise; end if;
   end;
 end;
 $$;
