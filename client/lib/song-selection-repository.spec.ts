@@ -6,7 +6,6 @@ import {
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("./shared-song-tool", () => ({ readSharedSongTool: rpc }));
-vi.mock("@/lib/supabase", () => ({ supabase: { rpc } }));
 const row = {
   item_id: "item",
   song_id: "song",
@@ -37,14 +36,11 @@ it("joins previews to matches and preserves missing history", async () => {
 
 it("pages history and surfaces database errors", async () => {
   rpc
-    .mockResolvedValueOnce({ data: [row] })
+    .mockResolvedValueOnce([row])
     .mockRejectedValueOnce(new Error("Song tools are unavailable."));
   expect(await readSongHistory("list", "song", 20)).toHaveLength(1);
-  expect(rpc).toHaveBeenLastCalledWith("read_setlist_song_history_with_leader", {
-    p_setlist: "list",
-    p_song: "song",
-    p_limit: 20,
-    p_offset: 20,
+  expect(rpc).toHaveBeenLastCalledWith("list", {
+    action: "history", song: "song", offset: 20,
   });
   await expect(searchSongMatches("list", "Grace")).rejects.toThrow(
     "Song tools are unavailable.",

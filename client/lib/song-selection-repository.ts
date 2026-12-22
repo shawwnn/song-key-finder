@@ -1,5 +1,4 @@
 import { readSharedSongTool } from "./shared-song-tool";
-import { supabase } from "@/lib/supabase";
 import type { SongHistoryEntry, SongMatch } from "./song-selection";
 
 type HistoryRow = {
@@ -65,13 +64,6 @@ export async function readSongHistory(
   songId: string,
   offset = 0,
 ): Promise<SongHistoryEntry[]> {
-  if (!supabase) throw new Error("Song history is unavailable.");
-  const { data, error } = await supabase.rpc("read_setlist_song_history_with_leader", {
-    p_setlist: setlistId,
-    p_song: songId,
-    p_limit: 20,
-    p_offset: offset,
-  });
-  if (error) throw new Error("Song history could not be loaded.");
+  const data = await readSharedSongTool<HistoryRow[]>(setlistId, { action: "history", song: songId, offset });
   return ((data ?? []) as HistoryRow[]).map(historyEntry);
 }
