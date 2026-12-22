@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import type { SongSelection } from "@/lib/song-selection";
+import { SongPicker } from "@/components/song-selection/SongPicker";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -261,7 +262,6 @@ export default function WeeklySetlist() {
   // prettier-ignore
   useEffect(refresh, []);
   const [titles, setTitles] = useState<Record<string, string>>({});
-  const [savingSlot, setSavingSlot] = useState<string | null>(null);
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
@@ -367,32 +367,19 @@ export default function WeeklySetlist() {
                       <h3 className="font-medium [overflow-wrap:anywhere]">
                         {title}
                       </h3>
+                    ) : sample.id ? (
+                      <SongPicker
+                        setlistId={sample.id}
+                        onSave={(selection) => saveSelection(section, position, selection)}
+                      />
                     ) : (
                       <form
                         className="space-y-2"
-                        onSubmit={async (event) => {
+                        onSubmit={(event) => {
                           event.preventDefault();
                           const data = new FormData(event.currentTarget);
                           const title = String(data.get("title") ?? "").trim();
-                          if (!title || savingSlot) return;
-                          if (sample.id) {
-                            setSavingSlot(slot);
-                            setCopyStatus("");
-                            try {
-                              await saveWeeklySetlistItem(
-                                sample.id,
-                                section,
-                                (position + 1) as 1 | 2,
-                                title,
-                              );
-                            } catch {
-                              setCopyStatus("Could not save the approved song.");
-                              return;
-                            } finally {
-                              setSavingSlot(null);
-                            }
-                          }
-                          setTitles((current) => ({ ...current, [slot]: title }));
+                          if (title) setTitles((current) => ({ ...current, [slot]: title }));
                         }}
                       >
                         <label htmlFor={slot}>Awaiting song</label>
@@ -405,7 +392,6 @@ export default function WeeklySetlist() {
                         <Button
                           className="w-full sm:w-auto"
                           type="submit"
-                          disabled={!!savingSlot}
                         >
                           Add approved song
                         </Button>
