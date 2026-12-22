@@ -57,12 +57,12 @@ it("keeps details editable after failure and confirms them after retry", async (
   const slot = screen
     .getByRole("heading", { name: "Lift Our Voices" })
     .closest("li")!;
-  fireEvent.click(within(slot).getByText("Edit details"));
-  const key = screen.getByRole("textbox", { name: "Key for Lift Our Voices" });
+  fireEvent.click(within(slot).getByText("Edit saved details"));
+  const key = within(slot).getByLabelText("Key (optional)");
   fireEvent.change(key, { target: { value: "Am" } });
-  fireEvent.click(within(slot).getByText("Set key"));
-  await screen.findByText("Could not save setlist details.");
+  fireEvent.click(within(slot).getByText("Save details"));
+  await screen.findByText(/Could not save the song details/);
   expect(within(slot).queryByText("Am")).toBeNull();
-  fireEvent.click(within(slot).getByText("Set key"));
+  fireEvent.click(within(slot).getByText("Save details"));
   await within(slot).findByText("Am");
 });
