@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SongPicker } from "./SongPicker";
+import { SongHistoryTestRouter } from "./song-history-test-router";
 
 import { exampleMatch as match } from "./song-picker-fixtures";
 
@@ -26,7 +27,11 @@ afterEach(cleanup);
 
 it("selects an older version and saves edited details under the same song", async () => {
   const save = vi.fn().mockResolvedValue(undefined);
-  render(<SongPicker setlistId="list" onSave={save} />);
+  render(
+    <SongHistoryTestRouter>
+      <SongPicker setlistId="list" onSave={save} />
+    </SongHistoryTestRouter>,
+  );
   fireEvent.click(screen.getByRole("button", { name: "Use this song" }));
   expect(screen.getByLabelText("Key (optional)")).toHaveProperty("value", "G");
   fireEvent.click(
