@@ -124,3 +124,7 @@ The [Group C summary](./SONG-UNIQUENESS-GROUP-C-SUMMARY.md) connects the matchin
 ## D-group checkpoint
 
 The [Group D summary](./SONG-UNIQUENESS-GROUP-D-SUMMARY.md) connects the responsive previews, history navigation and accessibility commits. The admin bulletin remains a separate later feature.
+
+## E-group checkpoint
+
+The [Group E summary](./SONG-UNIQUENESS-GROUP-E-SUMMARY.md) connects the local admin bulletin commits and records verification limits. Owner review and hosted verification remain pending. Song-leader attribution stays in Phase 5.
