@@ -1,15 +1,11 @@
 import { supabase } from "@/lib/supabase";
+import { readSharedSongTool } from "./shared-song-tool";
 import type { SongLeaderChoice, SongLeaderOption } from "./song-leader";
 
 export async function readSongLeaderOptions(
   setlistId: string,
 ): Promise<SongLeaderOption[]> {
-  if (!supabase) throw new Error("Singer roster is unavailable.");
-  const { data, error } = await supabase.rpc("read_setlist_song_leaders", {
-    p_setlist: setlistId,
-  });
-  if (error) throw new Error("Singer roster could not be loaded.");
-  return (data ?? []) as SongLeaderOption[];
+  return readSharedSongTool<SongLeaderOption[]>(setlistId, { action: "leaders" });
 }
 
 export async function updateSongLeader(

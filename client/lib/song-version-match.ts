@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { readSharedSongTool } from "./shared-song-tool";
 
 export async function matchSongVersion(
   setlistId: string,
@@ -7,14 +7,9 @@ export async function matchSongVersion(
   url: string,
 ) {
   if (!key || !url) return [];
-  if (!supabase) throw new Error("Version matching is unavailable.");
-  const { data, error } = await supabase.rpc("match_setlist_song_version", {
-    p_setlist: setlistId,
-    p_title: title,
-    p_key: key,
-    p_url: url,
+  const data = await readSharedSongTool<{ song_id: string; version_id: string }[]>(setlistId, {
+    action: "match", title, key, url,
   });
-  if (error) throw new Error("Version matching failed.");
   return ((data ?? []) as { song_id: string; version_id: string }[]).map(
     (row) => ({
       songId: row.song_id,
