@@ -8,6 +8,7 @@ type HistoryRow = {
   service_date: string;
   section: "praise" | "worship";
   section_leader: string | null;
+  song_leader: string | null;
   service_key: string | null;
   youtube_url: string | null;
   artist: string | null;
@@ -21,6 +22,7 @@ function historyEntry(row: HistoryRow): SongHistoryEntry {
     serviceDate: row.service_date,
     section: row.section,
     sectionLeader: row.section_leader,
+    songLeader: row.song_leader ?? null,
     key: row.service_key,
     youtubeUrl: row.youtube_url,
     artist: row.artist,
@@ -44,7 +46,7 @@ export async function searchSongMatches(
   }[];
   if (!rows.length) return [];
   const { data: previews, error: previewError } = await supabase.rpc(
-    "read_setlist_song_previews",
+    "read_setlist_song_previews_with_leader",
     {
       p_setlist: setlistId,
       p_songs: rows.map((row) => row.song_id),
@@ -71,7 +73,7 @@ export async function readSongHistory(
   offset = 0,
 ): Promise<SongHistoryEntry[]> {
   if (!supabase) throw new Error("Song history is unavailable.");
-  const { data, error } = await supabase.rpc("read_setlist_song_history", {
+  const { data, error } = await supabase.rpc("read_setlist_song_history_with_leader", {
     p_setlist: setlistId,
     p_song: songId,
     p_limit: 20,
