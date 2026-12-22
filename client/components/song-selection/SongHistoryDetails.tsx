@@ -1,5 +1,6 @@
 import type { SongHistoryEntry } from "@/lib/song-selection";
 import { SongVideoThumbnail } from "./SongVideoThumbnail";
+import { SongLeaderLabel } from "./SongLeaderLabel";
 
 export function SongHistoryDetails({
   entry,
@@ -16,6 +17,7 @@ export function SongHistoryDetails({
           <p>
             Recorded {entry.serviceDate} · {entry.section}
           </p>
+          <SongLeaderLabel name={entry.songLeader} emptyLabel="Not recorded" />
           {entry.sectionLeader && <p>Section leader · {entry.sectionLeader}</p>}
           <p>Key · {entry.key || "Not recorded"}</p>
           {entry.artist && <p>Artist · {entry.artist}</p>}
