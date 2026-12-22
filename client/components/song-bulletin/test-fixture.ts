@@ -22,5 +22,6 @@ export const previewFixture: DuplicatePreview = {
   repertoire_count: 1,
   invalid_video_count: 0,
   invalid_video_songs: [],
+  invalid_video_entries: [],
   conflicts: [],
 };

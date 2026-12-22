@@ -35,6 +35,12 @@ export type DuplicatePreview = {
   repertoire_count: number;
   invalid_video_count: number;
   invalid_video_songs: string[];
+  invalid_video_entries: {
+    setlist_id: string;
+    song_id: string;
+    section: string;
+    position: number;
+  }[];
   conflicts: string[];
 };
 
