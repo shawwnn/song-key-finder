@@ -9,3 +9,7 @@ Added a private operation-claim helper for the replacement admin functions. It c
 Local checks replayed 29 migrations and verified private execution denial, a claim, a replay and a conflicting request. The helper is not used by public RPCs yet. The next sub-phases replace the affected functions before restricting direct writes.
 
 All changes are local. Hosted rollout is not authorized.
+
+## A.6.2 — admin create
+
+Replaced the admin create function with the protected claim and an unambiguous result snapshot. The public signature is unchanged. Local replay of 30 migrations verified create, replay, one ledger record and denial for a nonadmin.
