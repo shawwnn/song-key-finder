@@ -15,7 +15,9 @@ export function SongHistoryProvider({ children }: { children: ReactNode }) {
   }, [pathname]);
   function open(next: HistoryRequest) {
     setRequest(next);
-    navigate(`/weekly-setlist/history/${encodeURIComponent(next.songId)}`);
+    navigate(
+      `/weekly-setlist/history/${encodeURIComponent(next.songId)}?setlist=${encodeURIComponent(next.setlistId)}`,
+    );
   }
   function close() {
     if (request) navigate(-1);
