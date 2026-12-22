@@ -30,3 +30,12 @@ export async function searchSongMatches(setlistId: string, query: string): Promi
     songId: row.song_id, title: row.title, kind: row.match_kind, preview: bySong.get(row.song_id) ?? null,
   }));
 }
+
+export async function readSongHistory(setlistId: string, songId: string, offset = 0): Promise<SongHistoryEntry[]> {
+  if (!supabase) throw new Error("Song history is unavailable.");
+  const { data, error } = await supabase.rpc("read_setlist_song_history", {
+    p_setlist: setlistId, p_song: songId, p_limit: 20, p_offset: offset,
+  });
+  if (error) throw new Error("Song history could not be loaded.");
+  return ((data ?? []) as HistoryRow[]).map(historyEntry);
+}
