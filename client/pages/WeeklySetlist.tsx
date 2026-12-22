@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { ServicePicker } from "@/components/weekly-setlist/ServicePicker";
 import SetlistEditor from "@/components/weekly-setlist/SetlistEditor";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,8 @@ function WeeklySetlistPreview() {
     (count, section) =>
       count +
       sample[section].slots.filter(Boolean).length +
-      Object.keys(titles).filter((slot) => slot.startsWith(`${section}-`)).length,
+      Object.keys(titles).filter((slot) => slot.startsWith(`${section}-`))
+        .length,
     0,
   );
 
@@ -78,7 +80,10 @@ function WeeklySetlistPreview() {
             <p className="text-sm text-muted-foreground">
               {sample[section].leader?.name ?? "Open slot"}
             </p>
-            <ol aria-label={`${section} songs`} className="mt-3 divide-y border-t">
+            <ol
+              aria-label={`${section} songs`}
+              className="mt-3 divide-y border-t"
+            >
               {positions(section).map((position) => {
                 const song = sample[section].slots[position];
                 const slot = `${section}-${position}`;
@@ -224,7 +229,11 @@ function WeeklySetlistPreview() {
           "sm:backdrop-blur-none",
         )}
       >
-        <Button className="w-full sm:w-auto" type="button" onClick={copySetlist}>
+        <Button
+          className="w-full sm:w-auto"
+          type="button"
+          onClick={copySetlist}
+        >
           Copy setlist
         </Button>
       </div>
@@ -237,8 +246,25 @@ function WeeklySetlistPreview() {
 
 export default function WeeklySetlist() {
   const { status } = useAuth();
-  if (status === "signedIn") return <SetlistEditor />;
-  if (status === "loading") return <p role="status" className="p-4">Checking sign-in…</p>;
-  if (status === "accessDenied") return <section className="p-4"><p>Approved account required.</p><AuthControl /></section>;
+  if (status === "signedIn")
+    return (
+      <>
+        <ServicePicker />
+        <SetlistEditor />
+      </>
+    );
+  if (status === "loading")
+    return (
+      <p role="status" className="p-4">
+        Checking sign-in…
+      </p>
+    );
+  if (status === "accessDenied")
+    return (
+      <section className="p-4">
+        <p>Approved account required.</p>
+        <AuthControl />
+      </section>
+    );
   return <WeeklySetlistPreview />;
 }

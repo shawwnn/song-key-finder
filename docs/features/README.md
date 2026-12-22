@@ -9,6 +9,8 @@
 
 ## Supporting records
 
+- [Flexible service setlists](./FLEXIBLE-SERVICE-SETLISTS.md) — service categories, admin creation, and weekly navigation.
+
 - [Supabase design](./SAVED-SONG-KEYS-SUPABASE-DESIGN.md) — approved table and RLS design.
 - [RLS evidence](./SAVED-SONG-KEYS-RLS-EVIDENCE.md) — recorded authorization checks.
 - [OAuth runbook](./SAVED-SONG-KEYS-OAUTH-RUNBOOK.md) — Google sign-in setup and callback notes.

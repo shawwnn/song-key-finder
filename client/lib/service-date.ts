@@ -17,3 +17,39 @@ export function formatServiceDate(date: string): string {
   }
   return serviceDateFormatter.format(parsed);
 }
+
+// Calendar weeks use the team's Manila timezone.
+export function currentServiceWeek(now = new Date()): {
+  start: string;
+  end: string;
+} {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Manila",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((entry) => entry.type === type)!.value;
+  const day = new Date(
+    `${part("year")}-${part("month")}-${part("day")}T00:00:00Z`,
+  );
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  const start = day.toISOString().slice(0, 10);
+  day.setUTCDate(day.getUTCDate() + 6);
+  return { start, end: day.toISOString().slice(0, 10) };
+}
+
+export function shiftServiceWeek(
+  week: { start: string; end: string },
+  offset: number,
+) {
+  const start = new Date(`${week.start}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() + offset * 7);
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 6);
+  return {
+    start: start.toISOString().slice(0, 10),
+    end: end.toISOString().slice(0, 10),
+  };
+}

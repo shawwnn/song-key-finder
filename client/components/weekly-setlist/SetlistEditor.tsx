@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { serviceTypeLabel } from "@/lib/service-type";
 import { formatServiceDate } from "@/lib/service-date";
 import { formatSetlistMessage } from "@/lib/setlist-message";
 import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
@@ -450,6 +451,24 @@ export default function SetlistEditor() {
     }
   }
 
+  const additional = Boolean(
+    view?.serviceType && view.serviceType !== "sunday_celebration",
+  );
+  const inActiveWeek = Boolean(
+    view &&
+    weekContext.activeServiceDate &&
+    Date.parse(view.serviceDate) >=
+      Date.parse(weekContext.activeServiceDate) - 6 * 86400000 &&
+    view.serviceDate <= weekContext.activeServiceDate,
+  );
+  const editable = Boolean(
+    view &&
+    (additional
+      ? isAdmin || inActiveWeek
+      : view.serviceDate === weekContext.activeServiceDate ||
+        (isAdmin && view.serviceDate < weekContext.activeServiceDate)),
+  );
+
   return (
     <section
       ref={root}
@@ -492,12 +511,15 @@ export default function SetlistEditor() {
         view && (
           <>
             <p className="text-sm text-primary">
-              Service date · {formatServiceDate(view.serviceDate)}
+              {view.serviceType
+                ? serviceTypeLabel(view.serviceType, view.customServiceLabel)
+                : "Service date"}{" "}
+              · {formatServiceDate(view.serviceDate)}
             </p>
             {!id && (
               <p className="text-sm text-muted-foreground">
-                This is the service Sunday. The active setlist switches at 11 p.m.
-                Philippine time each Sunday.
+                This is the service Sunday. The active setlist switches at 11
+                p.m. Philippine time each Sunday.
               </p>
             )}
             {view.serviceDate !== weekContext.activeServiceDate && (
@@ -505,32 +527,32 @@ export default function SetlistEditor() {
                 {view.serviceDate < weekContext.activeServiceDate
                   ? "Past week"
                   : "Future week"}
-                {(!isAdmin ||
-                  view.serviceDate > weekContext.activeServiceDate) &&
-                  " · View only"}
+                {!editable && " · View only"}
               </p>
             )}
-            {isAdmin && view.serviceDate <= weekContext.activeServiceDate && (
-              <FieldEditor
-                key={view.id}
-                label="Service date"
-                value={view.serviceDate}
-                display={formatServiceDate(view.serviceDate)}
-                type="date"
-                disabled={busy}
-                onSave={(value) =>
-                  value
-                    ? save({
-                        field: "service_date",
-                        section: null,
-                        position: null,
-                        value,
-                        expected: view.serviceDate,
-                      })
-                    : Promise.resolve(false)
-                }
-              />
-            )}
+            {isAdmin &&
+              (additional ||
+                view.serviceDate <= weekContext.activeServiceDate) && (
+                <FieldEditor
+                  key={view.id}
+                  label="Service date"
+                  value={view.serviceDate}
+                  display={formatServiceDate(view.serviceDate)}
+                  type="date"
+                  disabled={busy}
+                  onSave={(value) =>
+                    value
+                      ? save({
+                          field: "service_date",
+                          section: null,
+                          position: null,
+                          value,
+                          expected: view.serviceDate,
+                        })
+                      : Promise.resolve(false)
+                  }
+                />
+              )}
             <div className="grid items-start gap-4 lg:grid-cols-2">
               {sections.map((section) => (
                 <SectionCard
@@ -539,12 +561,7 @@ export default function SetlistEditor() {
                   view={view}
                   members={members}
                   save={save}
-                  busy={
-                    busy ||
-                    view.serviceDate > weekContext.activeServiceDate ||
-                    (!isAdmin &&
-                      view.serviceDate < weekContext.activeServiceDate)
-                  }
+                  busy={busy || !editable}
                 />
               ))}
             </div>
@@ -552,16 +569,18 @@ export default function SetlistEditor() {
               <Button type="button" onClick={() => void copy()}>
                 Copy setlist
               </Button>
-              {isAdmin && view.serviceDate < weekContext.activeServiceDate && (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  disabled={busy}
-                  onClick={() => setDeleteOpen(true)}
-                >
-                  Delete whole setlist
-                </Button>
-              )}
+              {isAdmin &&
+                (additional ||
+                  view.serviceDate < weekContext.activeServiceDate) && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={busy}
+                    onClick={() => setDeleteOpen(true)}
+                  >
+                    Delete whole setlist
+                  </Button>
+                )}
             </div>
           </>
         )

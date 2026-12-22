@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { AdminServiceCreator } from "@/components/weekly-setlist/AdminServiceCreator";
+import { ServicePicker } from "@/components/weekly-setlist/ServicePicker";
 
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/auth/AuthProvider";
@@ -29,6 +31,7 @@ const tools = [
 
 export default function Admin() {
   const { status, isAdmin } = useAuth();
+  const navigate = useNavigate();
   const [setlist, setSetlist] = useState<SetlistView | null>(null);
   useEffect(() => {
     if (status === "signedIn" && isAdmin)
@@ -70,6 +73,10 @@ export default function Admin() {
       <Link className="text-sm text-primary underline" to="/admin/saved-songs">
         Saved-song administration
       </Link>
+      <AdminServiceCreator
+        onCreated={(id) => navigate(`/weekly-setlist/${id}`)}
+      />
+      <ServicePicker />
       {setlist?.id && setlist.teamId ? (
         <AdminSetlistTools setlist={setlist} />
       ) : (

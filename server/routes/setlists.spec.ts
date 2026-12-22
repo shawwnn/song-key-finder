@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../auth/verify-user", () => ({ verifyRequestUser: mocks.verify }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
-import { currentSetlist, editSetlist } from "./setlists";
+import { createServiceSetlist, currentSetlist, editSetlist } from "./setlists";
 
 const id = "00000000-0000-4000-8000-000000000004";
 const actor = "00000000-0000-4000-8000-000000000001";
@@ -51,6 +51,44 @@ afterEach(() => {
 });
 
 describe("shared setlist authorization and edits", () => {
+  it("creates services with the verified actor and rejects non-admin creation", async () => {
+    const req = request() as any;
+    req.body = {
+      teamId: id,
+      date: "2026-12-24",
+      type: "others",
+      customLabel: "Youth gathering",
+    };
+    mocks.rpc.mockResolvedValueOnce({ data: id, error: null });
+    const created = response();
+    await createServiceSetlist(req, created as any, vi.fn());
+    expect(mocks.rpc).toHaveBeenCalledWith("create_shared_service_setlist", {
+      p_actor: actor,
+      p_team_id: id,
+      p_service_date: "2026-12-24",
+      p_service_type: "others",
+      p_custom_label: "Youth gathering",
+    });
+    expect(created.status).toHaveBeenCalledWith(201);
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "42501" } });
+    const denied = response();
+    await createServiceSetlist(req, denied as any, vi.fn());
+    expect(denied.status).toHaveBeenCalledWith(403);
+  });
+
+  it("rejects invalid custom labels and dates before calling the database", async () => {
+    const req = request() as any;
+    req.body = {
+      teamId: id,
+      date: "2026-02-30",
+      type: "others",
+      customLabel: "",
+    };
+    const res = response();
+    await createServiceSetlist(req, res as any, vi.fn());
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
   it("opens the database-selected week and records the verified actor", async () => {
     const week = {
       id,

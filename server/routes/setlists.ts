@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Request, RequestHandler, Response } from "express";
 import { z } from "zod";
+import { SERVICE_TYPES, type ServiceType } from "../../shared/service-type";
 import type {
   SetlistAuditEntry,
   SetlistEdit,
@@ -74,7 +75,7 @@ const editSchema = z
   });
 
 const selectSetlist =
-  "id,team_id,service_date,praise_leader_id,worship_leader_id," +
+  "id,team_id,service_date,service_type,custom_service_label,praise_leader_id,worship_leader_id," +
   "praise_leader_member:setlist_roster_members!setlists_praise_leader_member_id_fkey(id,display_name)," +
   "worship_leader_member:setlist_roster_members!setlists_worship_leader_member_id_fkey(id,display_name)," +
   "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";
@@ -108,6 +109,8 @@ function mapSetlist(row: any): SetlistView {
     id: row.id,
     teamId: row.team_id,
     serviceDate: row.service_date,
+    serviceType: row.service_type as ServiceType,
+    customServiceLabel: row.custom_service_label ?? null,
     praise: section("praise"),
     worship: section("worship"),
   };
@@ -172,16 +175,78 @@ function offset(req: Request): number {
 
 export const listSetlists = authorized(async (req, res, db) => {
   const start = offset(req);
-  const { data, error } = await db
-    .from("setlists")
-    .select(selectSetlist)
-    .is("deleted_at", null)
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const from = req.query.from;
+  const to = req.query.to;
+  if (
+    (from !== undefined || to !== undefined) &&
+    (typeof from !== "string" ||
+      typeof to !== "string" ||
+      !datePattern.test(from) ||
+      !datePattern.test(to) ||
+      from > to)
+  ) {
+    res.status(400).json({ code: "INVALID_SETLIST" });
+    return;
+  }
+  let query = db.from("setlists").select(selectSetlist).is("deleted_at", null);
+  if (typeof from === "string" && typeof to === "string")
+    query = query.gte("service_date", from).lte("service_date", to);
+  const { data, error } = await query
     .order("service_date", { ascending: false })
     .order("id")
     .range(start, start + 100);
   if (error) throw error;
   const items: SetlistSummary[] = (data ?? []).slice(0, 100).map(mapSetlist);
   res.json({ items, hasMore: (data?.length ?? 0) > 100 });
+});
+
+export const createServiceSetlist = authorized(async (req, res, db, actor) => {
+  const schema = z
+    .object({
+      teamId: idSchema,
+      date: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .refine((value) => {
+          const parsed = new Date(`${value}T00:00:00Z`);
+          return (
+            !Number.isNaN(parsed.getTime()) &&
+            parsed.toISOString().slice(0, 10) === value
+          );
+        }),
+      type: z
+        .string()
+        .refine((value) => SERVICE_TYPES.some((item) => item.value === value)),
+      customLabel: z.string().trim().max(100).nullable(),
+    })
+    .strict()
+    .refine((input) => input.type !== "others" || Boolean(input.customLabel));
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ code: "INVALID_EDIT" });
+    return;
+  }
+  const { data, error } = await db.rpc("create_shared_service_setlist", {
+    p_actor: actor,
+    p_team_id: parsed.data.teamId,
+    p_service_date: parsed.data.date,
+    p_service_type: parsed.data.type,
+    p_custom_label: parsed.data.customLabel,
+  });
+  if (error?.code === "42501") {
+    res.status(403).json({ code: "ADMIN_REQUIRED" });
+    return;
+  }
+  if (
+    error &&
+    ["23505", "23514", "23503", "22023", "22007", "22008"].includes(error.code)
+  ) {
+    res.status(400).json({ code: "INVALID_EDIT" });
+    return;
+  }
+  if (error) throw error;
+  res.status(201).json({ id: data });
 });
 
 async function sendSetlist(

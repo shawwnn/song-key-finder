@@ -9,6 +9,7 @@ import { MagicChordsProvider } from "./providers/magic-chords";
 import { handleAuthAccess } from "./routes/auth-access";
 import {
   currentSetlist,
+  createServiceSetlist,
   editSetlist,
   getSetlist,
   listSetlists,
@@ -66,6 +67,7 @@ export function createServer(
   app.get("/api/auth/access", handleAuthAccess);
   app.get("/api/setlists", listSetlists);
   app.post("/api/setlists/current", currentSetlist);
+  app.post("/api/setlists/services", createServiceSetlist);
   app.get("/api/setlists/history", setlistHistory);
   app.get("/api/setlists/:id", getSetlist);
   app.post("/api/setlists/:id/edit", editSetlist);

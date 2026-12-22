@@ -1,3 +1,5 @@
+import type { ServiceType } from "./service-type";
+
 export type SetlistSection = "praise" | "worship";
 export type SetlistField =
   | "song"
@@ -22,6 +24,8 @@ export interface SetlistView {
   id: string;
   teamId: string;
   serviceDate: string;
+  serviceType?: ServiceType;
+  customServiceLabel?: string | null;
   praise: SetlistSectionView;
   worship: SetlistSectionView;
 }

@@ -69,3 +69,33 @@ export function getSetlistHistory(offset = 0, setlistId?: string) {
     `/api/setlists/history?${query}`,
   );
 }
+
+export function createServiceSetlist(input: {
+  teamId: string;
+  date: string;
+  type: import("@shared/service-type").ServiceType;
+  customLabel: string | null;
+}) {
+  return request<{ id: string }>("/api/setlists/services", input);
+}
+
+export async function getServicesForWeek(
+  start: string,
+  end: string,
+): Promise<SetlistSummary[]> {
+  const items: SetlistSummary[] = [];
+  let offset = 0;
+  for (;;) {
+    const query = new URLSearchParams({
+      from: start,
+      to: end,
+      offset: String(offset),
+    });
+    const page = await request<{ items: SetlistSummary[]; hasMore: boolean }>(
+      `/api/setlists?${query}`,
+    );
+    items.push(...page.items);
+    if (!page.hasMore || !page.items.length) return items;
+    offset += page.items.length;
+  }
+}
