@@ -34,6 +34,7 @@ export type DuplicatePreview = {
   team_count: number;
   repertoire_count: number;
   invalid_video_count: number;
+  invalid_video_songs: string[];
   conflicts: string[];
 };
 
