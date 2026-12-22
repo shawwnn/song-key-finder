@@ -1,5 +1,5 @@
 create function public.admin_read_song_leader_slots(p_offset integer)
-returns table(item_id uuid, setlist_id uuid, service_date date, team text, section text, position smallint,
+returns table(item_id uuid, setlist_id uuid, service_date date, team text, section text, slot_position smallint,
   title text, leader_id uuid, leader_name text)
 language plpgsql stable security definer set search_path = '' as $$
 begin
