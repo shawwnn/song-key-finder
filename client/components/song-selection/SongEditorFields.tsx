@@ -18,6 +18,7 @@ export function SongEditorFields(props: {
         <SongHistoryBrowser
           setlistId={setlistId}
           songId={match.songId}
+          title={match.title}
           onSelect={editor.selectVersion}
         />
       )}
