@@ -19,7 +19,7 @@ Status: design for owner review. No schema or application changes are approved b
 | Song version | Stable ID linked to a song, with optional key, YouTube video URL and artist. Preserve versions used by past setlists. |
 | Setlist slot | References the selected song/version and records the service date through its setlist. The current section leader remains the planned main singer. |
 | Team repertoire | One membership per team and song. Selecting or creating a song adds membership if absent. |
-| Version attribution, last phase | Optional song leader associated with a version. Decide whether this means the person who posted it, sang it, or both before adding the field. |
+| Song Leader, last phase | Optional singer assigned to the weekly setlist slot. A different leader does not create a Song Version. |
 
 The exact tables and foreign keys are proposed. The current schema has `songs` and `setlist_items`, with key and URL on the item. A migration must preserve existing IDs, setlist references and correction history. Do not infer a historical singer from `entered_by`.
 
@@ -36,7 +36,7 @@ The exact tables and foreign keys are proposed. The current schema has `songs` a
 | Similar spelling | Suggest candidates and let the user choose or continue. Never merge on fuzzy similarity. |
 | Save after editing a suggestion | Reuse an existing matching version or create one when the save succeeds. Do not overwrite prior versions. |
 
-Artist and leader are optional recognition details. Whether a changed artist alone establishes a distinct version remains a design decision. The leader field is deferred, so phase 1 matching cannot depend on it.
+Artist and leader are optional recognition details. Whether a changed artist alone establishes a distinct version remains a design decision. The leader field is deferred to Phase 5 and does not affect version matching.
 
 ## Proposed safeguards
 
