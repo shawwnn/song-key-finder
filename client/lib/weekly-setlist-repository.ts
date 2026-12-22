@@ -146,27 +146,21 @@ export async function setTeamRepertoireMembership(
   if (error) throw new Error("Team repertoire could not be saved.");
 }
 
-// prettier-ignore
-export async function saveWeeklySetlistItem(setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string): Promise<void> {
+export async function saveWeeklySetlistItem(
+  setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string,
+  selection: { songId?: string; versionId?: string; key?: string; youtubeUrl?: string; artist?: string;
+    createNew?: boolean } = {},
+): Promise<void> {
   if (!supabase) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Sign in to save the setlist.");
-  const { data: existing, error: lookupError } = await supabase
-    .from("songs")
-    .select("id")
-    .eq("title", title)
-    .order("id")
-    .limit(1)
-    .maybeSingle();
-  if (lookupError) throw new Error("Song lookup failed.");
-  const { data: song, error } = existing
-    ? { data: existing, error: null }
-    : await supabase.from("songs").insert({ title }).select("id").single();
-  if (error || !song) throw new Error("Song could not be saved.");
-  const { error: itemError } = await supabase.from("setlist_items").upsert(
-    { setlist_id: setlistId, section, position, song_id: song.id, entered_by: user.id },
-    { onConflict: "setlist_id,section,position" });
-  if (itemError) throw new Error("Setlist item could not be saved.");
+  const { error } = await supabase.rpc("save_setlist_song", {
+    p_setlist: setlistId, p_section: section, p_position: position, p_song: selection.songId ?? null,
+    p_title: title, p_key: selection.key ?? null, p_url: selection.youtubeUrl ?? null,
+    p_artist: selection.artist ?? null, p_version: selection.versionId ?? null,
+    p_create_new: selection.createNew ?? false,
+  });
+  if (error) throw new Error("Setlist item could not be saved.");
 }
 
 export async function updateWeeklySetlistItem(
