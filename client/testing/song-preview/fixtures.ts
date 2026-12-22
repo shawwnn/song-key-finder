@@ -5,15 +5,15 @@ export const sampleTitle = "The Joy / Joy To The World";
 export const sampleUrl = "https://youtu.be/EvZhBDkXiXs";
 export const sampleMatches: SongMatch[] = [
   {
-    songId: "00000000-0000-4000-8000-000000000201", title: sampleTitle, kind: "exact",
+    songId: "00000201-0000-4000-8000-000000000201", title: sampleTitle, kind: "exact",
     preview: {
-      itemId: "sample-slot", songId: "00000000-0000-4000-8000-000000000201", versionId: null,
+      itemId: "sample-slot", songId: "00000201-0000-4000-8000-000000000201", versionId: null,
       serviceDate: "2026-12-13", section: "praise", sectionLeader: "Rara", songLeader: "Kiro",
       key: "G", youtubeUrl: sampleUrl, artist: "Bayview Worship",
     },
   },
   {
-    songId: "00000000-0000-4000-8000-000000000202", title: sampleTitle, kind: "exact",
+    songId: "00000202-0000-4000-8000-000000000202", title: sampleTitle, kind: "exact",
     preview: null,
   },
 ];

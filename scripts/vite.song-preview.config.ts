@@ -8,10 +8,13 @@ const client = path.resolve("client");
 export default defineConfig({
   root: path.join(client, "testing/song-preview"),
   envDir: false,
+  envPrefix: [],
   publicDir: false,
   plugins: [react()],
   resolve: { alias: [
     { find: "@/lib/use-song-leader-options", replacement: path.join(client, "testing/song-preview/leader-options.ts") },
+    { find: "@/lib/song-bulletin-actions", replacement: path.join(client, "testing/song-preview/bulletin-actions.ts") },
+    { find: "@/lib/supabase", replacement: path.join(client, "testing/song-preview/supabase.ts") },
     { find: "@", replacement: client },
   ] },
   server: {
