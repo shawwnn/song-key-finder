@@ -7,6 +7,7 @@ export interface SongHistoryEntry {
   serviceDate: string;
   section: "praise" | "worship";
   sectionLeader: string | null;
+  songLeader?: string | null;
   key: string | null;
   youtubeUrl: string | null;
   artist: string | null;
