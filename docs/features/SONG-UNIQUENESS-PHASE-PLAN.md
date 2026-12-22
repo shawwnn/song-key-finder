@@ -1,6 +1,6 @@
 # Song uniqueness — phased delivery plan
 
-Status: A-group local audit and scoped remediation are complete. Hosted verification and owner review remain pending. Song uniqueness implementation has not started.
+Status: Groups A and B are complete locally. Review the [Group B checkpoint](./SONG-UNIQUENESS-GROUP-B-SUMMARY.md) before Phase 2. Hosted verification and owner review remain pending.
 
 ## Review rules
 
@@ -112,3 +112,7 @@ See the [local recheck](./SONG-SCHEMA-AUDIT-A7.md). The protected setlist save a
 ## Group checkpoint summaries
 
 After each completed group, add a separate local commit documenting its commit sequence, dependencies, validation and remaining risks. The [Group A summary](./SONG-SCHEMA-AUDIT-GROUP-A-SUMMARY.md) is the first checkpoint.
+
+## B-group checkpoint
+
+The [Group B summary](./SONG-UNIQUENESS-GROUP-B-SUMMARY.md) connects the local identity, migration, protected write and client commits. Phase 2 selection and hosted verification remain pending.
