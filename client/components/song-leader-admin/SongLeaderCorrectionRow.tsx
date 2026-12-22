@@ -12,6 +12,7 @@ export function SongLeaderCorrectionRow({
   const [open, setOpen] = useState(false);
   return (
     <details
+      open={open}
       className="rounded-lg border border-border p-4"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
