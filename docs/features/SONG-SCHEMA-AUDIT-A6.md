@@ -17,3 +17,7 @@ Replaced the admin create function with the protected claim and an unambiguous r
 ## A.6.3 — admin update
 
 Replaced the admin update function with the protected claim and an unambiguous result. Local replay of 31 migrations verified create, update replay, delete and three ledger records. The original public signatures remain unchanged.
+
+## A.6.4 — direct personal-save writes
+
+Restricted direct create, update and delete to the owner. Admin reads and audited admin RPCs remain available. The 32-migration replay verified owner writes, blocked direct cross-owner admin writes, and verified audited admin create/update/delete.
