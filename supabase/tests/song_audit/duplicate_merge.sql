@@ -1,7 +1,8 @@
 insert into public.songs(id, title) values (pg_temp.audit_id(40), 'Audit Song');
 insert into public.song_versions(song_id, service_key, youtube_url, artist)
   values (pg_temp.audit_id(40), 'G', 'https://youtu.be/abcdefghijk', 'Artist');
-insert into public.setlists(id, team_id, service_date) values (pg_temp.audit_id(42), pg_temp.audit_id(4), current_date - 1);
+insert into public.setlists(id, team_id, service_date)
+  values (pg_temp.audit_id(42), pg_temp.audit_id(4), current_date - 1);
 insert into public.setlist_items(id, setlist_id, section, position, song_id, service_key, youtube_url, entered_by)
   values (pg_temp.audit_id(43), pg_temp.audit_id(42), 'praise', 1, pg_temp.audit_id(40), 'G',
     'https://youtu.be/abcdefghijk', pg_temp.audit_id(1));
