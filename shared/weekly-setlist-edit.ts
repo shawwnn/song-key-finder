@@ -6,12 +6,16 @@ export type SetlistField =
   | "singer"
   | "key"
   | "youtube_url"
+  | "song_leader"
   | "order"
   | "service_date"
   | "setlist";
 
 export interface SetlistSong {
   songId: string;
+  slotId?: string;
+  versionId?: string | null;
+  songLeader?: { memberId: string | null; name: string | null; source: "suggested" | "manual" | null };
   title: string;
   key?: string;
   youtubeUrl?: string;

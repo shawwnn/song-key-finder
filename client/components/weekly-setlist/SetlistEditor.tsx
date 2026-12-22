@@ -41,6 +41,7 @@ const labels: Record<SetlistField, string> = {
   singer: "Leader",
   key: "Key",
   youtube_url: "YouTube link",
+  song_leader: "Song Leader",
   order: "Song order",
   service_date: "Service date",
   setlist: "Whole setlist",

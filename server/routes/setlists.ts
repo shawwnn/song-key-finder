@@ -78,7 +78,8 @@ const selectSetlist =
   "id,team_id,service_date,service_type,custom_service_label,praise_leader_id,worship_leader_id," +
   "praise_leader_member:setlist_roster_members!setlists_praise_leader_member_id_fkey(id,display_name)," +
   "worship_leader_member:setlist_roster_members!setlists_worship_leader_member_id_fkey(id,display_name)," +
-  "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";
+  "setlist_items(id,position,section,service_key,youtube_url,song_version_id,song_leader_member_id,song_leader_source," +
+  "song_leader:setlist_roster_members!setlist_items_song_leader_member_id_fkey(display_name),song:songs(id,title))";
 
 function mapSetlist(row: any): SetlistView {
   const section = (name: "praise" | "worship") => {
@@ -97,6 +98,13 @@ function mapSetlist(row: any): SetlistView {
         return item?.song
           ? {
               songId: item.song.id,
+              slotId: item.id,
+              versionId: item.song_version_id ?? null,
+              songLeader: {
+                memberId: item.song_leader_member_id ?? null,
+                name: item.song_leader?.display_name ?? null,
+                source: item.song_leader_source ?? null,
+              },
               title: item.song.title,
               ...(item.service_key ? { key: item.service_key } : {}),
               ...(item.youtube_url ? { youtubeUrl: item.youtube_url } : {}),
