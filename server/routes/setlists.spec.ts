@@ -89,6 +89,21 @@ describe("shared setlist authorization and edits", () => {
     expect(res.status).toHaveBeenCalledWith(400);
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+
+  it("explains when a team already has an active service on that date", async () => {
+    const req = request() as any;
+    req.body = {
+      teamId: id,
+      date: "2026-12-31",
+      type: "thanksgiving",
+      customLabel: null,
+    };
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "23505" } });
+    const res = response();
+    await createServiceSetlist(req, res as any, vi.fn());
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith({ code: "SERVICE_DATE_IN_USE" });
+  });
   it("opens the database-selected week and records the verified actor", async () => {
     const week = {
       id,

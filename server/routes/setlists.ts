@@ -238,9 +238,13 @@ export const createServiceSetlist = authorized(async (req, res, db, actor) => {
     res.status(403).json({ code: "ADMIN_REQUIRED" });
     return;
   }
+  if (error?.code === "23505") {
+    res.status(409).json({ code: "SERVICE_DATE_IN_USE" });
+    return;
+  }
   if (
     error &&
-    ["23505", "23514", "23503", "22023", "22007", "22008"].includes(error.code)
+    ["23514", "23503", "22023", "22007", "22008"].includes(error.code)
   ) {
     res.status(400).json({ code: "INVALID_EDIT" });
     return;

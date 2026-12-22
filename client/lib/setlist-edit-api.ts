@@ -23,6 +23,10 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   const data = await response.json();
   if (response.status === 409 && data.status === "conflict") return data as T;
   if (!response.ok) {
+    if (data.code === "SERVICE_DATE_IN_USE")
+      throw new Error(
+        "An active setlist already exists for this team and date. Open it from Browse service setlists.",
+      );
     if (data.code === "SETLIST_NOT_FOUND")
       throw new Error("Setlist not found.");
     if (data.code === "INVALID_EDIT")

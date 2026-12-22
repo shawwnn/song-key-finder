@@ -64,8 +64,12 @@ export function AdminServiceCreator({
             setType(DEFAULT_SERVICE_TYPE);
             setCustomLabel("");
             onCreated(id, date);
-          } catch {
-            setStatus("Service setlist could not be created.");
+          } catch (error) {
+            setStatus(
+              error instanceof Error
+                ? error.message
+                : "Service setlist could not be created.",
+            );
           } finally {
             setSaving(false);
           }
