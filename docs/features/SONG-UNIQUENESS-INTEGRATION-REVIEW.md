@@ -3,7 +3,9 @@
 ## Result
 
 The local review passed after one cross-feature correction. Group G added isolated PostgreSQL and mobile preview
-checks. See the [Group G summary](SONG-UNIQUENESS-GROUP-G-SUMMARY.md). No hosted changes or deployments were made.
+checks. Group H verified local GoTrue and PostgREST against PostgreSQL.
+See the [Group G summary](SONG-UNIQUENESS-GROUP-G-SUMMARY.md) and [Group H summary](SONG-UNIQUENESS-GROUP-H-SUMMARY.md).
+No hosted changes or deployments were made.
 
 ## What was checked
 
@@ -29,6 +31,6 @@ section-based recency behavior without writing inferred attribution. The screen 
 
 ## Remaining checks
 
-- Verify migrations against a separately authorized disposable Supabase environment and inspect actual data collisions.
-- Verify keyboard navigation and YouTube app/browser handoff on real devices.
+- Verify the full Supabase stack and inspect actual collisions in a separately authorized disposable project.
+- Verify keyboard navigation, sign-in and YouTube app/browser handoff on real devices.
 - Review the result with the owner before approving any production migration or release.
