@@ -40,13 +40,15 @@ This is the first workstream. Each implementation sub-phase follows the 50 chang
 | A.1 | Inventory migration-defined tables, relationships, policies and functions. | Static findings recorded above. |
 | A.2 | Replay migrations and verify effective grants with synthetic roles. | [Local results](./SONG-SCHEMA-AUDIT-A2.md) recorded. Hosted drift remains unverified. |
 | A.3 | Check data integrity and collisions with read-only queries. | [Synthetic results](./SONG-SCHEMA-AUDIT-A3.md) recorded. Real-data inventory remains pending. |
-| A.4 | Verify high-priority write and audit paths using test identities. | Reproducible authorization and audit tests. |
+| A.4 | Verify high-priority write and audit paths using test identities. | [Local results](./SONG-SCHEMA-AUDIT-A4.md) recorded. |
 | A.5 | Review remediation options and approve a safe rollout order. | Owner approves scope and rollback plan. |
 | A.6 | Implement each approved fix in separately reviewed sub-phases. | Local tests pass, diff budget checked, local commit recorded. |
 | A.7 | Recheck schema and access after approved fixes. | Owner reviews evidence before uniqueness migration. |
 
-A.2 and A.3 have local synthetic results. Real-data checks and A.4–A.7 remain pending. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
+A.2–A.4 have local synthetic results. Real-data checks and A.5–A.7 remain pending. A.6 must be split into separate fixes and tests once the audit confirms scope. No hosted change is authorized.
 
 ## Decision on column count
 
 There is no fixed column maximum. Keep fields together when they describe one concept, use foreign keys for relationships, and add constraints for actual invariants. Avoid splitting tables merely to reach three or five columns.
+
+A.4 also found caller-supplied previous values in correction logs and planning logs that can reference another setlist’s slot. Validate the actual prior value and enforce slot/setlist consistency.
