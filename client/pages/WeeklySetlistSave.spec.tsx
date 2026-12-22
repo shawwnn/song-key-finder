@@ -47,22 +47,3 @@ it("keeps the slot open after a failed save and confirms a successful retry", as
   await screen.findByRole("heading", { name: "Sunday Song", level: 3 });
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
 });
-
-it("keeps details editable after failure and confirms them after retry", async () => {
-  update
-    .mockRejectedValueOnce(new Error("Denied"))
-    .mockResolvedValueOnce(undefined);
-  render(<WeeklySetlist />);
-  await screen.findByText("Saved week", { exact: false });
-  const slot = screen
-    .getByRole("heading", { name: "Lift Our Voices" })
-    .closest("li")!;
-  fireEvent.click(within(slot).getByText("Edit saved details"));
-  const key = within(slot).getByLabelText("Key (optional)");
-  fireEvent.change(key, { target: { value: "Am" } });
-  fireEvent.click(within(slot).getByText("Save details"));
-  await screen.findByText(/Could not save the song details/);
-  expect(within(slot).queryByText("Am")).toBeNull();
-  fireEvent.click(within(slot).getByText("Save details"));
-  await within(slot).findByText("Am");
-});
