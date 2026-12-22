@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { SongPicker } from "./SongPicker";
+
+import { exampleMatch as match } from "./song-picker-fixtures";
+
+vi.mock("@/lib/use-song-matches", () => ({
+  useSongMatches: () => ({ matches: [match], loading: false, error: "" }),
+}));
+vi.mock("@/lib/song-selection-repository", () => ({
+  readSongHistory: async () => [
+    { ...match.preview!, itemId: "two", versionId: "v2", key: "A" },
+  ],
+}));
+vi.mock("@/lib/song-version-match", () => ({
+  matchSongVersion: async () => [],
+}));
+afterEach(cleanup);
+
+it("selects an older version and saves edited details under the same song", async () => {
+  const save = vi.fn().mockResolvedValue(undefined);
+  render(<SongPicker setlistId="list" onSave={save} />);
+  fireEvent.click(screen.getByRole("button", { name: "Use this song" }));
+  expect(screen.getByLabelText("Key (optional)")).toHaveProperty("value", "G");
+  fireEvent.click(
+    screen.getByRole("button", { name: "View previous versions" }),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Use this version" }),
+  );
+  fireEvent.change(screen.getByLabelText("Key (optional)"), {
+    target: { value: "B" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save song" }));
+  await waitFor(() =>
+    expect(save).toHaveBeenCalledWith({
+      title: "Amazing Grace",
+      songId: "song",
+      key: "B",
+    }),
+  );
+});
