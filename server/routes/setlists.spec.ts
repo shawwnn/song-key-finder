@@ -24,11 +24,11 @@ function response() {
 }
 function request(
   body = {
-    field: "song",
+    field: "key",
     section: "worship",
     position: 1,
-    value: "New",
-    expected: "Old",
+    value: "G",
+    expected: "C",
     confirmed: false,
   },
 ) {
@@ -191,7 +191,7 @@ describe("shared setlist authorization and edits", () => {
   });
   it("uses the verified actor and returns the database warning", async () => {
     mocks.rpc.mockResolvedValueOnce({
-      data: { status: "confirmation_required", count: 3, field: "song" },
+      data: { status: "confirmation_required", count: 3, field: "key" },
       error: null,
     });
     const res = await call();
@@ -200,18 +200,18 @@ describe("shared setlist authorization and edits", () => {
       {
         p_actor: actor,
         p_setlist_id: id,
-        p_field: "song",
+        p_field: "key",
         p_section: "worship",
         p_position: 1,
-        p_value: "New",
-        p_expected: "Old",
+        p_value: "G",
+        p_expected: "C",
         p_confirmed: false,
       },
     );
     expect(res.json).toHaveBeenCalledWith({
       status: "confirmation_required",
       count: 3,
-      field: "song",
+      field: "key",
     });
   });
   it("returns conflicts without overwriting", async () => {
