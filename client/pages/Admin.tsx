@@ -62,6 +62,9 @@ export default function Admin() {
           </Link>
         ))}
       </div>
+      <Link className="text-sm text-primary underline" to="/admin/song-leaders">
+        Historical Song Leader corrections
+      </Link>
       <Link to="/admin/song-duplicates">
         <Card className="p-5 hover:border-primary/60">
           <h2 className="font-semibold">Song duplicate bulletin</h2>
