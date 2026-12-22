@@ -30,7 +30,9 @@ it("keeps the slot open after a failed save and confirms a successful retry", as
     id: "week", teamId: "team", serviceDate: "2026-12-27",
     praise: { leader: null, slots: [null, null] }, worship: { leader: null, slots: [null, null] },
   };
-  api.getSetlist.mockResolvedValue({ setlist: view, members: [], activeServiceDate: view.serviceDate, rolloverInMs: 0 });
+  api.getSetlist.mockResolvedValue({
+    setlist: view, members: [], activeServiceDate: view.serviceDate, rolloverInMs: 0,
+  });
   api.writeSharedSongTool
     .mockRejectedValueOnce(new Error("Denied"))
     .mockResolvedValueOnce({ status: "saved" });
