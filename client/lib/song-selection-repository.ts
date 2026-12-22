@@ -2,16 +2,28 @@ import { supabase } from "@/lib/supabase";
 import type { SongHistoryEntry, SongMatch } from "./song-selection";
 
 type HistoryRow = {
-  item_id: string; song_id: string; version_id: string | null; service_date: string;
-  section: "praise" | "worship"; section_leader: string | null; service_key: string | null;
-  youtube_url: string | null; artist: string | null;
+  item_id: string;
+  song_id: string;
+  version_id: string | null;
+  service_date: string;
+  section: "praise" | "worship";
+  section_leader: string | null;
+  service_key: string | null;
+  youtube_url: string | null;
+  artist: string | null;
 };
 
 function historyEntry(row: HistoryRow): SongHistoryEntry {
   return {
-    itemId: row.item_id, songId: row.song_id, versionId: row.version_id,
-    serviceDate: row.service_date, section: row.section, sectionLeader: row.section_leader,
-    key: row.service_key, youtubeUrl: row.youtube_url, artist: row.artist,
+    itemId: row.item_id,
+    songId: row.song_id,
+    versionId: row.version_id,
+    serviceDate: row.service_date,
+    section: row.section,
+    sectionLeader: row.section_leader,
+    key: row.service_key,
+    youtubeUrl: row.youtube_url,
+    artist: row.artist,
   };
 }
 
