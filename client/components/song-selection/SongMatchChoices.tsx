@@ -20,7 +20,7 @@ export function SongMatchChoices({
           {match.kind === "similar" && (
             <p className="text-sm">Similar spelling</p>
           )}
-          <SongHistoryDetails entry={match.preview} />
+          <SongHistoryDetails entry={match.preview} title={match.title} />
           <Button
             type="button"
             variant="outline"

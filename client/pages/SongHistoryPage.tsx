@@ -28,6 +28,7 @@ export default function SongHistoryPage() {
         <SongVersionHistory
           setlistId={request.setlistId}
           songId={request.songId}
+          title={request.title}
           onSelect={navigation.select}
         />
       ) : (

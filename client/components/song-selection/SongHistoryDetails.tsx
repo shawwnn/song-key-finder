@@ -3,12 +3,14 @@ import { SongVideoThumbnail } from "./SongVideoThumbnail";
 
 export function SongHistoryDetails({
   entry,
+  title,
 }: {
   entry: SongHistoryEntry | null;
+  title: string;
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-      <SongVideoThumbnail url={entry?.youtubeUrl} />
+      <SongVideoThumbnail url={entry?.youtubeUrl} title={title} />
       {entry ? (
         <div className="space-y-1 text-sm text-muted-foreground">
           <p>

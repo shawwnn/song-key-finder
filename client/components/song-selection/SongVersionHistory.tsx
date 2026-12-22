@@ -6,10 +6,12 @@ import { SongHistoryDetails } from "./SongHistoryDetails";
 export function SongVersionHistory({
   setlistId,
   songId,
+  title,
   onSelect,
 }: {
   setlistId: string;
   songId: string;
+  title: string;
   onSelect: (entry: SongHistoryEntry) => void;
 }) {
   const { entries, loading, error, more, loadMore } = useSongHistory(
@@ -28,7 +30,7 @@ export function SongVersionHistory({
             key={entry.itemId}
             className="space-y-2 rounded border border-border p-2"
           >
-            <SongHistoryDetails entry={entry} />
+            <SongHistoryDetails entry={entry} title={title} />
             <Button
               type="button"
               variant="outline"
