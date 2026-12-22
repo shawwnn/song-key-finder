@@ -8,6 +8,7 @@ import { MockAnalysisProvider } from "./providers/mock";
 import { MagicChordsProvider } from "./providers/magic-chords";
 import { handleAuthAccess } from "./routes/auth-access";
 import { readSongTool } from "./routes/song-tool-read";
+import { writeSongTool } from "./routes/song-tool-write";
 import {
   currentSetlist,
   createServiceSetlist,
@@ -75,6 +76,7 @@ export function createServer(
   app.get("/api/setlists/:id", getSetlist);
   app.post("/api/setlists/:id/edit", editSetlist);
   app.post("/api/setlists/:id/song-tools/read", readSongTool);
+  app.post("/api/setlists/:id/song-tools/write", writeSongTool);
   app.post("/api/analyze", analyze.submit);
   app.get("/api/analyze/:token", analyze.status);
   app.post("/api/analyze/:token/cancel", analyze.cancel);
