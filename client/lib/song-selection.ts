@@ -1,3 +1,5 @@
+import type { SongLeaderChoice } from "./song-leader";
+
 export interface SongHistoryEntry {
   itemId: string;
   songId: string;
@@ -18,6 +20,7 @@ export interface SongMatch {
 }
 
 export interface SongSelection {
+  leader?: SongLeaderChoice;
   title: string;
   songId?: string;
   versionId?: string;
