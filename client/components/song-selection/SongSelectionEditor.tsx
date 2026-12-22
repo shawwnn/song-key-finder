@@ -27,7 +27,7 @@ export function SongSelectionEditor({
         void editor.submit(title, match?.songId);
       }}
     >
-      <h4 className="text-lg font-semibold">{title}</h4>
+      <h4 className="text-xl font-bold sm:text-2xl">{title}</h4>
       <fieldset disabled={editor.busy} className="space-y-3">
         <SongEditorFields
           editor={editor}

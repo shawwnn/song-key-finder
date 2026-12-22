@@ -375,7 +375,7 @@ export default function WeeklySetlist() {
                 return (
                   <li key={slot} className="min-w-0 space-y-2 py-3 sm:py-4">
                     {title ? (
-                      <h3 className="font-medium [overflow-wrap:anywhere]">
+                      <h3 className="text-xl font-bold [overflow-wrap:anywhere] sm:text-2xl">
                         {title}
                       </h3>
                     ) : sample.id ? (
