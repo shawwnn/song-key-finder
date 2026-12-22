@@ -328,8 +328,10 @@ function SectionCard({
 
 export default function SetlistEditor({
   onCurrentId,
-}: { onCurrentId?: (id: string) => void } = {}) {
-  const { id } = useParams();
+  serviceId,
+}: { onCurrentId?: (id: string) => void; serviceId?: string } = {}) {
+  const { id: routeId } = useParams();
+  const id = serviceId ?? routeId;
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const [view, setView] = useState<SetlistView | null>(null);

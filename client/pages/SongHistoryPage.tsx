@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { SongVersionHistory } from "@/components/song-selection/SongVersionHistory";
 import { useHistoryNavigation } from "@/lib/song-history-navigation";
 
-export default function SongHistoryPage() {
+export default function SongHistoryPage({ selectedSongId }: { selectedSongId?: string } = {}) {
   const navigation = useHistoryNavigation();
-  const { songId } = useParams();
+  const { songId: routeSongId } = useParams();
+  const songId = selectedSongId ?? routeSongId;
   const [params] = useSearchParams();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
