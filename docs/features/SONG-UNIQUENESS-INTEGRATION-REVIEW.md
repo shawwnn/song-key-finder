@@ -2,8 +2,8 @@
 
 ## Result
 
-The local review passed after one cross-feature correction. The branch remains ready for owner review and a separate
-non-production database and device test. No hosted migrations, pushes or deployments were performed.
+The local review passed after one cross-feature correction. Group G added isolated PostgreSQL and mobile preview
+checks. See the [Group G summary](SONG-UNIQUENESS-GROUP-G-SUMMARY.md). No hosted changes or deployments were made.
 
 ## What was checked
 
@@ -30,6 +30,5 @@ section-based recency behavior without writing inferred attribution. The screen 
 ## Remaining checks
 
 - Verify migrations against a separately authorized disposable Supabase environment and inspect actual data collisions.
-- Test concurrent saves and merges using multiple real PostgreSQL sessions.
-- Review the mobile layout, dropdown, keyboard navigation and YouTube app/browser handoff on real devices.
+- Verify keyboard navigation and YouTube app/browser handoff on real devices.
 - Review the result with the owner before approving any production migration or release.
