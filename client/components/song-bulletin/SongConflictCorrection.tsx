@@ -1,21 +1,15 @@
-import { useState } from "react";
-import { CorrectionForm } from "@/pages/WeeklySetlist";
+import { Link } from "react-router-dom";
 
 export function SongConflictCorrection({
   id,
-  refresh,
 }: {
   id: string;
   refresh: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   return (
-    <details
-      className="rounded-md border border-border p-3"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary className="cursor-pointer text-sm">Correct service {id}</summary>
-      {open && <CorrectionForm setlistId={id} onApplied={refresh} />}
-    </details>
+    <Link className="block rounded-md border border-border p-3 text-sm text-primary underline"
+      to={`/weekly-setlist/${encodeURIComponent(id)}`}>
+      Open service {id} to correct
+    </Link>
   );
 }
