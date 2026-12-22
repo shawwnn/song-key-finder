@@ -40,10 +40,13 @@ export default function SongRecency() {
           <option value="">Choose singer</option>
           {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
         </select></> : <p className="text-sm">My history</p>}
+      <p className="text-sm text-muted-foreground">
+        Weekly assignments, with section leaders used for older entries.
+      </p>
       <p className="text-sm text-muted-foreground">Longest gap first</p>
       {oldestFirst.length ? <ol className="space-y-1 text-sm">{oldestFirst.map((song) => <li key={song.songId}>
         {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
-      </li>)}</ol> : <p className="text-sm text-muted-foreground">{status || "No past performances recorded."}</p>}
+      </li>)}</ol> : <p className="text-sm text-muted-foreground">{status || "No past assignments recorded."}</p>}
     </Card><TeamRecencyCard teamId={teamId} />
   </main>);
 }
