@@ -17,8 +17,9 @@ def encode(value):
 
 def token(number):
     header = encode(b'{"alg":"HS256","typ":"JWT"}')
-    claims = {"sub": uid(number), "role": "authenticated", "aud": "authenticated",
-              "iat": int(time.time()), "exp": int(time.time()) + 3600}
+    identity = {"role": "service_role"} if number == "service" else {
+        "sub": uid(number), "role": "authenticated", "aud": "authenticated"}
+    claims = {**identity, "iat": int(time.time()), "exp": int(time.time()) + 3600}
     message = header + "." + encode(json.dumps(claims, separators=(",", ":")).encode())
     signature = hmac.new(os.environ["SONG_JWT_SECRET"].encode(), message.encode(), hashlib.sha256).digest()
     return message + "." + encode(signature)

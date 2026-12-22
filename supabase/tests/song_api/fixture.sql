@@ -2,6 +2,7 @@
 update auth.users set instance_id='00000000-0000-0000-0000-000000000000', aud='authenticated', role='authenticated',
   confirmation_token='', recovery_token='', email_change_token_new='', email_change='', is_super_admin=false,
   raw_app_meta_data='{}', raw_user_meta_data='{}', created_at=now(), updated_at=now();
+update public.setlists set service_date = private.active_setlist_service_date(now()) where id = pg_temp.audit_id(6);
 insert into public.setlist_roster_members(id, team_id, display_name)
   values (pg_temp.audit_id(14), pg_temp.audit_id(4), 'Singer C');
 insert into public.songs(id, title) values (pg_temp.audit_id(40), 'Audit Song');
