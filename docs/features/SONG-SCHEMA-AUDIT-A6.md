@@ -33,3 +33,7 @@ The detail correction RPC derives the previous key or URL from the locked slot. 
 ## A.6.7 — identity correction audit values
 
 The identity correction RPC now reads the previous ID from locked records and records the actual replacement ID. Existing function grants are retained by `create or replace`. The 35-migration replay verified song and singer corrections, rejected a foreign roster entry and denied member and anonymous calls.
+
+## A.6.8 — setlist roster validation
+
+A database trigger verifies that assigned roster members belong to the setlist team and locks their rows during assignment. The 36-migration replay accepted a same-team member and rejected a foreign-team member. Existing inconsistent rows are not rewritten.
