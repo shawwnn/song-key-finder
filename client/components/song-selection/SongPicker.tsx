@@ -1,0 +1,50 @@
+import { useState } from "react";
+import type { SongMatch, SongSelection } from "@/lib/song-selection";
+import { useSongMatches } from "@/lib/use-song-matches";
+import { Input } from "@/components/ui/input";
+import { SongSearchResults } from "./SongSearchResults";
+import { SongSelectionEditor } from "./SongSelectionEditor";
+
+export function SongPicker({
+  setlistId,
+  onSave,
+}: {
+  setlistId: string;
+  onSave: (selection: SongSelection) => Promise<void>;
+}) {
+  const [query, setQuery] = useState("");
+  const [selection, setSelection] = useState<SongMatch | string | null>(null);
+  const { matches, loading, error } = useSongMatches(setlistId, query);
+  if (selection)
+    return (
+      <SongSelectionEditor
+        key={typeof selection === "string" ? "new" : selection.songId}
+        setlistId={setlistId}
+        title={typeof selection === "string" ? selection : selection.title}
+        match={typeof selection === "string" ? undefined : selection}
+        matches={matches}
+        onBack={() => setSelection(null)}
+        onSave={onSave}
+      />
+    );
+  return (
+    <div className="space-y-3">
+      <label className="block space-y-1">
+        <span>Find or create a song</span>
+        <Input
+          value={query}
+          maxLength={200}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+      <SongSearchResults
+        query={query}
+        matches={matches}
+        loading={loading}
+        error={error}
+        onSelect={(match) => setSelection(match)}
+        onCreate={() => setSelection(query.trim())}
+      />
+    </div>
+  );
+}
