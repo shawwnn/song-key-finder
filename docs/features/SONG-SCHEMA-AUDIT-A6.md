@@ -13,3 +13,7 @@ All changes are local. Hosted rollout is not authorized.
 ## A.6.2 — admin create
 
 Replaced the admin create function with the protected claim and an unambiguous result snapshot. The public signature is unchanged. Local replay of 30 migrations verified create, replay, one ledger record and denial for a nonadmin.
+
+## A.6.3 — admin update
+
+Replaced the admin update function with the protected claim and an unambiguous result. Local replay of 31 migrations verified create, update replay, delete and three ledger records. The original public signatures remain unchanged.
