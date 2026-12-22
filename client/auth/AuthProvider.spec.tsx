@@ -282,6 +282,48 @@ describe("authentication failures", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("keeps the session when the API returns a loading page instead of JSON", async () => {
+    const session = { user: { id: "user" }, access_token: "token" } as Session;
+    authMocks.getSession.mockResolvedValue({ data: { session }, error: null });
+    authMocks.onAuthStateChange.mockReturnValue({
+      data: { subscription: { unsubscribe: authMocks.unsubscribe } },
+    });
+    authMocks.rpc.mockResolvedValue({ data: false, error: null });
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => {
+            throw new SyntaxError("Unexpected '<'");
+          },
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => ({ allowed: true }),
+        }),
+    );
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider>
+          <AuthState />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "sign-in service could not be reached",
+    );
+    expect(screen.queryByText(/Unexpected/)).toBeNull();
+    expect(authMocks.signOut).not.toHaveBeenCalled();
+    screen.getByRole("button", { name: "Retry auth" }).click();
+    await screen.findByText("signedIn:user");
+  });
+
   it("shows a safe error when session restoration rejects", async () => {
     authMocks.getSession.mockRejectedValue(new Error("private detail"));
     authMocks.onAuthStateChange.mockReturnValue({
