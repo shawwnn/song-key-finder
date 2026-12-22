@@ -8,13 +8,18 @@ vi.mock("@/auth/AuthProvider", () => ({ useAuth: () => ({ isAdmin: false }) }));
 vi.mock("@/lib/weekly-setlist-repository", async () => {
   const { MOCK_WEEKLY_SETLIST } = await import("@/lib/mock-weekly-setlist");
   return {
-    readWeeklySetlist: async () => ({ ...MOCK_WEEKLY_SETLIST, id: "setlist-1" }),
+    readWeeklySetlist: async () => ({
+      ...MOCK_WEEKLY_SETLIST,
+      id: "setlist-1",
+    }),
     saveWeeklySetlistItem: save,
   };
 });
 
 it("keeps the slot open after a failed save and confirms a successful retry", async () => {
-  save.mockRejectedValueOnce(new Error("Denied")).mockResolvedValueOnce(undefined);
+  save
+    .mockRejectedValueOnce(new Error("Denied"))
+    .mockResolvedValueOnce(undefined);
   render(<WeeklySetlist />);
   await screen.findByText("Saved week", { exact: false });
   const input = screen.getByLabelText("Awaiting song");
