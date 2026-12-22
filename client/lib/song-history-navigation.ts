@@ -15,5 +15,7 @@ export interface HistoryNavigation {
   select: (entry: SongHistoryEntry) => void;
 }
 
-export const SongHistoryNavigation = createContext<HistoryNavigation | null>(null);
+export const SongHistoryNavigation = createContext<HistoryNavigation | null>(
+  null,
+);
 export const useHistoryNavigation = () => useContext(SongHistoryNavigation);

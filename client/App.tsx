@@ -49,8 +49,14 @@ const App = () => {
                     element={<AdminSavedSongs />}
                   />
                   <Route path="/admin" element={<Admin />} />
-                  <Route path="/weekly-setlist" element={<WeeklySetlistLayout />}>
-                    <Route path="history/:songId" element={<SongHistoryPage />} />
+                  <Route
+                    path="/weekly-setlist"
+                    element={<WeeklySetlistLayout />}
+                  >
+                    <Route
+                      path="history/:songId"
+                      element={<SongHistoryPage />}
+                    />
                   </Route>
                   <Route path="/song-recency" element={<SongRecency />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
