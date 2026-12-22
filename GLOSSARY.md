@@ -20,9 +20,12 @@ The planned songs and section leaders for a team's service date.
 **Setlist Slot**:
 A position in a section of a **Weekly Setlist** that can contain a **Catalog Song** and optional performance details.
 
+**Section Leader**:
+The singer assigned to a Praise or Worship section of a **Weekly Setlist**.
+
 **Song Leader**:
-The church singer assigned to a Praise or Worship section for a service. The section leader is the planned main singer for both songs by default.
-_Avoid_: Artist, songwriter
+The singer assigned to sing the song in a particular **Setlist Slot** for that week's service. The same song can have different **Song Leaders** in different weeks.
+_Avoid_: Posting account, recording artist, songwriter
 
 **Recording Artist**:
 A performer associated with a particular recording of a song. A song may have recordings by multiple artists.

@@ -87,7 +87,7 @@ No email or push service is planned. Design recovery and concurrency handling be
 
 | Sub-phase | Deliverable | Exit check |
 | --- | --- | --- |
-| 5.1 | Confirm whether attribution means poster, singer or both. | Keep section assignment and posting account distinct. |
+| 5.1 | Confirm the Song Leader definition and assignment behavior. | Keep section assignment and posting account distinct. |
 | 5.2 | Optional attribution storage and protected access. | Missing attribution remains valid; no inferred backfill. |
 | 5.3 | Optional roster selection and save. | Authorized users can set or clear attribution. |
 | 5.4 | Leader display and emphasis. | Apply the agreed typography without changing identity silently. |
@@ -128,3 +128,9 @@ The [Group D summary](./SONG-UNIQUENESS-GROUP-D-SUMMARY.md) connects the respons
 ## E-group checkpoint
 
 The [Group E summary](./SONG-UNIQUENESS-GROUP-E-SUMMARY.md) connects the local admin bulletin commits and records verification limits. Owner review and hosted verification remain pending. Song-leader attribution stays in Phase 5.
+
+## Phase 5 decision in progress
+
+The owner clarified that a Song Leader is the singer assigned to a specific song for a particular week. The assignment belongs to the weekly setlist slot. Section leaders and posting accounts remain distinct.
+
+The default suggestion behavior is awaiting an owner decision. No Phase 5 implementation has started.
