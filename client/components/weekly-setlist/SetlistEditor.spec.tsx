@@ -38,20 +38,20 @@ beforeEach(() => {
     rolloverInMs: 604800000,
   });
 });
-function openSongEditor() {
-  const button = screen.getAllByRole("button", { name: "Edit Song" })[0];
+function openKeyEditor() {
+  const button = screen.getByRole("button", { name: "Edit Key" });
   fireEvent.click(button);
-  fireEvent.change(screen.getByRole("textbox", { name: "Song" }), {
-    target: { value: "Replacement" },
+  fireEvent.change(screen.getByRole("textbox", { name: "Key" }), {
+    target: { value: "G" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Save Song" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save Key" }));
 }
 it("requires explicit confirmation after three changes this week", async () => {
   api.saveSetlistEdit
     .mockResolvedValueOnce({
       status: "confirmation_required",
       count: 3,
-      field: "song",
+      field: "key",
     })
     .mockResolvedValueOnce({ status: "saved" });
   render(
@@ -60,18 +60,18 @@ it("requires explicit confirmation after three changes this week", async () => {
     </MemoryRouter>,
   );
   await screen.findByText("Original", { exact: false });
-  openSongEditor();
+  openKeyEditor();
   const dialog = await screen.findByRole("alertdialog");
   expect(within(dialog).getByText(/changed 3 times this week/)).toBeTruthy();
   expect(api.saveSetlistEdit).toHaveBeenCalledTimes(1);
   fireEvent.click(within(dialog).getByRole("button", { name: "Proceed" }));
   await waitFor(() => expect(api.saveSetlistEdit).toHaveBeenCalledTimes(2));
   expect(api.saveSetlistEdit.mock.calls[1][0]).toMatchObject({
-    field: "song",
+    field: "key",
     section: "praise",
     position: 1,
-    value: "Replacement",
-    expected: "Original",
+    value: "G",
+    expected: null,
     confirmed: true,
   });
 });
@@ -79,7 +79,7 @@ it("cancels the warning without saving", async () => {
   api.saveSetlistEdit.mockResolvedValueOnce({
     status: "confirmation_required",
     count: 3,
-    field: "song",
+    field: "key",
   });
   render(
     <MemoryRouter>
@@ -87,7 +87,7 @@ it("cancels the warning without saving", async () => {
     </MemoryRouter>,
   );
   await screen.findByText("Original", { exact: false });
-  openSongEditor();
+  openKeyEditor();
   const dialog = await screen.findByRole("alertdialog");
   fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
   expect(api.saveSetlistEdit).toHaveBeenCalledTimes(1);
