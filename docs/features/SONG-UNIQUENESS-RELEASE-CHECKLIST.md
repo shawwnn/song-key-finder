@@ -102,3 +102,9 @@ git push origin HEAD:main
 Never force-push. Check the Render build and smoke-test sign-in, setlist saving, history and admin
 access. Record the deployed commit and results. The service is
 [SongKeyFinder on Render](https://song-key-finder-portfolio.onrender.com).
+
+## Observed deployment
+
+Render reported `97c08a7` live. The public API ping and saved-song sign-in screen loaded.
+See the [rollout record](./SONG-UNIQUENESS-PRODUCTION-ROLLOUT.md) for configuration checks
+and the remaining authenticated and phone acceptance work.

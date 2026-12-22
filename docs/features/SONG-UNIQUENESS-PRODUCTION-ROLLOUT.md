@@ -56,6 +56,15 @@ restoration for subsequent writes and permissions before applying it.
 
 ## Deployment and acceptance
 
-The approved push to `main` triggers the Render service. Verify the deployed revision and
-`/api/ping` in Render. The [release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md) lists
-the remaining account, phone and admin acceptance checks. Use approved disposable data for writes.
+The approved push updated `main` to `97c08a7`. Render reported that revision live on
+[song-key-finder-portfolio](https://dashboard.render.com/web/srv-dbvs4jjrjlhs73fjs8vg/deploys).
+The public `/api/ping` returned `{"message":"ping"}` and the saved-song sign-in screen loaded.
+
+The Render settings showed the names `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY` and `AUTH_ALLOWED_EMAILS`. Their values were not inspected.
+A documentation-only follow-up may trigger another deployment. Confirm the latest revision
+is live after it completes.
+
+The [release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md) lists the remaining account,
+phone and admin acceptance checks. The Google sign-in flow and authenticated production
+writes were not exercised. Use approved disposable data for writes.
