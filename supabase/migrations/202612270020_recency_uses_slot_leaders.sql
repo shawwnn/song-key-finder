@@ -13,9 +13,11 @@ language sql security definer set search_path = '' as $$
     (i.song_leader_source is not null and (r.id = p_member_id or r.auth_user_id = p_member_id))
     or (i.song_leader_source is null and (
       (i.section = 'praise' and (l.praise_leader_member_id = p_member_id or l.praise_leader_id = p_member_id
-        or l.praise_leader_member_id in (select id from public.setlist_roster_members where auth_user_id = p_member_id)))
+        or l.praise_leader_member_id in (select id from public.setlist_roster_members
+          where auth_user_id = p_member_id)))
       or (i.section = 'worship' and (l.worship_leader_member_id = p_member_id or l.worship_leader_id = p_member_id
-        or l.worship_leader_member_id in (select id from public.setlist_roster_members where auth_user_id = p_member_id)))
+        or l.worship_leader_member_id in (select id from public.setlist_roster_members
+          where auth_user_id = p_member_id)))
     ))
   )
   group by s.id, s.title order by max(l.service_date) desc, s.title;
