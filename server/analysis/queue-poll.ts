@@ -26,7 +26,9 @@ export async function pollQueueClaim(
       }
       else if (state.error?.code === "RATE_LIMITED") change = pollAgain(jobId, state.error.retryAfterSeconds ?? 30);
       else if (state.error?.code === "ANALYSIS_EXPIRED") change = temporaryFailure(entry.attempts);
-      else change = { status: "failed", error: { code: "ANALYSIS_FAILED", message: "This video could not be analyzed." } };
+      else {
+        change = { status: "failed", error: { code: "ANALYSIS_FAILED", message: "This video could not be analyzed." } };
+      }
     } catch (error) {
       if (error instanceof MagicChordsError && error.code === "INVALID_PROVIDER_RESULT") {
         change = { status: "failed", error: { code: error.code, message: "No usable key was returned." } };
