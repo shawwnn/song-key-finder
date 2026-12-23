@@ -73,6 +73,7 @@ function FieldEditor({
   choices,
   disabled,
   compact = false,
+  openRequest = 0,
 }: {
   label: string;
   value: string | null;
@@ -83,11 +84,20 @@ function FieldEditor({
   choices?: { id: string; name: string }[];
   disabled?: boolean;
   compact?: boolean;
+  openRequest?: number;
 }) {
   const context = useContext(EditorContext)!;
   const id = useId();
   const open = context.active === id;
   const [visited, setVisited] = useState(false);
+  const lastRequest = useRef(openRequest);
+  useEffect(() => {
+    if (openRequest !== lastRequest.current && openRequest) {
+      setVisited(true);
+      context.setActive(id);
+    }
+    lastRequest.current = openRequest;
+  }, [openRequest, id, context.setActive]);
   const [draft, setDraft] = useState(value ?? "");
   const input = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
   useEffect(() => {
@@ -260,8 +270,8 @@ function SectionCard({
       {data.slots.map((song, index) => {
         if (!song && data.slots.slice(0, index).some((slot) => !slot)) return null;
         const position = (index + 1) as 1 | 2;
-        const renderLink = (locked: boolean) => (
-          <FieldEditor label="YouTube link" value={song?.youtubeUrl ?? null}
+        const renderLink = (locked: boolean, openRequest = 0) => (
+          <FieldEditor label="YouTube link" openRequest={openRequest} value={song?.youtubeUrl ?? null}
             type="url" maxLength={2048} disabled={busy || locked}
             onSave={async (value) => {
               const saved = await save({ field: "youtube_url", section, position, value,
