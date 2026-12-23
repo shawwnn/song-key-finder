@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import type { SetlistComparison } from "@shared/setlist-comparison";
 import type { ReviewTitleChoice } from "@/analysis/apply-setlist-review";
 import { useSetlistReview } from "@/analysis/use-setlist-review";
@@ -12,15 +12,19 @@ export function SetlistReviewDialog({ item, initial, onClose, onApplied, onTitle
   item: string; initial: SetlistComparison; onClose: () => void; onApplied: () => void;
   onTitle: (choice: ReviewTitleChoice) => void; returnFocus: RefObject<HTMLButtonElement>;
 }) {
-  const review = useSetlistReview(item, initial, { close: onClose, applied: onApplied, title: onTitle });
+  const handoff = useRef(false);
+  const review = useSetlistReview(item, initial, {
+    close: onClose, applied: onApplied, title: (choice) => { handoff.current = true; onTitle(choice); },
+  });
   return <Dialog open onOpenChange={(open) => { if (!open && !review.busy) onClose(); }}>
     <DialogContent className="max-h-[85dvh] w-[95vw] overflow-y-auto sm:w-full"
       onCloseAutoFocus={(event) => {
+        if (handoff.current) { event.preventDefault(); return; }
         if (returnFocus.current) { event.preventDefault(); returnFocus.current.focus(); }
       }}>
       <DialogHeader>
         <DialogTitle>Review suggestions</DialogTitle>
-        <DialogDescription>Choose the details to keep. Changes stay in the draft until applied.</DialogDescription>
+        <DialogDescription>A title choice opens the song picker. Choices remain drafts until saved.</DialogDescription>
       </DialogHeader>
       <SetlistReviewChoices comparison={review.comparison} useTitle={review.useTitle} keyChoice={review.key}
         onTitle={review.chooseTitle} onKey={review.chooseKey} />

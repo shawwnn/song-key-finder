@@ -60,6 +60,7 @@ export function SongPicker({
         <span>Song title</span>
         <Input
           name="draft"
+          autoFocus={Boolean(initialQuery)}
           placeholder="Enter song title"
           value={query}
           maxLength={200}
