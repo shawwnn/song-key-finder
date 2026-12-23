@@ -61,4 +61,25 @@ export class QueueRepository {
     if (error) throw new QueueStorageUnavailable();
     return data === true;
   }
+
+  async list(owner: QueueOwner, offset: number): Promise<{ entries: QueueRecord[]; nextOffset?: number }> {
+    const cutoff = new Date(Date.now() - 86_400_000).toISOString();
+    let query = this.db.from("analysis_queue_entries").select("*")
+      .or(`completed_at.is.null,completed_at.gt.${cutoff}`)
+      .order("created_at", { ascending: false }).order("id").range(offset, offset + 100);
+    query = "userId" in owner
+      ? query.eq("owner_user_id", owner.userId)
+      : query.eq("guest_hash", owner.guestHash);
+    const { data, error } = await query;
+    if (error) throw new QueueStorageUnavailable();
+    const entries = (data ?? []) as QueueRecord[];
+    return { entries: entries.slice(0, 100), nextOffset: entries.length > 100 ? offset + 100 : undefined };
+  }
+
+  async occupied(): Promise<number> {
+    const { count, error } = await this.db.from("analysis_queue_entries")
+      .select("id", { count: "exact", head: true }).in("status", ["queued", "processing", "waiting_to_retry"]);
+    if (error) throw new QueueStorageUnavailable();
+    return count ?? 0;
+  }
 }

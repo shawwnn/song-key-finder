@@ -8,6 +8,7 @@ export interface QueueActivityResponse {
   /** Global number of occupied spots, without private entry details. */
   occupied: number;
   capacity: typeof ANALYSIS_QUEUE_CAPACITY;
+  nextOffset?: number;
 }
 
 export type QueueErrorCode =
