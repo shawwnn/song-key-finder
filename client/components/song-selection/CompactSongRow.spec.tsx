@@ -11,7 +11,7 @@ it("shows the key and leader in the compact summary", () => {
     songId: "joy", title: "Joy", key: "G", youtubeUrl: "https://youtu.be/abcdefghijk",
     songLeader: { memberId: "m", name: "Myra", source: "suggested" },
   }} />);
-  expect(screen.getByRole("heading", { name: "1. Joy" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "01 Joy" })).toBeTruthy();
   expect(screen.getByText("Key · G")).toBeTruthy();
   expect(screen.getByText("Myra")).toBeTruthy();
 });

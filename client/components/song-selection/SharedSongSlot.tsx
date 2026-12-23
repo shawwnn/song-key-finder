@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import type { SetlistSong, SetlistSection } from "@shared/weekly-setlist-edit";
 import { useHistoryNavigation } from "@/lib/song-history-navigation";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,9 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
       onSaved={onSaved} onClose={() => setEditing(false)} />
   );
   if (!song) return editable ? (
-    <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>Add song</Button>
+    <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(true)}>
+      <Plus className="size-4" aria-hidden="true" /> Add song
+    </Button>
   ) : <p className="text-sm text-muted-foreground">Empty slot</p>;
   const videoId = song.youtubeUrl ? getSongVideoId(song.youtubeUrl) : null;
   const openHistory = history ? () => history.open({ setlistId, songId: song.songId, title: song.title }) : undefined;
@@ -31,7 +34,9 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
   return (
     <div className={layout}>
       <div className={info}>
-        <div className="min-w-0 flex-1"><CompactSongSummary song={song} position={position} /></div>
+        <div className="min-w-0 flex-1">
+          <CompactSongSummary song={song} position={position} featured={Boolean(videoId)} />
+        </div>
         {editable ? (
           <SongActionsMenu title={song.title} onEdit={() => setEditing(true)} labeled={Boolean(videoId)}
             onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)} onHistory={openHistory} />

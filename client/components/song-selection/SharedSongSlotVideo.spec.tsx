@@ -26,5 +26,5 @@ it("keeps songs without a valid video compact", () => {
   const { container } = render(<SharedSongSlot {...props} song={song} />);
   expect(container.querySelector("img")).toBeNull();
   expect(screen.queryByRole("link", { name: /YouTube/ })).toBeNull();
-  expect(screen.getByRole("heading", { name: "1. Joy" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "01 Joy" })).toBeTruthy();
 });

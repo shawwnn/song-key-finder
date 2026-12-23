@@ -26,7 +26,7 @@ it("confirms affected inherited songs before changing the section leader", async
   });
   api.saveSetlistEdit.mockResolvedValue({ status: "unchanged" });
   render(<MemoryRouter><SetlistEditor /></MemoryRouter>);
-  await screen.findByRole("heading", { name: "1. Joy" });
+  await screen.findByRole("heading", { name: "01 Joy" });
   const section = document.querySelector('[data-setlist-section="praise"]') as HTMLElement;
   fireEvent.click(within(section).getByRole("button", { name: "Edit Section Leader" }));
   fireEvent.change(within(section).getByRole("combobox", { name: "Section Leader" }), { target: { value: "a" } });
