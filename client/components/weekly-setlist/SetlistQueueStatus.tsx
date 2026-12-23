@@ -1,4 +1,8 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { SetlistComparison } from "@shared/setlist-comparison";
+import type { ReviewTitleChoice } from "@/analysis/apply-setlist-review";
+import { comparisonDifferences } from "@/analysis/setlist-comparison";
+import { SetlistReviewDialog } from "./SetlistReviewDialog";
 import { useSetlistAnalysis } from "@/analysis/use-setlist-analysis";
 import { QueueStatusIcon } from "@/components/analysis/QueueStatusIcon";
 import { Button } from "@/components/ui/button";
@@ -9,18 +13,23 @@ type Props = {
   hasKey: boolean;
   estimated?: boolean;
   automatic: boolean;
+  disabled: boolean;
+  onTitle: (choice: ReviewTitleChoice) => void;
   onComplete: () => void;
   renderDetails: (locked: boolean) => ReactNode;
 };
 
 export function SetlistQueueStatus(props: Props) {
   const { item, url, hasKey, estimated, automatic, onComplete } = props;
-  const { entry, error, submitting, submit } = useSetlistAnalysis(item, url, automatic);
+  const { entry, comparison, error, submitting, submit, refresh } = useSetlistAnalysis(item, url, automatic);
+  const [review, setReview] = useState<SetlistComparison | null>(null);
+  const reviewButton = useRef<HTMLButtonElement>(null);
   const complete = useRef(onComplete);
   complete.current = onComplete;
   useEffect(() => {
     if (entry?.status === "complete" && !hasKey) complete.current();
   }, [entry?.id, entry?.status, hasKey]);
+  const differences = comparison && comparisonDifferences(comparison);
   const active = entry && ["queued", "processing", "waiting_to_retry"].includes(entry.status);
   return <div className="space-y-2">
     {estimated && hasKey && <small className="text-muted-foreground">Estimated key</small>}
@@ -36,6 +45,12 @@ export function SetlistQueueStatus(props: Props) {
       onClick={() => void submit()}>
       {submitting ? "Adding…" : error || entry?.status === "failed" ? "Try again" : "Analyze"}
     </Button>}
+    {item && comparison?.entry.status === "complete" && (differences?.title || differences?.key) &&
+      <Button ref={reviewButton} type="button" size="sm" variant="outline" disabled={props.disabled}
+        onClick={() => setReview(comparison)}>Review suggestions</Button>}
+    {item && review && <SetlistReviewDialog item={item} initial={review} returnFocus={reviewButton}
+      onClose={() => setReview(null)} onTitle={props.onTitle}
+      onApplied={() => { refresh(); onComplete(); }} />}
     {props.renderDetails(entry?.status === "processing")}
     {entry?.status === "processing" && <small className="text-muted-foreground">Link locked during analysis.</small>}
   </div>;

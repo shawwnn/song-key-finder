@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import type { ReviewTitleChoice } from "@/analysis/apply-setlist-review";
 import { useQueue } from "@/analysis/QueueProvider";
 import { SetlistQueueStatus } from "./SetlistQueueStatus";
 import { useAuth } from "@/auth/AuthProvider";
@@ -227,6 +228,9 @@ function SectionCard({
 }) {
   const data = view[section];
   const queue = useQueue();
+  const [suggestion, setSuggestion] = useState<{
+    setlistId: string; position: number; choice: ReviewTitleChoice;
+  } | null>(null);
   const [requested, setRequested] = useState<Record<number, string | null>>({});
   const leaderChange = useSectionLeaderConfirmation(data, (value) => save({
     field: "singer", section, position: null, value, expected: data.leader?.id ?? null,
@@ -274,10 +278,14 @@ function SectionCard({
           >
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
               editable={!busy} onSaved={onSaved}
+              suggestion={suggestion?.setlistId === view.id && suggestion.position === position
+                ? suggestion.choice : undefined}
+              onSuggestionClose={() => setSuggestion(null)}
               onLinkSaved={(url) => setRequested((old) => ({ ...old, [position]: url }))} />
             {song && (
               <SetlistQueueStatus item={queue?.enabled ? song.slotId : undefined} url={song.youtubeUrl}
-                hasKey={Boolean(song.key)} estimated={song.keyIsEstimated}
+                hasKey={Boolean(song.key)} estimated={song.keyIsEstimated} disabled={busy}
+                onTitle={(choice) => setSuggestion({ setlistId: view.id, position, choice })}
                 automatic={Boolean(queue?.enabled && song.youtubeUrl && requested[position] === song.youtubeUrl)}
                 onComplete={onSaved} renderDetails={(locked) => (
               <details className="mt-1">
