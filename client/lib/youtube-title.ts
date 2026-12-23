@@ -5,7 +5,9 @@ export interface YouTubeOEmbedResponse {
   author_name?: string;
 }
 
-export async function fetchYouTubeMetadata(sourceUrl: string): Promise<Pick<YouTubeOEmbedResponse, "title" | "author_name">> {
+export async function fetchYouTubeMetadata(
+  sourceUrl: string, signal?: AbortSignal,
+): Promise<Pick<YouTubeOEmbedResponse, "title" | "author_name">> {
   const validation = validateSongUrl(sourceUrl);
   if (validation.status !== "valid") {
     throw new Error("Invalid YouTube video URL");
@@ -13,6 +15,7 @@ export async function fetchYouTubeMetadata(sourceUrl: string): Promise<Pick<YouT
 
   const response = await fetch(
     `https://www.youtube.com/oembed?url=${encodeURIComponent(sourceUrl)}&format=json`,
+    signal ? { signal } : undefined,
   );
   if (!response.ok) throw new Error("YouTube title unavailable");
 
