@@ -50,3 +50,22 @@ _Avoid_: Team Repertoire
 ## Analysis queue
 
 The shared analysis queue processes one video at a time, with ten pending spots.
+=======
+**Shared analysis queue**:
+The common capacity for **Queue entries** across users, with **Song analysis** performed sequentially. Visibility of individual entries depends on the access rules still under discussion.
+
+**Personal saved song**:
+A user's saved record of a song's estimated key and mode, optionally with an artist and source link. It belongs to that user.
+
+**Shared song**:
+A song in the shared catalog that can be referenced by multiple setlists. Its identity can remain the same across performances in different keys.
+
+**Posted analysis**:
+A song analysis shared for others to view, with an identified poster responsible for its content.
+
+**Setlist entry**:
+A song's placement in a particular service setlist, including its service key and source link when available.
+
+
+**Song Post**:
+A shared song analysis with a poster, estimated key and mode, and optional recording details.
