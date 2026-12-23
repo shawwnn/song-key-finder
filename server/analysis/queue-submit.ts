@@ -3,6 +3,7 @@ import { queueVideoId } from "../../shared/analysis-queue-request";
 import { MagicChordsError } from "../providers/magic-chords";
 import type { AnalysisProvider } from "../providers/types";
 import type { QueueRecord, QueueRepository, QueueUpdate } from "./queue-repository";
+import { logQueueDiagnostic } from "./queue-diagnostics";
 import { temporaryFailure } from "./queue-retry";
 
 function submissionFailure(error: unknown, attempts: number): QueueUpdate {
@@ -30,7 +31,9 @@ export async function submitQueueClaim(
   try {
     jobId = (await provider.submitUrl(entry.url)).providerJobId;
   } catch (error) {
-    await repository.update(entry, submissionFailure(error, entry.attempts));
+    const change = submissionFailure(error, entry.attempts);
+    if ("error" in change) logQueueDiagnostic("submit", safeQueueFailure(change.error.code).code, entry);
+    await repository.update(entry, change);
     return;
   }
   await repository.update(entry, {
