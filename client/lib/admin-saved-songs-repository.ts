@@ -73,7 +73,7 @@ export async function isCurrentUserSavedSongAdmin(): Promise<boolean> {
 }
 
 export async function listAdminSavedSongs(): Promise<AdminSavedSong[]> {
-  const { data, error } = await client().rpc("admin_list_saved_songs");
+  const { data, error } = await client().rpc("admin_list_saved_songs_with_spelling");
   if (error) throw requestError(error);
   return dedupeSavedSongs(((data ?? []) as AdminSavedSongRow[]).map(fromAdminSavedSongRow));
 }
@@ -91,7 +91,9 @@ export async function createSavedSongAsAdmin(
     targetUserId: validUserId,
     input,
   });
-  const { data, error } = await client().rpc("admin_create_saved_song", {
+  const rpc = input.titleSpellingOverride === undefined
+    ? "admin_create_saved_song" : "admin_create_saved_song_with_spelling";
+  const { data, error } = await client().rpc(rpc, {
     p_operation_id: validOperationId,
     p_saved_song_id: validOperationId,
     p_target_user_id: validUserId,
@@ -101,6 +103,7 @@ export async function createSavedSongAsAdmin(
     p_key_tonic: input.keyTonic,
     p_mode: input.mode,
     p_source_url: input.sourceUrl,
+    ...(input.titleSpellingOverride === undefined ? {} : { p_title_spelling_override: input.titleSpellingOverride }),
     p_idempotency_key: validOperationId,
   });
   if (error || !data) throw requestError(error);
@@ -120,7 +123,9 @@ export async function updateSavedSongAsAdmin(
     savedSongId: validId,
     input,
   });
-  const { data, error } = await client().rpc("admin_update_saved_song", {
+  const rpc = input.titleSpellingOverride === undefined
+    ? "admin_update_saved_song" : "admin_update_saved_song_with_spelling";
+  const { data, error } = await client().rpc(rpc, {
     p_operation_id: validOperationId,
     p_saved_song_id: validId,
     p_request_hash: requestHash,
@@ -129,6 +134,7 @@ export async function updateSavedSongAsAdmin(
     p_key_tonic: input.keyTonic,
     p_mode: input.mode,
     p_source_url: input.sourceUrl,
+    ...(input.titleSpellingOverride === undefined ? {} : { p_title_spelling_override: input.titleSpellingOverride }),
   });
   if (error || !data) throw requestError(error);
   return mapRow(data);

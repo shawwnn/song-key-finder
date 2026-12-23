@@ -44,7 +44,7 @@ describe("admin saved-song repository helpers", () => {
     supabaseMocks.rpc.mockResolvedValue({ data: [row, row], error: null });
 
     await expect(listAdminSavedSongs()).resolves.toHaveLength(1);
-    expect(supabaseMocks.rpc).toHaveBeenCalledWith("admin_list_saved_songs");
+    expect(supabaseMocks.rpc).toHaveBeenCalledWith("admin_list_saved_songs_with_spelling");
   });
 
   it("sends a stable operation ID for an admin update", async () => {
@@ -126,4 +126,14 @@ describe("admin saved-song repository helpers", () => {
       deleteSavedSongAsAdmin("00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000004"),
     ).resolves.toEqual({ deleted: true, replayed: true });
   });
+});
+
+it("sends the explicit spelling choice to the authorized admin operation", async () => {
+  supabaseMocks.rpc.mockResolvedValue({ data: { id: "song" }, error: null });
+  await updateSavedSongAsAdmin("00000000-0000-4000-8000-000000000001", {
+    songTitle: "i LOVE grace", titleSpellingOverride: true, keyTonic: "C", mode: "Major",
+  }, "00000000-0000-4000-8000-000000000003");
+  expect(supabaseMocks.rpc).toHaveBeenCalledWith(
+    "admin_update_saved_song_with_spelling", expect.objectContaining({ p_title_spelling_override: true }),
+  );
 });
