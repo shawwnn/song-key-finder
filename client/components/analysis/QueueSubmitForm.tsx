@@ -41,7 +41,9 @@ export function QueueSubmitForm() {
     </form>
     <Dialog open={full} onOpenChange={setFull}><DialogContent>
       <DialogHeader><DialogTitle>Try again in a little while</DialogTitle>
-        <DialogDescription>We’re analyzing other songs right now. Your remaining links are kept here.</DialogDescription>
+        <DialogDescription>
+          We’re analyzing other songs right now. Your remaining links are kept here.
+        </DialogDescription>
       </DialogHeader>
       <Button onClick={() => setFull(false)}>Got it</Button>
     </DialogContent></Dialog>

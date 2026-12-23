@@ -32,7 +32,8 @@ export const queueApi = {
   list: (token?: string, offset = 0) => queueRequest<QueueActivityResponse>(`?offset=${offset}`, token),
   submit: (url: string, token?: string) => queueRequest<QueueSubmitResponse>("", token, { url }),
   setlist: (item: string) => queueRequest<{ entry: QueueEntry | null }>(`/setlist/${item}`),
-  submitSetlist: (item: string, url: string) => queueRequest<QueueSubmitResponse>(`/setlist/${item}`, undefined, { url }),
+  submitSetlist: (item: string, url: string) =>
+    queueRequest<QueueSubmitResponse>(`/setlist/${item}`, undefined, { url }),
   transfer: (token: string) => queueRequest<{ transferred: number }>("/transfer", token, { consent: true }),
 };
 

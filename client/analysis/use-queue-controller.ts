@@ -6,7 +6,8 @@ import { useQueueSession } from "./use-queue-session";
 
 export function useQueueController() {
   const { status, user } = useAuth();
-  const userId = status === "signedIn" ? user?.id : status === "loading" || status === "accessDenied" ? undefined : null;
+  const userId =
+    status === "signedIn" ? user?.id : status === "loading" || status === "accessDenied" ? undefined : null;
   const [enabled, setEnabled] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const session = useQueueSession(userId);
