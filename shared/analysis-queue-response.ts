@@ -24,3 +24,8 @@ export interface QueueErrorResponse {
     message: string;
   };
 }
+
+export interface QueueSubmitResponse {
+  entryId: string;
+  guestToken?: string;
+}
