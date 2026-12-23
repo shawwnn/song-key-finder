@@ -29,6 +29,7 @@ import { formatSetlistMessage, hasSetlistContent } from "@/lib/setlist-message";
 import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { SharedSongSlot } from "@/components/song-selection/SharedSongSlot";
+import { SharedSongLeaderEditor } from "@/components/song-selection/SharedSongLeaderEditor";
 import { SectionLeaderConfirmation } from "./SectionLeaderConfirmation";
 import { useSectionLeaderConfirmation } from "@/lib/use-section-leader-confirmation";
 import type {
@@ -253,7 +254,12 @@ function SectionCard({
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
               editable={!busy} onSaved={onSaved} />
             {song && (
-              <>
+              <details className="rounded-lg border p-3">
+                <summary className="cursor-pointer text-sm font-medium">Additional details</summary>
+                <div className="mt-3 space-y-3">
+                  {song.slotId && (
+                    <SharedSongLeaderEditor setlistId={view.id} section={section} song={song} onSaved={onSaved} />
+                  )}
                 <FieldEditor
                   label="Key"
                   value={song.key ?? null}
@@ -285,7 +291,8 @@ function SectionCard({
                     })
                   }
                 />
-              </>
+                </div>
+              </details>
             )}
           </div>
         );

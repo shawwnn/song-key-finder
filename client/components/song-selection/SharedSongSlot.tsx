@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { SetlistSong, SetlistSection } from "@shared/weekly-setlist-edit";
 import { Button } from "@/components/ui/button";
 import { SharedSongPicker } from "./SharedSongPicker";
-import { SharedSongLeaderEditor } from "./SharedSongLeaderEditor";
 import { SharedSongHistory } from "./SharedSongHistory";
 import { SharedSongRemove } from "./SharedSongRemove";
 import { SongLeaderLabel } from "./SongLeaderLabel";
@@ -32,9 +31,6 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
           <SharedSongHistory setlistId={setlistId} section={section} position={position} song={song}
             onSaved={onSaved} />
         </div>
-        {song.slotId && (
-          <SharedSongLeaderEditor setlistId={setlistId} section={section} song={song} onSaved={onSaved} />
-        )}
       </>}
     </div>
   );
