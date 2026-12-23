@@ -7,6 +7,7 @@ import { createAnalyzeHandlers } from "./routes/analyze";
 import { MockAnalysisProvider } from "./providers/mock";
 import { MagicChordsProvider } from "./providers/magic-chords";
 import { handleAuthAccess } from "./routes/auth-access";
+import { createQueueRuntime } from "./analysis/queue-runtime";
 
 // Local development keeps browser-safe and server-only values in .env.local.
 // Production hosting supplies environment variables directly; dotenv never overrides them.
@@ -33,7 +34,8 @@ function corsOptions(): CorsOptions {
 export function createServer(options: { analysisProvider?: import("./providers/types").AnalysisProvider } = {}) {
   const app = express();
   const defaultProvider = process.env.ANALYSIS_PROVIDER === "mock" ? new MockAnalysisProvider() : new MagicChordsProvider();
-  const analyze = createAnalyzeHandlers(options.analysisProvider ?? defaultProvider);
+  const provider = options.analysisProvider ?? defaultProvider;
+  const analyze = createAnalyzeHandlers(provider);
 
   // Middleware
   app.use(cors(corsOptions()));
@@ -51,6 +53,14 @@ export function createServer(options: { analysisProvider?: import("./providers/t
   app.post("/api/analyze", analyze.submit);
   app.get("/api/analyze/:token", analyze.status);
   app.post("/api/analyze/:token/cancel", analyze.cancel);
+
+  if (process.env.ANALYSIS_QUEUE_ENABLED === "true") {
+    const queue = createQueueRuntime(provider);
+    app.post("/api/analysis-queue", queue.rateLimit, queue.submit);
+    app.get("/api/analysis-queue", queue.list);
+    app.locals.analysisQueueProcessor = queue.processor;
+    queue.processor.start();
+  }
 
   return app;
 }
