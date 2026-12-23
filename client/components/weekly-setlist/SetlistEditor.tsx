@@ -247,11 +247,10 @@ function SectionCard({
         const position = (index + 1) as 1 | 2;
         return (
           <div
-            className="space-y-3 border-t pt-4"
+            className="space-y-2 border-t pt-2"
             key={position}
             data-setlist-slot={position}
           >
-            <h3 className="font-semibold">Song {position}</h3>
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
               editable={!busy} onSaved={onSaved} />
             {song && (
