@@ -28,4 +28,22 @@ PGlite does not establish concurrent database or hosted infrastructure behavior.
 
 Review the [rollout and rollback plan](./SETLIST-ANALYZE-ROLLOUT.md) with the owner. Obtain
 explicit approval before production migrations, pushing or deploying, and enabling the queue.
-No production migration, provider job, push or deployment was performed.
+The local verification did not run production provider jobs.
+
+## Production migration
+
+The owner approved the production migrations before pushing main. The Supabase dashboard
+had no migration ledger or backups. The production project matched the deployed app.
+The preflight compared the relevant 84 columns, 18 functions and 9 triggers with the
+tested baseline. One admin listing function differed in its body and retained the expected
+return shape and admin check.
+
+The 22 December 30 migrations were applied together in a transaction. The dashboard
+reported success. A follow-up query confirmed versions 202612300001 through
+202612300022, the new title column and comparison function. Row-level security is enabled
+on the new migration ledger. No historical versions were marked applied.
+
+The earlier 139 migrations were not recorded in the original production ledger. Reconcile
+that history against the live schema before using a full CLI database push. The migration
+ledger was populated with versions and names for the newly applied files. Full staging
+and authenticated browser checks remain pending.
