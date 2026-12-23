@@ -1,3 +1,4 @@
+import type { ReviewTitleChoice } from "@/analysis/apply-setlist-review";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import type { SetlistSong, SetlistSection } from "@shared/weekly-setlist-edit";
@@ -11,16 +12,24 @@ import { SongHistoryBrowser } from "./SongHistoryBrowser";
 import { FeaturedSongVideo } from "./FeaturedSongVideo";
 import { getSongVideoId } from "@/lib/song-identity";
 
-export function SharedSongSlot({ setlistId, section, position, song, editable, onLinkSaved, onSaved }: {
+export function SharedSongSlot({
+  setlistId, section, position, song, editable, suggestion, onSuggestionClose, onLinkSaved, onSaved,
+}: {
   setlistId: string; section: SetlistSection; position: 1 | 2; song: SetlistSong | null;
+  suggestion?: ReviewTitleChoice; onSuggestionClose?: () => void;
   editable: boolean; onLinkSaved?: (url: string) => void; onSaved: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const history = useHistoryNavigation();
-  if (editable && editing) return (
+  if (editable && (editing || suggestion)) return (
     <SharedSongPicker setlistId={setlistId} section={section} position={position} song={song}
-      onLinkSaved={onLinkSaved} onSaved={onSaved} onClose={() => setEditing(false)} />
+      initialQuery={suggestion?.title} expectedSlot={suggestion}
+      initialDraft={suggestion ? { key: suggestion.key, url: suggestion.url } : undefined}
+      onLinkSaved={onLinkSaved} onSaved={onSaved} onClose={() => {
+        setEditing(false);
+        onSuggestionClose?.();
+      }} />
   );
   if (!song) return editable ? (
     <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(true)}>
