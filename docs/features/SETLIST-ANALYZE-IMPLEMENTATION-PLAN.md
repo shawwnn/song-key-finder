@@ -1,6 +1,7 @@
 # Setlist Analyze implementation plan
 
-Status — Planning complete for review. No implementation or deployment is authorized by this plan.
+Status — Group 1 implemented and verified locally. See its completion summary for evidence.
+Production migrations, pushes and deployment remain subject to explicit approval.
 
 ## Scope and dependencies
 

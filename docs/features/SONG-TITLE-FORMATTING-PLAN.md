@@ -1,6 +1,7 @@
 # Song title formatting
 
-Status — Title Case scope, rules and source display approved. Implementation planning remains open.
+Status — Title formatting implemented and verified locally in Group 1. Source display remains
+part of the setlist review interface in Group 4.
 
 ## Approved behavior
 

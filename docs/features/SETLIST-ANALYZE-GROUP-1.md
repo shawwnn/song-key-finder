@@ -32,19 +32,48 @@
 
 ## Group review
 
-Before 1.1, review the SQL enforcement and override contract from the master plan. The
-recommendation uses a stored override for direct Saved Songs writes and an explicit flag in
-authorized catalog creation. Do not bulk-rewrite legacy titles. Split migrations and tests
-further if they exceed the source limit. Record actual commits and checks in the group summary.
+The owner approved database enforcement with an explicit spelling override. Existing titles
+remain unchanged until edited. Selecting a Catalog Song never renames it.
 
 ## Completion summary
 
-Pending implementation. After all acceptance checks pass, replace this section with the
-narrative for the group's additional local summary commit.
+Group 1 is complete locally. The shared formatter supplies the preview, while PostgreSQL
+enforces the same rules at the write boundary. The override travels through the existing
+authorized write paths. Existing titles and selected catalog identities are preserved.
 
-Explain how shared title rules lead to the preview, how SQL and write guards preserve
-those rules across Saved Songs and catalog creation, and how explicit spelling overrides reach
-both interfaces. Include the parity and permission checks.
+The local commits tell the story in order
 
-List every subphase commit ID in order with its contribution and connection to the next step.
-Record verification commands and results, remaining risks, and the next group or release gate.
+- `534bb3e` defines examples for words, punctuation, mixed case and non-Latin titles.
+- `81da36d` implements those examples in TypeScript for immediate previews.
+- `1088f31` checks the examples and idempotence before the backend is connected.
+- `e428478` implements the same rules in PostgreSQL.
+- `be09ee1` checks SQL results against the shared examples and verifies the fixtures stay aligned.
+- `8177cf2` adds the saved-title guard and stored spelling choice.
+- `2620e1f` verifies ownership, overrides and preservation of legacy titles.
+- `d81c9ca` guards catalog title writes without renaming existing selections.
+- `f1d8378` verifies catalog selection preserves its title.
+- `570b8d5` carries the explicit choice through catalog resolution.
+- `1d748ed` verifies the choice does not affect later writes.
+- `2615b49` adds the validated client and server contract for that choice.
+- `d0d9af1` exposes admin writes through the existing authorization and audit operations.
+- `132d3bb` checks admin creation, updates and denial of non-admin access.
+- `79ba5a6` exposes spelling state in the authorized admin list and checks its access.
+- `7d5ab0f` maps the stored choice through personal Saved Songs.
+- `ea3885c` connects the admin list and write operations to their new contracts.
+- `25b967e` adds the accessible preview and explicit spelling control.
+- `3ca92fe` connects it to new setlist songs and tests the submitted choice.
+- `1971411` makes unchanged legacy titles preview their stored spelling.
+- `6962382` connects the preview to personal and admin song creation.
+- `02db828` preserves the choice in personal edits.
+- `3535d62` completes the same behavior for admin edits.
+
+### Verification and limits
+
+`pnpm test` passed 91 files and 283 tests. `pnpm typecheck` and `pnpm build` passed.
+An isolated PGlite PostgreSQL runtime applied all 145 migrations and passed the title,
+ownership, catalog, admin, setlist and queue SQL checks. The 14 title examples passed in both
+implementations. PGlite is a local test runtime and was not added to project dependencies.
+
+No production migration or deployment was performed. Before release, run the migrations and
+SQL tests against a disposable Supabase environment and review migration order. The next group
+adds queue diagnostics without changing the hosting service or queue capacity.
