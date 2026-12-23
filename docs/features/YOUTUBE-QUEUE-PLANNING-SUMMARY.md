@@ -13,7 +13,7 @@ Each future implementation subphase gets its own local commit. At the end of eac
 major group, add a summary commit listing those actual commit IDs, their connections,
 verification evidence and remaining risks.
 
-The plans use a maximum of 50 changed source lines per subphase and 124 characters
+The plans use a maximum of 50 changed source lines per subphase and 120 characters
 per source line. The listed subphases may need smaller steps after architecture review.
 
 No application changes or runtime checks were made for this planning record. The next

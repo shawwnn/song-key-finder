@@ -9,7 +9,7 @@ recommended approach, viable alternative, cost, permissions and recovery behavio
 owner approval before adding persistent queue storage or a background job system.
 
 The following are proposed code subphases. Each is a separate local commit, with at most
-50 changed source lines including tests and a maximum source line width of 124 characters.
+50 changed source lines including tests and a maximum source line width of 120 characters.
 Split a subphase further if the change cannot be reviewed safely within that limit.
 
 | Subphase | Deliverable | Likely files | Review criteria |

@@ -27,7 +27,7 @@ Status — Proposed execution plan. Start after Group 1 is complete and reviewed
 | 4.6 | Handle stale results | server/analysis/, client/components/weekly-setlist/ | A changed link or manual key is preserved. |
 
 Each implementation subphase uses the master plan's 50 changed source line limit and
-124 character width. Split the listed subphases further as needed, including their tests.
+120 character width. Split the listed subphases further as needed, including their tests.
 The file locations depend on the approved Group 1 contracts.
 
 ## Group completion

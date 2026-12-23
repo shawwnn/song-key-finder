@@ -11,7 +11,7 @@ Status — Proposed execution plan. Start after Group 2 is complete and reviewed
 | 5.3 | Prepare rollout and rollback | docs/ | Specify configuration, monitoring, rollback and owner approval. |
 
 These subphases cover release documentation. Any required source changes follow the
-master plan's limit of 50 changed source lines and 124 characters per source line.
+master plan's limit of 50 changed source lines and 120 characters per source line.
 Record actual verification evidence as it becomes available.
 
 ## Group completion

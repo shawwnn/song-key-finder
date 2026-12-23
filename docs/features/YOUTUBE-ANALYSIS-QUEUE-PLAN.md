@@ -159,7 +159,7 @@ Review privacy, provider authorization, operational costs, hosting limits, obser
 ## Execution rules
 
 - Organize work into major subgroups, phases and small implementation subphases.
-- Each implementation subphase has a maximum of 50 changed lines of source code. Count additions and deletions, including tests. Keep each source line within 124 characters.
+- Each implementation subphase has a maximum of 50 changed lines of source code. Count additions and deletions, including tests. Keep each source line within 120 characters.
 - Review each subphase against its acceptance criteria. Run the relevant checks for the changed behavior before committing. If a safe change cannot fit, split the work at a coherent boundary before implementation.
 - Commit each completed subphase locally, then proceed automatically to the next subphase in the same major subgroup. Keep unrelated workspace changes out of these commits.
 - At the end of each major subgroup, make one additional local summary commit. Record the subphase commit IDs, what each delivered, how they connect, verification evidence and any remaining risks.
