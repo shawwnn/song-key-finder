@@ -29,6 +29,8 @@ import { formatSetlistMessage, hasSetlistContent } from "@/lib/setlist-message";
 import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { SharedSongSlot } from "@/components/song-selection/SharedSongSlot";
+import { SectionLeaderConfirmation } from "./SectionLeaderConfirmation";
+import { useSectionLeaderConfirmation } from "@/lib/use-section-leader-confirmation";
 import type {
   SetlistEdit,
   SetlistField,
@@ -217,6 +219,9 @@ function SectionCard({
   onSaved: () => void;
 }) {
   const data = view[section];
+  const leaderChange = useSectionLeaderConfirmation(data, (value) => save({
+    field: "singer", section, position: null, value, expected: data.leader?.id ?? null,
+  }));
   return (
     <Card className="space-y-4 p-4 sm:p-5" data-setlist-section={section}>
       <h2 className="text-lg font-semibold capitalize">{section}</h2>
@@ -226,15 +231,15 @@ function SectionCard({
         display={data.leader?.name}
         choices={members}
         disabled={busy}
-        onSave={(value) =>
-          save({
-            field: "singer",
-            section,
-            position: null,
-            value,
-            expected: data.leader?.id ?? null,
-          })
-        }
+        onSave={leaderChange.request}
+      />
+      <SectionLeaderConfirmation
+        section={section}
+        songs={leaderChange.pending?.songs ?? []}
+        nextName={members.find((member) => member.id === leaderChange.pending?.id)?.name ?? null}
+        busy={leaderChange.busy}
+        onCancel={leaderChange.cancel}
+        onConfirm={() => void leaderChange.confirm()}
       />
       {data.slots.map((song, index) => {
         const position = (index + 1) as 1 | 2;
