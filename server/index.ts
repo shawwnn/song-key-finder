@@ -62,6 +62,8 @@ export function createServer(options: { analysisProvider?: import("./providers/t
     app.post("/api/analysis-queue", queue.rateLimit, queue.submit);
     app.get("/api/analysis-queue", queue.list);
     app.post("/api/analysis-queue/transfer", queue.rateLimit, queue.transfer);
+    app.get("/api/analysis-queue/setlist/:item", queue.setlist);
+    app.post("/api/analysis-queue/setlist/:item", queue.rateLimit, queue.setlist);
     app.locals.analysisQueueProcessor = queue.processor;
     queue.processor.start();
   }
