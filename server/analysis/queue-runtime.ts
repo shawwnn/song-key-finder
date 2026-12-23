@@ -1,4 +1,5 @@
 import type { AnalysisProvider } from "../providers/types";
+import { queueTransferHandler } from "../routes/analysis-queue-transfer";
 import { queueListHandler } from "../routes/analysis-queue-list";
 import { queueSubmitHandler } from "../routes/analysis-queue-submit";
 import { createQueueDatabase } from "./queue-database";
@@ -13,6 +14,7 @@ export function createQueueRuntime(provider: AnalysisProvider) {
     processor,
     submit: queueSubmitHandler(repository, processor),
     list: queueListHandler(repository),
+    transfer: queueTransferHandler(repository),
     rateLimit: createQueueRateLimit(),
   };
 }
