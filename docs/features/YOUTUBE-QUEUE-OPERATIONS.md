@@ -14,7 +14,9 @@ See [Render Free limits](https://render.com/docs/free).
 [Magic Chords](https://magic-chords.dev/api) documents default limits of 12 submissions
 per hour, 30 reads per minute and two concurrent jobs per client IP. All application
 users may share the server's outbound IP. A burst can exhaust the hourly quota.
-Honor Retry-After. The queue permits one automatic retry after a temporary failure.
+Honor Retry-After. A rate-limited submission can retry once. A known expired job can
+also retry once. A timeout or ambiguous server error during submission requires review
+before a manual retry because the provider may already have accepted the request.
 The provider can change limits or availability. Confirm live quota policy before rollout.
 The public API accepts public URLs. Review [provider terms](https://magic-chords.dev/terms)
 for permitted personal, educational and noncommercial use and confirm rights to each
@@ -34,9 +36,16 @@ Explicitly saved songs and setlist keys follow their existing retention rules.
   An expired lease without a confirmed provider ID becomes a final failure.
 - For stale setlist results, check the current link, key and editor permissions.
   The database only applies a result when those checks still pass.
-- Monitor queue depth, age, failures, provider throttling and database errors using
-  approved operational access. Current code lacks dedicated metrics and alerts.
-  Establish an operational review before enabling public traffic.
+- Review queue depth through approved operational access. Server logs contain redacted
+  `analysis_queue_failure` events and `analysis_queue_sample` events. Samples occur
+  at most every five minutes while work is claimed and include the claimed entry's age.
+  They do not measure the age of the oldest waiting entry.
+- In Render, open the service logs and search for these event names. Compare failure
+  codes and stages with the service's restart and memory charts. Rising RSS can
+  indicate pressure. A killed process may leave no final log, so use hosting evidence
+  before attributing a restart to memory exhaustion.
+- Use the entry ID to correlate events. The events exclude video URLs, tokens, provider
+  job IDs and raw exceptions. No dedicated alerts or external monitoring service are added.
 - Keep credentials and provider job IDs out of logs. Review database backups and
   recovery access. Supabase Free lacks automatic daily backups.
   See [Supabase backups](https://supabase.com/docs/guides/platform/backups).
