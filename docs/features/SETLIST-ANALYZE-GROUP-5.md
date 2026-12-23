@@ -25,12 +25,40 @@ approval. A post-deployment smoke test must respect provider quotas and use auth
 
 ## Completion summary
 
-Pending implementation. After all acceptance checks pass, replace this section with the
-narrative for the group's additional local summary commit.
+Group 5 local verification and release preparation are complete. The integrated SQL lifecycle
+checks a saved manual key through metadata capture, review, audited application, expiry and
+access revocation. The simulated provider and storage tests exercise recovery without a
+second submission. UI regression tests protect open drafts and the existing Analyze Smart
+Fill flow. The browser checklist records the local preview and the remaining staging checks.
 
-Explain how integrated tests cover the completed flows, how migration compatibility and
-rollback checks support release preparation, and what evidence remains before deployment.
-Separate verified local results from any future production checks.
+The rollout plan puts the migrations before the matching application and keeps the queue
+disabled until approval. It explains how to pause all queue processing, preserve stored
+data and resume known jobs safely. The release evidence separates local checks from staging
+and production decisions.
 
-List every subphase commit ID in order with its contribution and connection to the next step.
-Record verification commands and results, remaining risks, and the next group or release gate.
+The local commits connect the checks and release preparation in this order.
+
+- `b522b71` adds the complete comparison lifecycle SQL test.
+- `2429e91` checks provider timeouts and storage failures around that lifecycle.
+- `a3a6ae8` checks that field drafts prevent review handoffs.
+- `a9c7d33` verifies Analyze Smart Fill and replacement consent.
+- `5cc7b73` records the mobile and desktop preview and staging checklist.
+- `783c775` documents migration order, compatibility, monitoring and rollback.
+- `8b54595` collects the verification evidence and outstanding release gates.
+
+### Verification and limits
+
+`pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm security:scan` passed locally.
+The suite passed 115 files and 338 tests. The scan checked 803 files for known credential
+patterns. The build reported a large client chunk and npm environment warnings.
+
+An isolated PGlite 0.6.4 runtime applied 161 migrations, passed all 23 top-level SQL
+tests and matched the 14 shared title examples. The in-app browser checked the review
+dialog with local fixtures at 390 and 1280 pixels.
+
+See [release evidence](./SETLIST-ANALYZE-RELEASE-EVIDENCE.md),
+[the review checklist](./SETLIST-ANALYZE-REVIEW-CHECKLIST.md) and
+[the rollout plan](./SETLIST-ANALYZE-ROLLOUT.md). Hosted Supabase, concurrency,
+live provider behavior and the full staging checklist remain unverified. The owner must
+review the rollout plan and approve production migrations, push, deployment and queue
+enablement. None of those production actions were performed.
