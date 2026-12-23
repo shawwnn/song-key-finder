@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { queueRequestSchema } from "@shared/analysis-queue-request";
+import { queueRequestSchema } from "../../shared/analysis-queue-request";
 import { resolveQueueOwner } from "../analysis/queue-owner";
 import type { QueueProcessor } from "../analysis/queue-processor";
 import type { QueueRepository } from "../analysis/queue-repository";

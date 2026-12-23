@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { ANALYSIS_QUEUE_CAPACITY, type QueueActivityResponse } from "@shared/analysis-queue-response";
+import { ANALYSIS_QUEUE_CAPACITY, type QueueActivityResponse } from "../../shared/analysis-queue-response";
 import { resolveQueueOwner } from "../analysis/queue-owner";
 import { presentQueueEntry } from "../analysis/queue-presenter";
 import type { QueueRepository } from "../analysis/queue-repository";
