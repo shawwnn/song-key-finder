@@ -1,12 +1,13 @@
 # Group 1 — Architecture and queue processing
 
-Status — Proposed execution plan. Architecture approval is pending.
+Status — Phase 1 contracts complete. Storage and execution approval is pending.
 
 ## Phase 1 — Architecture and contracts
 
-First compare durable storage and execution options on Render and Supabase. Record the
+Compare durable storage and execution options on Render and Supabase. Record the
 recommended approach, viable alternative, cost, permissions and recovery behavior. Obtain
 owner approval before adding persistent queue storage or a background job system.
+See the [storage and execution decision](./YOUTUBE-QUEUE-ARCHITECTURE-DECISION.md).
 
 The following are proposed code subphases. Each is a separate local commit, with at most
 50 changed source lines including tests and a maximum source line width of 120 characters.
@@ -35,6 +36,17 @@ Split a subphase further if the change cannot be reviewed safely within that lim
 These entries are proposed boundaries. Add smaller subphases for validation, permissions
 and tests when needed to keep each change within the source limit. Keep the final ordering
 aligned with the approved architecture.
+
+## Progress record
+
+| Subphase | Local commit | Evidence |
+| --- | --- | --- |
+| 1.1 | bcb0070 | Shared entry states added. Typecheck passed. |
+| 1.2 | 5aadeda | URL validation added. Eight focused tests and typecheck passed. |
+| 1.3 | dba629a | Scoped activity response types added. Typecheck passed. |
+
+The contracts are not connected to a route yet. Phase 2 starts after the owner chooses
+the storage and execution approach. The group summary commit is due when Group 1 finishes.
 
 ## Group completion
 
