@@ -31,6 +31,7 @@ function expressPlugin(): Plugin {
     apply: "serve", // Only apply during development (serve mode)
     configureServer(server) {
       const app = createServer();
+      server.httpServer?.once("close", () => app.locals.analysisQueueProcessor?.stop());
 
       // Add Express app as middleware to Vite dev server
       server.middlewares.use(app);

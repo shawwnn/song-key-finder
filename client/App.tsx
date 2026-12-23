@@ -8,7 +8,7 @@ import { AuthProvider } from "@/auth/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AppShell from "@/components/layout/AppShell";
-import Analyze from "./pages/Analyze";
+import Analyze from "./pages/AnalyzeRoute";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SavedSongs from "./pages/SavedSongs";
@@ -20,6 +20,7 @@ import AdminSongLeaders from "./pages/AdminSongLeaders";
 import SongRecency from "./pages/SongRecency";
 import { registerServiceWorker } from "@/lib/register-service-worker";
 import { AnalysisProvider } from "@/analysis/AnalysisProvider";
+import { QueueProvider } from "@/analysis/QueueProvider";
 import { warmApi } from "@/lib/api-readiness";
 import { useEffect } from "react";
 
@@ -39,6 +40,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <QueueProvider>
             <AnalysisProvider>
               <Routes>
                 <Route element={<AppShell />}>
@@ -59,6 +61,7 @@ const App = () => {
                 </Route>
               </Routes>
             </AnalysisProvider>
+            </QueueProvider>
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>

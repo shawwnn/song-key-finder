@@ -9,6 +9,8 @@ import {
   type FormEvent,
 } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useQueue } from "@/analysis/QueueProvider";
+import { SetlistQueueStatus } from "./SetlistQueueStatus";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -224,6 +226,8 @@ function SectionCard({
   onSaved: () => void;
 }) {
   const data = view[section];
+  const queue = useQueue();
+  const [requested, setRequested] = useState<Record<number, string | null>>({});
   const leaderChange = useSectionLeaderConfirmation(data, (value) => save({
     field: "singer", section, position: null, value, expected: data.leader?.id ?? null,
   }));
@@ -286,6 +290,22 @@ function SectionCard({
                     })
                   }
                 />
+                {queue?.enabled && song.slotId ? (
+                  <SetlistQueueStatus item={song.slotId} url={song.youtubeUrl}
+                    hasKey={Boolean(song.key)} estimated={song.keyIsEstimated}
+                    automatic={Boolean(song.youtubeUrl && requested[position] === song.youtubeUrl)}
+                    onComplete={onSaved} onSave={async () => {}}
+                    renderLink={(locked) => (
+                      <FieldEditor label="YouTube link" value={song.youtubeUrl ?? null}
+                        type="url" maxLength={2048} disabled={busy || locked}
+                        onSave={async (value) => {
+                          const saved = await save({ field: "youtube_url", section, position, value,
+                            expected: song.youtubeUrl ?? null });
+                          if (saved) setRequested((old) => ({ ...old, [position]: value }));
+                          return saved;
+                        }} />
+                    )} />
+                ) : (
                 <FieldEditor
                   label="YouTube link"
                   value={song.youtubeUrl ?? null}
@@ -302,6 +322,7 @@ function SectionCard({
                     })
                   }
                 />
+                )}
                 </div>
               </details>
             )}

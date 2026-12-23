@@ -14,6 +14,8 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
+import { useQueue } from "@/analysis/QueueProvider";
+import { QueueActivityPanel } from "@/components/analysis/QueueActivityPanel";
 import { ActiveAnalysisStrip } from "@/components/analysis/ActiveAnalysisStrip";
 import { useActiveAnalysis } from "@/analysis/AnalysisProvider";
 import { cn } from "@/lib/utils";
@@ -166,6 +168,7 @@ function Header() {
   const { status, isAdmin, authError, retryAuth } = useAuth();
   const activeAnalysis = useActiveAnalysis();
   const bulletinCount = useSongBulletinCount(status === "signedIn" && isAdmin);
+  const queue = useQueue();
   const accessDenied = status === "accessDenied";
   const allLinks = [
     ...primaryLinks,
@@ -211,13 +214,14 @@ function Header() {
               {...link}
               adminAlert={link.to === "/admin" && bulletinCount > 0}
               badge={
-                link.to === "/analyze" && activeAnalysis?.status === "complete"
+                !queue?.enabled && link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
               className="px-2 py-2 sm:px-3"
             />
           ))}
           {accessDenied ? null : <AuthControl />}
         </nav>
+        <QueueActivityPanel />
         <button
           type="button"
           aria-expanded={menuOpen}
@@ -256,7 +260,7 @@ function Header() {
               {...link}
               adminAlert={link.to === "/admin" && bulletinCount > 0}
               badge={
-                link.to === "/analyze" && activeAnalysis?.status === "complete"
+                !queue?.enabled && link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
               className="px-3 py-3 text-base"
               onNavigate={() => setMenuOpen(false)}
@@ -358,6 +362,7 @@ function OfflineNotice() {
 }
 
 export default function AppShell() {
+  const queue = useQueue();
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -370,7 +375,7 @@ export default function AppShell() {
         Skip to content
       </a>
       <Header />
-      <ActiveAnalysisStrip />
+      {!queue?.enabled && <ActiveAnalysisStrip />}
       <OfflineNotice />
       <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col">
         <Outlet />

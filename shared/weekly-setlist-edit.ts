@@ -14,6 +14,7 @@ export type SetlistField =
 export interface SetlistSong {
   songId: string;
   slotId?: string;
+  keyIsEstimated?: boolean;
   versionId?: string | null;
   songLeader?: { memberId: string | null; name: string | null; source: "suggested" | "manual" | null };
   title: string;

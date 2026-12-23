@@ -46,3 +46,7 @@ A link to a recording associated with a **Setlist Slot**.
 **Personal Saved Song**:
 An individual's saved title, key and mode, with optional artist and reference information. It is separate from the shared **Catalog Song**.
 _Avoid_: Team Repertoire
+
+## Analysis queue
+
+The shared analysis queue processes one video at a time, with ten pending spots.

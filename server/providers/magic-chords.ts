@@ -10,6 +10,7 @@ export class MagicChordsError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
   }
@@ -18,6 +19,7 @@ export class MagicChordsError extends Error {
 export class MagicChordsProvider implements AnalysisProvider {
   private async request(path: string, init?: RequestInit): Promise<{ response: Response; body: Json }> {
     const response = await fetch(`${API_BASE}${path}`, {
+      signal: AbortSignal.timeout(20_000),
       ...init,
       headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
     });
@@ -30,15 +32,26 @@ export class MagicChordsProvider implements AnalysisProvider {
       method: "POST",
       body: JSON.stringify({ url }),
     });
-    if (!response.ok || typeof body.job_id !== "string") throw providerError(response.status, body);
+    if (!response.ok || typeof body.job_id !== "string") {
+      throw providerError(response.status, body, response.headers.get("retry-after"));
+    }
     return { providerJobId: body.job_id };
   }
 
   async getStatus(providerJobId: string): Promise<ProviderStatusResult> {
     const { response, body } = await this.request(`/jobs/${encodeURIComponent(providerJobId)}`);
     if (response.status === 404 || response.status === 410) return { status: "failed", error: { code: "ANALYSIS_EXPIRED", message: "The analysis is no longer available." } };
-    if (response.status === 429) return { status: "failed", error: { code: "RATE_LIMITED", message: "The analysis provider is rate-limited. Please try again shortly." } };
-    if (!response.ok) throw providerError(response.status, body);
+    if (response.status === 429) {
+      return {
+        status: "failed",
+        error: {
+          code: "RATE_LIMITED",
+          message: "The analysis provider is rate-limited. Please try again shortly.",
+          retryAfterSeconds: retryDelay(response.headers.get("retry-after")),
+        },
+      };
+    }
+    if (!response.ok) throw providerError(response.status, body, response.headers.get("retry-after"));
     const status = String(body.status ?? body.state ?? "processing").toLowerCase();
     if (["failed", "error"].includes(status)) return { status: "failed", error: { code: "PROVIDER_ANALYSIS_FAILED", message: "Magic Chords could not analyze this video." } };
     return { status: ["complete", "completed", "done"].includes(status) ? "complete" : "processing" };
@@ -46,7 +59,7 @@ export class MagicChordsProvider implements AnalysisProvider {
 
   async getResult(providerJobId: string): Promise<ProviderResult> {
     const { response, body } = await this.request(`/jobs/${encodeURIComponent(providerJobId)}/result`);
-    if (!response.ok) throw providerError(response.status, body);
+    if (!response.ok) throw providerError(response.status, body, response.headers.get("retry-after"));
     return mapResult(body);
   }
 }
@@ -105,9 +118,19 @@ function numberValue(value: unknown): number | undefined {
   return Number.isFinite(number) ? number : undefined;
 }
 
-function providerError(status: number, body: Json): MagicChordsError {
+function retryDelay(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const seconds = /^\d+$/.test(value) ? Number(value) : (Date.parse(value) - Date.now()) / 1000;
+  return Number.isFinite(seconds) ? Math.max(0, Math.ceil(seconds)) : undefined;
+}
+
+function providerError(status: number, body: Json, retryAfter: string | null): MagicChordsError {
   const message = String(body.message ?? asObject(body.error)?.message ?? body.error ?? `Magic Chords request failed (${status})`);
-  if (status === 429) return new MagicChordsError(status, "RATE_LIMITED", "The analysis provider is rate-limited. Please try again shortly.");
+  if (status === 429) {
+    return new MagicChordsError(
+      status, "RATE_LIMITED", "The analysis provider is rate-limited.", retryDelay(retryAfter),
+    );
+  }
   if (status === 400 || status === 404 || status === 415) return new MagicChordsError(status, "UNSUPPORTED_SOURCE", message);
   return new MagicChordsError(status, "PROVIDER_UNAVAILABLE", message);
 }

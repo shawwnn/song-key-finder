@@ -6,6 +6,7 @@ import { handleDemo } from "./routes/demo";
 import { createAnalyzeHandlers } from "./routes/analyze";
 import { MockAnalysisProvider } from "./providers/mock";
 import { MagicChordsProvider } from "./providers/magic-chords";
+import { createQueueRuntime } from "./analysis/queue-runtime";
 import { handleAuthAccess } from "./routes/auth-access";
 import { readSongTool } from "./routes/song-tool-read";
 import { writeSongTool } from "./routes/song-tool-write";
@@ -51,9 +52,8 @@ export function createServer(
     process.env.ANALYSIS_PROVIDER === "mock"
       ? new MockAnalysisProvider()
       : new MagicChordsProvider();
-  const analyze = createAnalyzeHandlers(
-    options.analysisProvider ?? defaultProvider,
-  );
+  const provider = options.analysisProvider ?? defaultProvider;
+  const analyze = createAnalyzeHandlers(provider);
 
   // Middleware
   app.use(cors(corsOptions()));
@@ -80,6 +80,20 @@ export function createServer(
   app.post("/api/analyze", analyze.submit);
   app.get("/api/analyze/:token", analyze.status);
   app.post("/api/analyze/:token/cancel", analyze.cancel);
+
+  app.get("/api/analysis-queue/config", (_req, res) => {
+    res.json({ enabled: process.env.ANALYSIS_QUEUE_ENABLED === "true" });
+  });
+  if (process.env.ANALYSIS_QUEUE_ENABLED === "true") {
+    const queue = createQueueRuntime(provider);
+    app.post("/api/analysis-queue", queue.rateLimit, queue.submit);
+    app.get("/api/analysis-queue", queue.list);
+    app.post("/api/analysis-queue/transfer", queue.rateLimit, queue.transfer);
+    app.get("/api/analysis-queue/setlist/:item", queue.setlist);
+    app.post("/api/analysis-queue/setlist/:item", queue.rateLimit, queue.setlist);
+    app.locals.analysisQueueProcessor = queue.processor;
+    queue.processor.start();
+  }
 
   return app;
 }
