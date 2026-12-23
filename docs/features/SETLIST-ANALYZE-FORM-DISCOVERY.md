@@ -2,7 +2,7 @@
 
 Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERROR-HANDLING-DISCOVERY.md).
 
-Status — Discovery. Decisions through Q17 are approved. The fallback message remains open.
+Status — Discovery. Decisions through Q21 are approved. Error handling has additional questions.
 
 ## Goal
 

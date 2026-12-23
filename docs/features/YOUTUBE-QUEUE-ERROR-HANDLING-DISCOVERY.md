@@ -1,6 +1,6 @@
 # Queue error handling discovery
 
-Status — Proposed. The owner has not approved the new error-handling design yet.
+Status — Discovery. Q18–Q21 are approved. Partial failures and unavailable storage remain open.
 
 ## Current behavior
 
@@ -26,15 +26,22 @@ Status — Proposed. The owner has not approved the new error-handling design ye
 - Preserve the saved setlist values during failures and surface the appropriate review,
   retry or edit action. See [setlist discovery](./SETLIST-ANALYZE-FORM-DISCOVERY.md).
 
-## Decisions
+## Approved decisions
 
-18. **Unknown unsupported reason** — If no reliable reason is available, say so and offer Edit link.
-19. **User messages** — Show distinct safe messages for provider trouble and application trouble,
-    with retry guidance. Avoid internal exception details.
-20. **Operations** — Record structured, redacted diagnostics and monitor restarts and memory.
-    Start with existing hosting logs and metrics.
-21. **Recovery** — Resume a known provider job after a restart. For an unconfirmed submission,
-    warn before a manual retry instead of automatically creating another job.
+18. If no reliable unsupported reason is available, say so and offer Edit link.
+19. Show distinct safe messages for provider trouble and application trouble, with retry
+    guidance. Avoid internal exception details.
+20. Record structured, redacted diagnostics and monitor restarts and memory. Start with
+    existing hosting logs and metrics.
+21. Resume a known provider job after a restart. For an unconfirmed submission, warn before
+    a manual retry instead of automatically creating another job.
+
+## Decisions for the next round
+
+22. **Title lookup failure** — If metadata lookup fails but key analysis succeeds, keep the key
+    result and allow manual title entry. Recommend yes, with a separate lookup message.
+23. **Queue unavailable** — If admission fails, keep the draft and offer retry. If an entry was
+    already accepted, refresh its status without resubmitting it. Recommend yes.
 
 These are recommendations for discussion. Verify the chosen behavior with simulated provider,
 storage and process interruption tests before release.
