@@ -42,6 +42,8 @@ Status — Discovery. Q18–Q21 are approved. Partial failures and unavailable s
     result and allow manual title entry. Recommend yes, with a separate lookup message.
 23. **Queue unavailable** — If admission fails, keep the draft and offer retry. If an entry was
     already accepted, refresh its status without resubmitting it. Recommend yes.
+24. **Unconfirmed admission** — If the app loses the response to a submission, warn that it
+    may already be queued and suggest checking activity before retrying. Recommend yes.
 
 These are recommendations for discussion. Verify the chosen behavior with simulated provider,
 storage and process interruption tests before release.
