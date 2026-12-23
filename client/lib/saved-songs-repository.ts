@@ -11,7 +11,7 @@ import {
 import { supabase } from "@/lib/supabase";
 
 const SELECT_COLUMNS =
-  "id,user_id,song_title,artist,key_tonic,mode,source_url,created_at";
+  "id,user_id,song_title,title_spelling_override,artist,key_tonic,mode,source_url,created_at";
 const uuidSchema = z.string().uuid();
 
 export class SavedSongsUnavailableError extends Error {
@@ -82,6 +82,7 @@ export async function updateSavedSong(
     .from("saved_songs")
     .update({
       song_title: input.songTitle,
+      ...(input.titleSpellingOverride === undefined ? {} : { title_spelling_override: input.titleSpellingOverride }),
       artist: input.artist,
       key_tonic: input.keyTonic,
       mode: input.mode,
@@ -114,6 +115,7 @@ function toRowInput(
   return {
     user_id: userId,
     song_title: input.songTitle,
+    ...(input.titleSpellingOverride === undefined ? {} : { title_spelling_override: input.titleSpellingOverride }),
     artist: input.artist,
     key_tonic: input.keyTonic,
     mode: input.mode,
