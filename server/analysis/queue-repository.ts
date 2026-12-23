@@ -64,7 +64,7 @@ export class QueueRepository {
 
   async list(owner: QueueOwner, offset: number): Promise<{ entries: QueueRecord[]; nextOffset?: number }> {
     const cutoff = new Date(Date.now() - 86_400_000).toISOString();
-    let query = this.db.from("analysis_queue_entries").select("*")
+    let query = this.db.from("analysis_queue_entries").select("*").eq("purpose", "analysis")
       .or(`completed_at.is.null,completed_at.gt.${cutoff}`)
       .order("created_at", { ascending: false }).order("id").range(offset, offset + 100);
     query = "userId" in owner
