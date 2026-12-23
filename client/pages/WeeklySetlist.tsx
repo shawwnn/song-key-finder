@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { useQueue } from "@/analysis/QueueProvider";
+import { useSetlistQueueLinks } from "@/analysis/use-setlist-queue-links";
+import { SetlistQueueStatus } from "@/components/weekly-setlist/SetlistQueueStatus";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -262,6 +265,8 @@ export default function WeeklySetlist() {
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [links, setLinks] = useState<Record<string, string>>({});
+  const queue = useQueue();
+  const queueLinks = useSetlistQueueLinks(sample.id);
   const [copyStatus, setCopyStatus] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const leaders =
@@ -290,6 +295,11 @@ export default function WeeklySetlist() {
     position: number,
     details: { key?: string; youtubeUrl?: string },
   ) => {
+    if (queue?.enabled && details.youtubeUrl && sample.id) {
+      void queueLinks.save(section, (position + 1) as 1 | 2, details.youtubeUrl)
+        .catch(() => setCopyStatus("Could not save setlist details."));
+      return;
+    }
     if (sample.id)
       void updateWeeklySetlistItem(
         sample.id,
@@ -347,6 +357,9 @@ export default function WeeklySetlist() {
                 const slot = `${section}-${position}`;
                 const title = song?.title ?? titles[slot];
                 const key = song?.key ?? keys[slot];
+                const item = queueLinks.items[slot] ?? song?.itemId;
+                const queueItem = queue?.enabled && sample.id ? item : undefined;
+                const url = links[slot] ?? song?.youtubeUrl;
                 return (
                   <li key={slot} className="min-w-0 space-y-2 py-3 sm:py-4">
                     {title ? (
@@ -431,7 +444,7 @@ export default function WeeklySetlist() {
                         </Button>
                       </form>
                     )}
-                    {title &&
+                    {title && !queueItem &&
                       (song?.youtubeUrl || links[slot] ? (
                         <small className="block text-muted-foreground">
                           YouTube link added
@@ -474,6 +487,12 @@ export default function WeeklySetlist() {
                           </Button>
                         </form>
                       ))}
+                    {title && queueItem && <SetlistQueueStatus item={queueItem} url={url} hasKey={Boolean(key)}
+                      estimated={song?.keyIsEstimated} automatic={queueLinks.requested[slot] === url && Boolean(url)}
+                      onComplete={refresh} onSave={async (next) => {
+                        await queueLinks.save(section, (position + 1) as 1 | 2, next);
+                        setLinks((old) => ({ ...old, [slot]: next }));
+                      }} />}
                   </li>
                 );
               })}
