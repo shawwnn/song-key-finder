@@ -12,7 +12,11 @@ export function CompactSongSummary({ song, position, featured = false }: {
       </h4>
       <div className={featured ? "space-y-1 text-sm text-muted-foreground" :
         "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"}>
-        {song.key && <div>Key · {song.key}</div>}
+        <div>
+          Key · <strong className={song.key ? "font-display text-lg text-primary" : "text-foreground"}>
+            {song.key || "Not set"}
+          </strong>
+        </div>
         <div>Leader · <strong className="text-foreground">{song.songLeader?.name ?? "Not assigned"}</strong></div>
       </div>
     </div>

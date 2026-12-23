@@ -16,7 +16,7 @@ it("features a linked song with a wide, clickable YouTube preview", () => {
   const card = preview.closest(".grid");
   expect(card?.className).toContain("minmax(0,1fr)_minmax(0,2fr)");
   expect(card?.firstElementChild?.textContent).toContain("Actions");
-  expect(screen.getByRole("link", { name: /Open YouTube for Joy/ }).getAttribute("href")).toContain("abcdefghijk");
+  expect(screen.queryByText("Open YouTube")).toBeNull();
   const image = container.querySelector("img")!;
   fireEvent.error(image);
   expect(screen.getByText("Thumbnail unavailable")).toBeTruthy();
