@@ -29,4 +29,5 @@ export interface SongSelection {
   youtubeUrl?: string;
   artist?: string;
   createNew?: boolean;
+  titleSpellingOverride?: boolean;
 }

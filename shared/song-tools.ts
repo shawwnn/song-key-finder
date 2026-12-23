@@ -12,6 +12,7 @@ export type SongToolWrite =
       selection: {
         title: string; songId?: string; versionId?: string; key?: string;
         youtubeUrl?: string; artist?: string; createNew?: boolean;
+        titleSpellingOverride?: boolean;
       };
       expectedItem: string | null; expectedVersion: string | null;
       source: "suggested" | "manual" | null; leader: string | null; confirmed: boolean;

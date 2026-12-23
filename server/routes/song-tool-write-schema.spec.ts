@@ -13,3 +13,12 @@ it("accepts optional song details and rejects unsafe links and actors", () => {
   expect(songToolWriteSchema.safeParse({ ...base, actor: "someone" }).success).toBe(false);
   expect(songToolWriteSchema.safeParse({ ...base, position: 3 }).success).toBe(false);
 });
+
+it("accepts an explicit spelling choice", () => {
+  expect(songToolWriteSchema.safeParse({
+    ...base, selection: { title: "i LOVE grace", titleSpellingOverride: true },
+  }).success).toBe(true);
+  expect(songToolWriteSchema.safeParse({
+    ...base, selection: { title: "Grace", titleSpellingOverride: "true" },
+  }).success).toBe(false);
+});

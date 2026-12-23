@@ -12,6 +12,7 @@ const selection = z.object({
     && validateSongUrl(url).status === "valid").optional(),
   artist: z.string().trim().min(1).max(200).optional(),
   createNew: z.boolean().optional(),
+  titleSpellingOverride: z.boolean().optional(),
 }).strict().refine((s) => !(s.songId && s.createNew)
   && (!s.versionId || (!!s.songId && !s.key && !s.youtubeUrl && !s.artist)));
 
