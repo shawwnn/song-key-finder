@@ -7,6 +7,11 @@ const cases: [string, string][] = JSON.parse(
 );
 
 describe("song title formatting", () => {
+  it("keeps the SQL examples aligned", () => {
+    const sql = readFileSync(new URL("../supabase/tests/song_title_format.sql", import.meta.url), "utf8");
+    expect(JSON.parse(sql.match(/\$cases\$([\s\S]*?)\$cases\$/)![1])).toEqual(cases);
+  });
+
   it.each(cases)("formats %s", (input, expected) => {
     expect(formatSongTitle(input)).toBe(expected);
     expect(formatSongTitle(expected)).toBe(expected);
