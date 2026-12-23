@@ -1,6 +1,6 @@
 # Queue error handling discovery
 
-Status — Discovery. Q18–Q21 are approved. Partial failures and unavailable storage remain open.
+Status — Discovery. Q18–Q21 and Q23–Q24 are approved. Q22 needs clarification.
 
 ## Current behavior
 
@@ -36,14 +36,18 @@ Status — Discovery. Q18–Q21 are approved. Partial failures and unavailable s
 21. Resume a known provider job after a restart. For an unconfirmed submission, warn before
     a manual retry instead of automatically creating another job.
 
-## Decisions for the next round
+## Clarification pending
 
-22. **Title lookup failure** — If metadata lookup fails but key analysis succeeds, keep the key
-    result and allow manual title entry. Recommend yes, with a separate lookup message.
-23. **Queue unavailable** — If admission fails, keep the draft and offer retry. If an entry was
-    already accepted, refresh its status without resubmitting it. Recommend yes.
-24. **Unconfirmed admission** — If the app loses the response to a submission, warn that it
-    may already be queued and suggest checking activity before retrying. Recommend yes.
+22. **Title lookup failure** — The proposed automatic metadata lookup happens when a setlist
+    link is saved. If it fails but key analysis succeeds, keep the key and allow manual title
+    entry with a separate lookup message. Clarified for owner confirmation.
+
+## Additional approved decisions
+
+23. If admission fails, keep the draft and offer retry. If an entry was already accepted,
+    refresh its status without resubmitting it.
+24. If the app loses a submission response, warn that it may already be queued and suggest
+    checking activity before retrying.
 
 These are recommendations for discussion. Verify the chosen behavior with simulated provider,
 storage and process interruption tests before release.
