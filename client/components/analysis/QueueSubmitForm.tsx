@@ -4,7 +4,7 @@ import { useQueue } from "@/analysis/QueueProvider";
 import { parseQueueInput } from "@/analysis/queue-input";
 import { QueueRequestError } from "@/analysis/queue-api";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { QueueLinkInput } from "./QueueLinkInput";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export function QueueSubmitForm() {
@@ -33,11 +33,11 @@ export function QueueSubmitForm() {
     }
   }
   return <>
-    <form onSubmit={submit} className="space-y-3">
-      <label htmlFor="queue-links" className="text-sm font-medium">YouTube video links, one per line</label>
-      <Textarea id="queue-links" value={input} onChange={(e) => setInput(e.target.value)} disabled={busy} rows={5} />
+    <form onSubmit={submit} className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-8">
+      <p className="text-sm text-muted-foreground">Paste a public YouTube link to estimate its musical key.</p>
+      <QueueLinkInput value={input} onChange={setInput} disabled={busy} />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button disabled={busy} type="submit">{busy ? "Adding songs…" : "Analyze songs"}</Button>
+      <Button disabled={busy} size="lg" type="submit">{busy ? "Adding songs…" : "Analyze"}</Button>
     </form>
     <Dialog open={full} onOpenChange={setFull}><DialogContent>
       <DialogHeader><DialogTitle>Try again in a little while</DialogTitle>
