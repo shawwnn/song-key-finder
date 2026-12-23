@@ -30,6 +30,7 @@ import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { SharedSongSlot } from "@/components/song-selection/SharedSongSlot";
 import { SharedSongLeaderEditor } from "@/components/song-selection/SharedSongLeaderEditor";
+import { SharedSongHistory } from "@/components/song-selection/SharedSongHistory";
 import { SectionLeaderConfirmation } from "./SectionLeaderConfirmation";
 import { useSectionLeaderConfirmation } from "@/lib/use-section-leader-confirmation";
 import type {
@@ -257,7 +258,11 @@ function SectionCard({
               <details className="rounded-lg border p-3">
                 <summary className="cursor-pointer text-sm font-medium">Additional details</summary>
                 <div className="mt-3 space-y-3">
-                  {song.slotId && (
+                  {!busy && (
+                    <SharedSongHistory setlistId={view.id} section={section} position={position}
+                      song={song} onSaved={onSaved} />
+                  )}
+                  {!busy && song.slotId && (
                     <SharedSongLeaderEditor setlistId={view.id} section={section} song={song} onSaved={onSaved} />
                   )}
                 <FieldEditor
