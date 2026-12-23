@@ -21,7 +21,14 @@ begin
   if result->>'song_title' <> 'The Light of Life' or result->>'title_spelling_override' <> 'false' then
     raise exception 'Admin title formatting failed';
   end if;
+  if not exists (select 1 from public.admin_list_saved_songs_with_spelling()
+    where song_title = 'The Light of Life' and not title_spelling_override) then
+    raise exception 'Admin list omitted spelling state';
+  end if;
   perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000012', true);
+  if exists (select 1 from public.admin_list_saved_songs_with_spelling()) then
+    raise exception 'Admin list leaked';
+  end if;
   begin
     perform public.admin_update_saved_song_with_spelling(
       '00000000-0000-4000-8000-000000000015', '00000000-0000-4000-8000-000000000013',
