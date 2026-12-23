@@ -14,3 +14,15 @@ No pushes, hosted migrations or production deployment are included.
 | 4 Setlists | 4A association, 4B cutoff, 4C audit, 4D scoped recency | Group 1 and publication |
 | 5 Verification | 5A security, 5B integration, 5C responsive and accessibility, 5D build | Groups 1–4 |
 | 6 Release preparation | 6A rollback, 6B final review | Group 5 |
+
+## Group 1 summary
+
+- 1A b7ed697 records the approved plan and execution rules.
+- 1B ef9567f creates posts linked optionally to catalog songs.
+- 1C 9aff177 limits writes to owners and reads to signed-in users.
+- 1D 3f5700c protects active duplicate detections. 61d81ed records edit history.
+
+The policies depend on the posts table. The duplicate index and history trigger build on the same table.
+Typecheck and diff checks passed. All four migrations ran in isolated PostgreSQL 17 with simulated auth.
+The smoke test checked signed-in reads, rejected cross-owner updates and an audit entry.
+Hosted Supabase policies and migration rollout remain unverified.
