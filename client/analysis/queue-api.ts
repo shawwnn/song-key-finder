@@ -32,3 +32,14 @@ export const queueApi = {
   submit: (url: string, token?: string) => queueRequest<QueueSubmitResponse>("", token, { url }),
   transfer: (token: string) => queueRequest<{ transferred: number }>("/transfer", token, { consent: true }),
 };
+
+export async function readQueueActivity(token?: string): Promise<QueueActivityResponse> {
+  const first = await queueApi.list(token);
+  let offset = first.nextOffset;
+  while (offset !== undefined) {
+    const page = await queueApi.list(token, offset);
+    first.entries.push(...page.entries);
+    offset = page.nextOffset;
+  }
+  return first;
+}
