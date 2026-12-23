@@ -1,5 +1,7 @@
 # Setlist Analyze form discovery
 
+Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERROR-HANDLING-DISCOVERY.md).
+
 Status — Discovery. Decisions through Q17 are approved. The fallback message remains open.
 
 ## Goal
