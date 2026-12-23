@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { SetlistSong, SetlistSection } from "@shared/weekly-setlist-edit";
-import { Button } from "@/components/ui/button";
+import { useHistoryNavigation } from "@/lib/song-history-navigation";
 import { SharedSongPicker } from "./SharedSongPicker";
-import { SharedSongHistory } from "./SharedSongHistory";
+import { SongActionsMenu } from "./SongActionsMenu";
 import { SharedSongRemove } from "./SharedSongRemove";
 import { CompactSongSummary } from "./CompactSongSummary";
 import { SongHistoryBrowser } from "./SongHistoryBrowser";
@@ -12,23 +12,26 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
   editable: boolean; onSaved: () => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const history = useHistoryNavigation();
   if (editable && (!song || editing)) return (
     <SharedSongPicker setlistId={setlistId} section={section} position={position} song={song}
       onSaved={onSaved} onClose={() => setEditing(false)} />
   );
   if (!song) return <p className="text-sm text-muted-foreground">Empty slot</p>;
   return (
-    <div className="space-y-3">
-      <CompactSongSummary song={song} position={position} />
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1"><CompactSongSummary song={song} position={position} /></div>
+      {editable && (
+        <SongActionsMenu title={song.title} onEdit={() => setEditing(true)}
+          onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)}
+          onHistory={history ? () => history.open({ setlistId, songId: song.songId, title: song.title }) : undefined} />
+      )}
       {!editable && <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} />}
-      {editable && <>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={() => setEditing(true)}>Edit song</Button>
-          <SharedSongRemove setlistId={setlistId} song={song} onSaved={onSaved} />
-          <SharedSongHistory setlistId={setlistId} section={section} position={position} song={song}
-            onSaved={onSaved} />
-        </div>
-      </>}
+      {editable && (
+        <SharedSongRemove setlistId={setlistId} song={song} onSaved={onSaved}
+          requestedOpen={removeOpen} onOpenChange={setRemoveOpen} />
+      )}
     </div>
   );
 }
