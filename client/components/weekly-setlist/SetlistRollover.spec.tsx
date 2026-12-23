@@ -53,7 +53,8 @@ it("switches weeks at the cutoff and keeps an unsaved draft available to copy", 
       </MemoryRouter>,
     );
   });
-  fireEvent.change(screen.getAllByLabelText("Find or create a song")[0], {
+  fireEvent.click(screen.getAllByRole("button", { name: "Add song" })[0]);
+  fireEvent.change(screen.getByLabelText("Find or create a song"), {
     target: { value: "Unfinished" },
   });
   await act(async () => {
@@ -80,7 +81,7 @@ it("restricts past-week editing to admins", async () => {
   );
   const first = render(page());
   await screen.findByText(/Past week/);
-  expect(screen.queryByLabelText("Find or create a song")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add song" })).toBeNull();
   expect(
     screen.queryByRole("button", { name: "Edit Service date" }),
   ).toBeNull();
@@ -88,7 +89,7 @@ it("restricts past-week editing to admins", async () => {
   mocks.admin = true;
   render(page());
   await screen.findByText(/Past week/);
-  expect(screen.getAllByLabelText("Find or create a song")[0]).toBeEnabled();
+  expect(screen.getAllByRole("button", { name: "Add song" })[0]).toBeEnabled();
 });
 
 it("renders the selected service type as the prominent heading", async () => {
