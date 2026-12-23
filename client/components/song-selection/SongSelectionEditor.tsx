@@ -1,3 +1,4 @@
+import { formatSongTitle } from "@shared/song-title";
 import { useState } from "react";
 import type { SongLeaderChoice, SongSection } from "@/lib/song-leader";
 import { SongLeaderSelect } from "./SongLeaderSelect";
@@ -5,6 +6,8 @@ import type { SongMatch, SongSelection } from "@/lib/song-selection";
 import { useSongEditor } from "@/lib/use-song-editor";
 import { Button } from "@/components/ui/button";
 import { SongEditorFields } from "./SongEditorFields";
+import { SongSmartFill } from "./SongSmartFill";
+import type { SelectionFields } from "./SongSelectionFields";
 import { SongTitlePreview } from "./SongTitlePreview";
 
 export function SongSelectionEditor({
@@ -13,6 +16,8 @@ export function SongSelectionEditor({
   title,
   match,
   matches,
+  draft,
+  onSuggestedTitle,
   onBack,
   onCancel,
   onSave,
@@ -22,6 +27,8 @@ export function SongSelectionEditor({
   title: string;
   match?: SongMatch;
   matches: SongMatch[];
+  draft?: SelectionFields;
+  onSuggestedTitle?: (title: string, fields: SelectionFields) => void;
   onBack: () => void;
   onCancel?: () => void;
   onSave: (selection: SongSelection) => Promise<void>;
@@ -31,9 +38,8 @@ export function SongSelectionEditor({
     source: "suggested",
     memberId: null,
   });
-  const editor = useSongEditor(setlistId, match?.preview ?? null, (selection) =>
-    onSave(section ? { ...selection, leader } : selection),
-  );
+  const editor = useSongEditor(setlistId, match?.preview ?? null,
+    (selection) => onSave(section ? { ...selection, leader } : selection), draft);
   return (
     <form
       className="space-y-3"
@@ -56,6 +62,15 @@ export function SongSelectionEditor({
           match={match}
           matches={matches}
         />
+        {onSuggestedTitle && <SongSmartFill url={editor.fields.url} title={title} artist={editor.fields.artist}
+          onApply={(suggested, artist) => {
+            const fields = { ...editor.fields, artist: artist || editor.fields.artist };
+            if (formatSongTitle(suggested).toLowerCase() !== formatSongTitle(title).toLowerCase()) {
+              onSuggestedTitle(suggested, fields);
+            } else if (artist) {
+              editor.change("artist", artist);
+            }
+          }} />}
         {section && (
           <SongLeaderSelect
             setlistId={setlistId}

@@ -4,6 +4,7 @@ import type { SongMatch, SongSelection } from "@/lib/song-selection";
 import { useSongMatches } from "@/lib/use-song-matches";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import type { SelectionFields } from "./SongSelectionFields";
 import { SongSearchResults } from "./SongSearchResults";
 import { SongSelectionEditor } from "./SongSelectionEditor";
 
@@ -21,6 +22,7 @@ export function SongPicker({
   onCancel?: () => void;
 }) {
   const [query, setQuery] = useState(initialQuery ?? "");
+  const [draft, setDraft] = useState<SelectionFields>();
   const [selection, setSelection] = useState<SongMatch | string | null>(null);
   const { matches, loading, error } = useSongMatches(setlistId, query);
   if (selection)
@@ -32,6 +34,12 @@ export function SongPicker({
         title={typeof selection === "string" ? selection : selection.title}
         match={typeof selection === "string" ? undefined : selection}
         matches={matches}
+        draft={draft}
+        onSuggestedTitle={(title, fields) => {
+          setDraft(fields);
+          setQuery(title);
+          setSelection(null);
+        }}
         onBack={() => setSelection(null)}
         onCancel={onCancel}
         onSave={(value) =>
