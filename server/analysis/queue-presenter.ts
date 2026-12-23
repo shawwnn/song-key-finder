@@ -1,3 +1,4 @@
+import { queueFailure, safeQueueFailure } from "../../shared/analysis-queue-errors";
 import type { QueueEntry } from "@shared/analysis-queue";
 import type { QueueRecord } from "./queue-repository";
 
@@ -17,12 +18,12 @@ export function presentQueueEntry(row: QueueRecord): QueueEntry {
       }
       return {
         ...base, status: "failed", completedAt,
-        error: { code: "INVALID_PROVIDER_RESULT", message: "No usable key was returned." },
+        error: queueFailure("INVALID_PROVIDER_RESULT"),
       };
     case "failed":
       return {
         ...base, status: "failed", completedAt,
-        error: row.error ?? { code: "ANALYSIS_FAILED", message: "This video could not be analyzed." },
+        error: safeQueueFailure(row.error?.code),
       };
   }
 }
