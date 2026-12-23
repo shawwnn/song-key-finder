@@ -1,9 +1,5 @@
+import type { SetlistSourceMetadata } from "@shared/setlist-comparison";
 import { queueVideoId } from "../../shared/analysis-queue-request";
-
-export interface SourceMetadata {
-  title: string;
-  author: string | null;
-}
 
 const maxBytes = 32_768;
 async function readBounded(response: Response): Promise<string | null> {
@@ -30,7 +26,7 @@ function cleanText(value: unknown, limit: number): string | null {
 
 export async function fetchYoutubeMetadata(
   url: string, request: typeof fetch = fetch,
-): Promise<SourceMetadata | null> {
+): Promise<SetlistSourceMetadata | null> {
   const id = queueVideoId(url);
   if (!id) return null;
   const target = new URL("https://www.youtube.com/oembed");

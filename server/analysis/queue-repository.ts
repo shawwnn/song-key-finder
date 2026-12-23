@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { QueueEntryStatus } from "@shared/analysis-queue";
+import type { SetlistComparisonSnapshot, SetlistSourceMetadata } from "@shared/setlist-comparison";
 import type { ProviderResult } from "../providers/types";
 import { QueueStorageUnavailable } from "./queue-database";
 
@@ -7,6 +8,10 @@ export type QueueOwner = { userId: string } | { guestHash: string };
 
 export interface QueueRecord {
   id: string;
+  purpose?: "analysis" | "setlist";
+  comparison_snapshot?: SetlistComparisonSnapshot | null;
+  source_metadata?: SetlistSourceMetadata | null;
+  metadata_status?: "pending" | "available" | "unavailable" | null;
   owner_user_id: string | null;
   guest_hash: string | null;
   url: string;
