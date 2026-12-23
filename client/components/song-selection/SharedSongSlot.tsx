@@ -7,7 +7,7 @@ import { SongActionsMenu } from "./SongActionsMenu";
 import { SharedSongRemove } from "./SharedSongRemove";
 import { CompactSongSummary } from "./CompactSongSummary";
 import { SongHistoryBrowser } from "./SongHistoryBrowser";
-import { SongVideoThumbnail } from "./SongVideoThumbnail";
+import { FeaturedSongVideo } from "./FeaturedSongVideo";
 import { getSongVideoId } from "@/lib/song-identity";
 
 export function SharedSongSlot({ setlistId, section, position, song, editable, onSaved }: {
@@ -24,24 +24,24 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
   if (!song) return editable ? (
     <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>Add song</Button>
   ) : <p className="text-sm text-muted-foreground">Empty slot</p>;
-  const hasVideo = Boolean(song.youtubeUrl && getSongVideoId(song.youtubeUrl));
+  const videoId = song.youtubeUrl ? getSongVideoId(song.youtubeUrl) : null;
   const openHistory = history ? () => history.open({ setlistId, songId: song.songId, title: song.title }) : undefined;
+  const layout = videoId ? "grid items-start gap-3 grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : "";
+  const info = videoId ? "min-w-0 space-y-2" : "flex min-w-0 items-start gap-2";
   return (
-    <div className={hasVideo ? "grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""}>
-      <div className="flex min-w-0 items-start gap-2">
+    <div className={layout}>
+      <div className={info}>
         <div className="min-w-0 flex-1"><CompactSongSummary song={song} position={position} /></div>
-        {editable && (
-          <SongActionsMenu title={song.title} onEdit={() => setEditing(true)}
-            onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)}
-            onHistory={openHistory} />
-        )}
-        {!editable && <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} />}
+        {editable ? (
+          <SongActionsMenu title={song.title} onEdit={() => setEditing(true)} labeled={Boolean(videoId)}
+            onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)} onHistory={openHistory} />
+        ) : <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} />}
         {editable && (
           <SharedSongRemove setlistId={setlistId} song={song} onSaved={onSaved}
             requestedOpen={removeOpen} onOpenChange={setRemoveOpen} />
         )}
       </div>
-      {hasVideo && <SongVideoThumbnail url={song.youtubeUrl} title={song.title} featured />}
+      {videoId && <FeaturedSongVideo videoId={videoId} title={song.title} />}
     </div>
   );
 }
