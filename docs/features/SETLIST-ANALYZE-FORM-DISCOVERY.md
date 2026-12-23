@@ -1,6 +1,6 @@
 # Setlist Analyze form discovery
 
-Status — Discovery. Decisions through Q12 are approved. Review presentation and repeat handling remain open.
+Status — Discovery. Decisions through Q15 are approved. Failure presentation needs clarification.
 
 ## Goal
 
@@ -52,14 +52,31 @@ the shared song identity and the service's own key. Keep the existing queue beha
     Identify its source in review.
 12. Make completed comparisons available to authorized editors in the slot for 24 hours.
 
+## Approved review behavior
+
+13. Show Review suggestions in the slot and open the modal on request.
+14. Compare when a link is first saved or changed, or on explicit retry. Unrelated edits do not
+    resubmit analysis.
+15. Preserve the saved title and key on final failure and offer Try again. The queue handles
+    eligible automatic retries first.
+
+## Current retry behavior
+
+- Submission responses 429 and 503 and a provider-reported expired analysis can schedule
+  one new attempt. The queue prioritizes waiting initial entries and respects provider backoff.
+- Polling errors and rate limits generally recheck the same provider job. They do not submit
+  another job. Polling stops after two hours from the initial start.
+- Unsupported sources, invalid results and unconfirmed submissions can fail without an automatic
+  resubmission. An uncertain submission may already have reached the provider.
+- The existing queue allows manual Retry on failed entries. Setlist comparison with a nonempty
+  key requires a new path because the current setlist enqueue operation requires an empty key.
+
 ## Decisions for the next round
 
-13. **Review entry point** — Show a Review suggestions action in the slot when results are ready,
-    opening the modal on request? Recommend yes, so a result cannot interrupt another edit.
-14. **Repeat submissions** — Run comparison when the link is first saved or changed, or on an
-    explicit retry? Recommend yes. Saving unrelated edits should not consume provider quota.
-15. **Failed comparison** — Keep the saved title and key if analysis fails and offer Try again
-    after the queue's automatic retry policy? Recommend yes.
+16. **Uncertain submission** — Before a manual retry when the provider did not confirm submission,
+    should the editor see a warning that another job may already exist? Recommend yes.
+17. **Unsupported video** — For a permanently unsupported link, should the action say Edit link
+    and let the editor correct it? Recommend yes, with Try again for temporary failures.
 
 ## Verification to plan after decisions
 
