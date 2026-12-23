@@ -43,3 +43,15 @@ it.each([false, true])("cancels without saving when title selected is %s", (sele
   expect(cancel).toHaveBeenCalledOnce();
   expect(save).not.toHaveBeenCalled();
 });
+
+it("keeps an explicitly chosen spelling for a new song", async () => {
+  const save = vi.fn().mockResolvedValue(undefined);
+  render(<SongPicker setlistId="list" onSave={save} />);
+  fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "i LOVE grace" } });
+  fireEvent.click(screen.getByRole("button", { name: "Create a new song" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Keep my spelling" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save song" }));
+  await waitFor(() => expect(save).toHaveBeenCalledWith({
+    title: "i LOVE grace", createNew: false, titleSpellingOverride: true,
+  }));
+});

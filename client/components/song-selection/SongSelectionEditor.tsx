@@ -5,6 +5,7 @@ import type { SongMatch, SongSelection } from "@/lib/song-selection";
 import { useSongEditor } from "@/lib/use-song-editor";
 import { Button } from "@/components/ui/button";
 import { SongEditorFields } from "./SongEditorFields";
+import { SongTitlePreview } from "./SongTitlePreview";
 
 export function SongSelectionEditor({
   setlistId,
@@ -25,6 +26,7 @@ export function SongSelectionEditor({
   onCancel?: () => void;
   onSave: (selection: SongSelection) => Promise<void>;
 }) {
+  const [keepSpelling, setKeepSpelling] = useState(false);
   const [leader, setLeader] = useState<SongLeaderChoice>({
     source: "suggested",
     memberId: null,
@@ -39,12 +41,15 @@ export function SongSelectionEditor({
       data-original=""
       onSubmit={(event) => {
         event.preventDefault();
-        void editor.submit(title, match?.songId);
+        void editor.submit(title, match?.songId, match ? undefined : keepSpelling);
       }}
     >
       <input type="hidden" name="draft" value={title} readOnly />
       <h4 className="text-xl font-bold sm:text-2xl">{title}</h4>
       <fieldset disabled={editor.busy} className="space-y-3">
+        {!match && (
+          <SongTitlePreview title={title} keepSpelling={keepSpelling} onKeepSpelling={setKeepSpelling} />
+        )}
         <SongEditorFields
           editor={editor}
           setlistId={setlistId}

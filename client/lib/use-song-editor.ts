@@ -22,10 +22,13 @@ export function useSongEditor(
     fields.selectVersion(entry);
     confirmation.cancel();
   }
-  async function submit(title: string, songId?: string) {
+  async function submit(title: string, songId?: string, titleSpellingOverride?: boolean) {
     setValidation("");
     try {
       const selection = prepareSongSelection(title, songId, fields.fields);
+      if (!songId && titleSpellingOverride) {
+        selection.titleSpellingOverride = titleSpellingOverride;
+      }
       if (await confirmation.check(selection)) await saving.save(selection);
     } catch (cause) {
       setValidation(
