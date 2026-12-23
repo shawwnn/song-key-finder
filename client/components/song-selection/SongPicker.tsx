@@ -3,6 +3,7 @@ import type { SongSection } from "@/lib/song-leader";
 import type { SongMatch, SongSelection } from "@/lib/song-selection";
 import { useSongMatches } from "@/lib/use-song-matches";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { SongSearchResults } from "./SongSearchResults";
 import { SongSelectionEditor } from "./SongSelectionEditor";
 
@@ -10,10 +11,12 @@ export function SongPicker({
   setlistId,
   section,
   onSave,
+  onCancel,
 }: {
   setlistId: string;
   section?: SongSection;
   onSave: (selection: SongSelection) => Promise<void>;
+  onCancel?: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<SongMatch | string | null>(null);
@@ -28,6 +31,7 @@ export function SongPicker({
         match={typeof selection === "string" ? undefined : selection}
         matches={matches}
         onBack={() => setSelection(null)}
+        onCancel={onCancel}
         onSave={(value) =>
           onSave(
             typeof selection === "string" &&
@@ -58,6 +62,9 @@ export function SongPicker({
         onSelect={(match) => setSelection(match)}
         onCreate={() => setSelection(query.trim())}
       />
+      {onCancel && (
+        <Button type="button" variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
+      )}
     </div>
   );
 }

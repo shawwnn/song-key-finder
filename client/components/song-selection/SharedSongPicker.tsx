@@ -1,7 +1,6 @@
 import type { SetlistSong, SetlistSection } from "@shared/weekly-setlist-edit";
 import type { SongSelection } from "@/lib/song-selection";
 import { useSharedSongMutation } from "@/lib/use-shared-song-mutation";
-import { Button } from "@/components/ui/button";
 import { SongPicker } from "./SongPicker";
 import { SharedSongWarning } from "./SharedSongWarning";
 
@@ -23,10 +22,7 @@ export function SharedSongPicker({ setlistId, section, position, song, onSaved, 
   }
   return (
     <div className="space-y-3">
-      <SongPicker setlistId={setlistId} section={song ? undefined : section} onSave={save} />
-      <Button type="button" variant="ghost" onClick={onClose}>
-        {song ? "Cancel song edit" : "Cancel adding song"}
-      </Button>
+      <SongPicker setlistId={setlistId} section={song ? undefined : section} onSave={save} onCancel={onClose} />
       <SharedSongWarning {...mutation} />
     </div>
   );

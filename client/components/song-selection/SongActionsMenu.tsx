@@ -15,7 +15,8 @@ export function SongActionsMenu({ title, onEdit, onRemove, onHistory, canRemove,
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size={labeled ? "sm" : "icon"} aria-label={`Actions for ${title}`}>
+        <Button type="button" variant={labeled ? "outline" : "ghost"}
+          size={labeled ? "sm" : "icon"} aria-label={`Actions for ${title}`}>
           <Ellipsis className="size-5" aria-hidden="true" />
           {labeled && "Actions"}
         </Button>

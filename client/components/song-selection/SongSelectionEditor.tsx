@@ -13,6 +13,7 @@ export function SongSelectionEditor({
   match,
   matches,
   onBack,
+  onCancel,
   onSave,
 }: {
   setlistId: string;
@@ -21,6 +22,7 @@ export function SongSelectionEditor({
   match?: SongMatch;
   matches: SongMatch[];
   onBack: () => void;
+  onCancel?: () => void;
   onSave: (selection: SongSelection) => Promise<void>;
 }) {
   const [leader, setLeader] = useState<SongLeaderChoice>({
@@ -63,6 +65,9 @@ export function SongSelectionEditor({
           <Button type="button" variant="ghost" onClick={onBack}>
             Back
           </Button>
+          {onCancel && (
+            <Button type="button" variant="outline" size="sm" onClick={onCancel}>Cancel</Button>
+          )}
         </div>
       </fieldset>
       {editor.error && <p role="alert">{editor.error}</p>}
