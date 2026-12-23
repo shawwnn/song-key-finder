@@ -27,5 +27,7 @@ No production deployment is approved by this plan.
 The owner selected horizontal cards. Linked songs show their summary and actions
 in the left third and a clickable YouTube thumbnail in the right two thirds.
 Sections use the full available width. Linked songs keep the horizontal layout
-on small screens, with an Open YouTube link below the thumbnail. Songs without
-a valid link stay compact. A failed thumbnail still links to the video.
+on small screens. Clicking the thumbnail opens YouTube. Songs without a valid
+link stay compact. A failed thumbnail still links to the video. The key is always
+shown, with “Not set” for an undeclared key. The song editor labels its input
+“Song title” and provides an outlined Cancel button.
