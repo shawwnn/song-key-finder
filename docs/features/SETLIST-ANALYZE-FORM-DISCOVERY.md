@@ -67,8 +67,8 @@ the shared song identity and the service's own key. Keep the existing queue beha
 
 ## Current retry behavior
 
-- Submission responses 429 and 503 and a provider-reported expired analysis can schedule
-  one new attempt. The queue prioritizes waiting initial entries and respects provider backoff.
+- A rate-limited submission or a known expired analysis can schedule one new attempt.
+  An ambiguous submission response requires review before retrying.
 - Polling errors and rate limits generally recheck the same provider job. They do not submit
   another job. Polling stops after two hours from the initial start.
 - Unsupported sources, invalid results and unconfirmed submissions can fail without an automatic
@@ -82,9 +82,8 @@ the shared song identity and the service's own key. Keep the existing queue beha
 17. Show Unsupported video, explain the reason when known, and offer Edit link. Use Try again
     for temporary failures.
 
-The provider adapter reads an error message for HTTP 400, 404 and 415, but the queue currently
-replaces it with a generic message. A future change must map reliable reasons to safe user-facing
-text. An HTTP status alone does not establish whether a video is private, blocked or unavailable.
+The provider adapter maps recognized structured video reasons to safe messages. An HTTP
+status alone does not establish whether a video is private, blocked or unavailable.
 
 ## Approved source display
 

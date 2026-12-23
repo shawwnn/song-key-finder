@@ -24,16 +24,36 @@
 
 Memory exhaustion can kill the process before it logs. Use hosting restart and memory evidence
 when available. Do not infer OOM from a generic failure or add paid monitoring without approval.
-Record actual checks and remaining monitoring limits in the group summary.
 
 ## Completion summary
 
-Pending implementation. After all acceptance checks pass, replace this section with the
-narrative for the group's additional local summary commit.
+Group 2 is complete locally. The queue now uses safe messages for provider, storage and
+application failures. Known provider reasons reach the user without raw responses. Unconfirmed
+submissions stay failed for review, while a known provider job resumes through polling.
 
-Explain how safe error codes connect provider and storage failures to queue recovery, then
-how redacted events and resource checks help operators investigate without exposing secrets.
-Include the interruption and retry checks.
+The local commits tell the story in order
 
-List every subphase commit ID in order with its contribution and connection to the next step.
-Record verification commands and results, remaining risks, and the next group or release gate.
+- `27c76f6` defines safe failure messages and tests unknown codes.
+- `4b35fe7` maps explicit video reasons and removes raw provider messages.
+- `9f2a57d` uses those reasons in submission and prevents ambiguous resubmission.
+- `9131376` sanitizes stored errors before presenting them.
+- `d201528` carries safe reasons through polling of known jobs.
+- `bb5edc1` separates storage and application failures at the API boundary.
+- `f28457c` connects the route handlers and tests failed admission.
+- `49152cd` adds structured diagnostics with bounded memory and age values.
+- `ec35b11` verifies diagnostics exclude private URLs and raw errors.
+- `c93dcc4` samples active work and records processor recovery failures.
+- `7ec4809` records safe submission and polling failures.
+- `0abfa10` checks recovery and connects route failure logging.
+- `5458d02` verifies expired leases resume known jobs and hold unconfirmed submissions.
+- `59bb029` documents how to inspect Render logs, memory and restart evidence.
+
+### Verification and limits
+
+`pnpm test` passed 96 files and 297 tests. `pnpm typecheck` and `pnpm build` passed.
+An isolated PGlite runtime applied all 145 migrations and passed the queue, lease recovery
+and setlist SQL tests. No production service was changed.
+
+Samples cover claimed entries every five minutes at most. They do not report the oldest
+waiting entry or provide alerts. A killed process can leave no final log. Group 3 requires
+review of its proposed storage and authorization approach before implementation.

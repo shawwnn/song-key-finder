@@ -1,6 +1,7 @@
 # Queue error handling discovery
 
-Status — Q18–Q24 approved. Further setlist review choices are tracked in the setlist plan.
+Status — Q18–Q24 approved. Queue diagnostics are implemented locally in Group 2.
+Further setlist review choices are tracked in the setlist plan.
 
 ## Current behavior
 

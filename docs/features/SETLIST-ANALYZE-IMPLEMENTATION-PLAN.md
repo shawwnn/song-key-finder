@@ -1,6 +1,6 @@
 # Setlist Analyze implementation plan
 
-Status — Group 1 implemented and verified locally. See its completion summary for evidence.
+Status — Groups 1 and 2 implemented and verified locally. See their completion summaries.
 Production migrations, pushes and deployment remain subject to explicit approval.
 
 ## Scope and dependencies
