@@ -18,6 +18,7 @@ import WeeklySetlist from "./pages/WeeklySetlist";
 import SongRecency from "./pages/SongRecency";
 import { registerServiceWorker } from "@/lib/register-service-worker";
 import { AnalysisProvider } from "@/analysis/AnalysisProvider";
+import { QueueProvider } from "@/analysis/QueueProvider";
 import { warmApi } from "@/lib/api-readiness";
 import { useEffect } from "react";
 
@@ -37,6 +38,7 @@ const App = () => {
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <QueueProvider>
             <AnalysisProvider>
               <Routes>
                 <Route element={<AppShell />}>
@@ -55,6 +57,7 @@ const App = () => {
                 </Route>
               </Routes>
             </AnalysisProvider>
+            </QueueProvider>
           </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>
