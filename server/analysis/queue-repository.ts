@@ -22,6 +22,12 @@ export interface QueueRecord {
   error: { code: string; message: string } | null;
 }
 
+export type QueueUpdate =
+  | { status: "processing"; jobId: string; nextAt: string }
+  | { status: "complete"; result: ProviderResult }
+  | { status: "waiting_to_retry"; error: { code: string; message: string }; nextAt: string }
+  | { status: "failed"; error: { code: string; message: string } };
+
 export class QueueRepository {
   constructor(private readonly db: SupabaseClient) {}
 
@@ -39,5 +45,20 @@ export class QueueRepository {
     const { data, error } = await this.db.rpc("claim_analysis");
     if (error) throw new QueueStorageUnavailable();
     return (data?.[0] as QueueRecord | undefined) ?? null;
+  }
+
+  async update(entry: QueueRecord, change: QueueUpdate): Promise<boolean> {
+    if (!entry.lease_token) throw new QueueStorageUnavailable();
+    const { data, error } = await this.db.rpc("update_analysis_claim", {
+      p_id: entry.id,
+      p_lease: entry.lease_token,
+      p_status: change.status,
+      p_job: change.status === "processing" ? change.jobId : null,
+      p_result: change.status === "complete" ? change.result : null,
+      p_error: "error" in change ? change.error : null,
+      p_next: "nextAt" in change ? change.nextAt : null,
+    });
+    if (error) throw new QueueStorageUnavailable();
+    return data === true;
   }
 }
