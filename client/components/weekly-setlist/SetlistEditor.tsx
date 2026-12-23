@@ -238,6 +238,8 @@ function SectionCard({
 }) {
   const data = view[section];
   const queue = useQueue();
+  const editor = useContext(EditorContext);
+  const [editingSlots, setEditingSlots] = useState<Record<number, boolean>>({});
   const [suggestion, setSuggestion] = useState<{
     setlistId: string; position: number; choice: ReviewTitleChoice;
   } | null>(null);
@@ -288,13 +290,17 @@ function SectionCard({
           >
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
               editable={!busy} onSaved={onSaved}
+              onEditingChange={(editing) => setEditingSlots((old) => ({ ...old, [position]: editing }))}
               suggestion={suggestion?.setlistId === view.id && suggestion.position === position
                 ? suggestion.choice : undefined}
               onSuggestionClose={() => setSuggestion(null)}
               onLinkSaved={(url) => setRequested((old) => ({ ...old, [position]: url }))} />
             {song && (
               <SetlistQueueStatus item={queue?.enabled ? song.slotId : undefined} url={song.youtubeUrl}
-                hasKey={Boolean(song.key)} estimated={song.keyIsEstimated} disabled={busy}
+                hasKey={Boolean(song.key)} estimated={song.keyIsEstimated}
+                disabled={busy || Boolean(
+                  editor?.active || editingSlots[position] || suggestion?.position === position,
+                )}
                 onTitle={(choice) => setSuggestion({ setlistId: view.id, position, choice })}
                 automatic={Boolean(queue?.enabled && song.youtubeUrl && requested[position] === song.youtubeUrl)}
                 onComplete={onSaved} renderDetails={(locked, openRequest, detailsRef, analyze) => (

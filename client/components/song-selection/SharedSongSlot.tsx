@@ -14,25 +14,31 @@ import { getSongVideoId } from "@/lib/song-identity";
 
 export function SharedSongSlot({
   setlistId, section, position, song, editable, suggestion, onSuggestionClose, onLinkSaved, onSaved,
+  onEditingChange,
 }: {
   setlistId: string; section: SetlistSection; position: 1 | 2; song: SetlistSong | null;
   suggestion?: ReviewTitleChoice; onSuggestionClose?: () => void;
   editable: boolean; onLinkSaved?: (url: string) => void; onSaved: () => void;
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const history = useHistoryNavigation();
+  function changeEditing(value: boolean) {
+    setEditing(value);
+    onEditingChange?.(value);
+  }
   if (editable && (editing || suggestion)) return (
     <SharedSongPicker setlistId={setlistId} section={section} position={position} song={song}
       initialQuery={suggestion?.title} expectedSlot={suggestion}
       initialDraft={suggestion ? { key: suggestion.key, url: suggestion.url } : undefined}
       onLinkSaved={onLinkSaved} onSaved={onSaved} onClose={() => {
-        setEditing(false);
+        changeEditing(false);
         onSuggestionClose?.();
       }} />
   );
   if (!song) return editable ? (
-    <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(true)}>
+    <Button type="button" variant="ghost" size="sm" onClick={() => changeEditing(true)}>
       <Plus className="size-4" aria-hidden="true" /> Add song
     </Button>
   ) : <p className="text-sm text-muted-foreground">Empty slot</p>;
@@ -47,7 +53,7 @@ export function SharedSongSlot({
           <CompactSongSummary song={song} position={position} featured={Boolean(videoId)} />
         </div>
         {editable ? (
-          <SongActionsMenu title={song.title} onEdit={() => setEditing(true)} labeled={Boolean(videoId)}
+          <SongActionsMenu title={song.title} onEdit={() => changeEditing(true)} labeled={Boolean(videoId)}
             onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)} onHistory={openHistory} />
         ) : <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} />}
         {editable && (
