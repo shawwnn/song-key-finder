@@ -38,7 +38,7 @@ it("keeps the slot open after a failed save and confirms a successful retry", as
     .mockResolvedValueOnce({ status: "saved" });
   render(<MemoryRouter><WeeklySetlist /></MemoryRouter>);
   fireEvent.click((await screen.findAllByRole("button", { name: "Add song" }))[0]);
-  const input = screen.getByLabelText("Find or create a song");
+  const input = screen.getByLabelText("Song title");
   fireEvent.change(input, { target: { value: "Sunday Song" } });
   fireEvent.click(await screen.findByRole("button", { name: "Create a new song" }));
   fireEvent.click(screen.getByRole("button", { name: "Save song" }));

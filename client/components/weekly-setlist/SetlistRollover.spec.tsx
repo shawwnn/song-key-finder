@@ -54,7 +54,7 @@ it("switches weeks at the cutoff and keeps an unsaved draft available to copy", 
     );
   });
   fireEvent.click(screen.getAllByRole("button", { name: "Add song" })[0]);
-  fireEvent.change(screen.getByLabelText("Find or create a song"), {
+  fireEvent.change(screen.getByLabelText("Song title"), {
     target: { value: "Unfinished" },
   });
   await act(async () => {

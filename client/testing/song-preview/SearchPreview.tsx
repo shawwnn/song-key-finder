@@ -24,8 +24,9 @@ export function SearchPreview() {
     setConfirm(false); setStatus("");
   }
   if (!title) return <div className="space-y-3">
-    <label className="block space-y-1"><span>Find or create a song</span>
-      <Input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={200} />
+    <label className="block space-y-1"><span>Song title</span>
+      <Input placeholder="Enter song title" value={query} maxLength={200}
+        onChange={(event) => setQuery(event.target.value)} />
     </label>
     <SongSearchResults query={query} matches={query.trim() ? matches : []} loading={false}
       error="" onSelect={choose} onCreate={() => choose()} />

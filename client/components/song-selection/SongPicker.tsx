@@ -41,9 +41,10 @@ export function SongPicker({
   return (
     <div className="space-y-3" data-setlist-draft="Song" data-original="">
       <label className="block space-y-1">
-        <span>Find or create a song</span>
+        <span>Song title</span>
         <Input
           name="draft"
+          placeholder="Enter song title"
           value={query}
           maxLength={200}
           onChange={(event) => setQuery(event.target.value)}
