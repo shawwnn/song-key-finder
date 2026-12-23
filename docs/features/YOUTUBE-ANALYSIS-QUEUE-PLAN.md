@@ -1,5 +1,10 @@
 # YouTube Analysis Queue and Setlist Integration
 
+## Follow-up order
+
+First verify the [guest batch visibility fix](./YOUTUBE-QUEUE-GUEST-VISIBILITY-FIX.md).
+Then restore the Analyze form and Smart Fill. Plan richer setlist form integration last.
+
 Status — Groups 1 through 3 prepared. Production rollout awaits owner approval.
 
 Branch — codex/youtube-analysis-queue-planning
