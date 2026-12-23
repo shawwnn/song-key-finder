@@ -54,6 +54,9 @@ export function createServer(options: { analysisProvider?: import("./providers/t
   app.get("/api/analyze/:token", analyze.status);
   app.post("/api/analyze/:token/cancel", analyze.cancel);
 
+  app.get("/api/analysis-queue/config", (_req, res) => {
+    res.json({ enabled: process.env.ANALYSIS_QUEUE_ENABLED === "true" });
+  });
   if (process.env.ANALYSIS_QUEUE_ENABLED === "true") {
     const queue = createQueueRuntime(provider);
     app.post("/api/analysis-queue", queue.rateLimit, queue.submit);
