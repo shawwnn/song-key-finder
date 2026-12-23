@@ -1,4 +1,6 @@
 import type { AnalysisKey, AnalysisCandidate } from "@shared/api";
+import { queueFailure } from "../../shared/analysis-queue-errors";
+import { providerFailureCode } from "./magic-chords-failure";
 import type { AnalysisProvider, ProviderJob, ProviderResult, ProviderStatusResult } from "./types";
 
 const API_BASE = process.env.MAGIC_CHORDS_API_BASE ?? "https://magic-chords.dev/api/v1";
@@ -125,14 +127,13 @@ function retryDelay(value: string | null): number | undefined {
 }
 
 function providerError(status: number, body: Json, retryAfter: string | null): MagicChordsError {
-  const message = String(body.message ?? asObject(body.error)?.message ?? body.error ?? `Magic Chords request failed (${status})`);
   if (status === 429) {
     return new MagicChordsError(
       status, "RATE_LIMITED", "The analysis provider is rate-limited.", retryDelay(retryAfter),
     );
   }
-  if (status === 400 || status === 404 || status === 415) return new MagicChordsError(status, "UNSUPPORTED_SOURCE", message);
-  return new MagicChordsError(status, "PROVIDER_UNAVAILABLE", message);
+  const failure = queueFailure(providerFailureCode(status, body));
+  return new MagicChordsError(status, failure.code, failure.message);
 }
 
 function asObject(value: unknown): Json | undefined {
