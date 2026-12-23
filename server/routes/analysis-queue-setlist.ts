@@ -3,7 +3,7 @@ import type { RequestHandler, Response } from "express";
 import { z } from "zod";
 import { queueRequestSchema } from "../../shared/analysis-queue-request";
 import { verifyRequestUser } from "../auth/verify-user";
-import { presentQueueEntry } from "../analysis/queue-presenter";
+import { presentSetlistComparison } from "../analysis/setlist-comparison-presenter";
 import { SetlistQueueAccessError, type SetlistQueueRepository } from "../analysis/setlist-queue-repository";
 import type { QueueProcessor } from "../analysis/queue-processor";
 
@@ -26,7 +26,8 @@ export function setlistQueueHandler(
       if (auth.status !== "authenticated") return fail(res, 401, "AUTH_UNAUTHORIZED", "Sign in to edit this setlist.");
       if (req.method === "GET") {
         const row = await repository.read(auth.user.id, item.data);
-        res.json({ entry: row ? presentQueueEntry(row) : null });
+        const comparison = row ? presentSetlistComparison(row) : null;
+        res.json({ entry: comparison?.entry ?? null, comparison });
       } else if (input.success) {
         const entryId = await repository.enqueue(auth.user.id, item.data, input.data.url);
         if (!entryId) return fail(res, 409, "QUEUE_BUSY", "We’re analyzing other songs right now. Try again later.");
