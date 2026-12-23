@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { SetlistSong, SetlistSection } from "@shared/weekly-setlist-edit";
 import { useHistoryNavigation } from "@/lib/song-history-navigation";
+import { Button } from "@/components/ui/button";
 import { SharedSongPicker } from "./SharedSongPicker";
 import { SongActionsMenu } from "./SongActionsMenu";
 import { SharedSongRemove } from "./SharedSongRemove";
@@ -14,11 +15,13 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
   const [editing, setEditing] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const history = useHistoryNavigation();
-  if (editable && (!song || editing)) return (
+  if (editable && editing) return (
     <SharedSongPicker setlistId={setlistId} section={section} position={position} song={song}
       onSaved={onSaved} onClose={() => setEditing(false)} />
   );
-  if (!song) return <p className="text-sm text-muted-foreground">Empty slot</p>;
+  if (!song) return editable ? (
+    <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>Add song</Button>
+  ) : <p className="text-sm text-muted-foreground">Empty slot</p>;
   return (
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1"><CompactSongSummary song={song} position={position} /></div>
