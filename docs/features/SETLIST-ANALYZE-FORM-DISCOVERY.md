@@ -4,6 +4,9 @@ Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERRO
 
 Status — Discovery decisions through Q33 are approved. Implementation planning awaits final review.
 
+The [implementation plan](./SETLIST-ANALYZE-IMPLEMENTATION-PLAN.md) breaks the approved behavior
+into major groups and reviewable subphases.
+
 ## Goal
 
 Bring the useful Analyze and Smart Fill controls into setlist song editing while preserving
@@ -33,8 +36,8 @@ the shared song identity and the service's own key. Keep the existing queue beha
    The owner supports this direction and asked how to avoid added complexity.
 5. **Conflicting results** — The owner requested a review modal when the detected title or key
    differs from the entered value. Show the actual values and let the editor choose what to keep.
-   The source of the title is YouTube metadata and the key comes from analysis. The exact
-   trigger and per-field choices remain open. The current queue accepts empty keys only.
+   The source of the title is YouTube metadata and the key comes from analysis. Later decisions
+   define the trigger and per-field choices. The current queue accepts empty keys only.
 6. **Artist metadata** — Preserve the existing ability to fetch the YouTube author as an
    editable artist suggestion. The author may be a channel name.
 
@@ -100,8 +103,8 @@ text. An HTTP status alone does not establish whether a video is private, blocke
 27. Treat enharmonic keys such as C# major and Db major as equivalent for conflict detection.
     Preserve the entered spelling.
 28. The owner requests title case for manually typed and Smart Fill titles in the backend,
-    with major words capitalized and ordinary prepositions in lowercase. Exact rules and scope
-    need confirmation. Compare titles without case or excess whitespace and preserve meaningful
+   with major words capitalized and ordinary prepositions in lowercase. Rules and scope are
+   approved below. Compare titles without case or excess whitespace and preserve meaningful
     words such as Live or Acoustic.
 29. If another editor changes the slot during review, refresh the comparison and explain the
     change before applying. Discard results for a changed link and compare the new link normally.

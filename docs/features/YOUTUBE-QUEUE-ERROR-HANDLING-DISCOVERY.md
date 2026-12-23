@@ -48,5 +48,5 @@ Status — Q18–Q24 approved. Further setlist review choices are tracked in the
 24. If the app loses a submission response, warn that it may already be queued and suggest
     checking activity before retrying.
 
-These are recommendations for discussion. Verify the chosen behavior with simulated provider,
-storage and process interruption tests before release.
+Verify the approved behavior with simulated provider, storage and process interruption tests
+before release. See the [implementation plan](./SETLIST-ANALYZE-IMPLEMENTATION-PLAN.md).
