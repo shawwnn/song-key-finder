@@ -16,7 +16,8 @@ begin
   insert into auth.users(id) values (u), (outsider);
   insert into public.setlist_teams(id, name) values (team, 'Test');
   insert into public.setlist_team_members(team_id, user_id) values (team, u);
-  insert into public.setlists(id, team_id, service_date) values (list_id, team, current_date);
+  insert into public.setlists(id, team_id, service_date)
+    values (list_id, team, private.active_setlist_service_date(now()));
   insert into public.songs(id, title) values (song, 'Test');
   insert into public.setlist_items(id, setlist_id, song_id, section, position, entered_by, youtube_url)
     values (item, list_id, song, 'praise', 1, u, old_url);
