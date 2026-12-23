@@ -244,6 +244,7 @@ function SectionCard({
         onConfirm={() => void leaderChange.confirm()}
       />
       {data.slots.map((song, index) => {
+        if (!song && data.slots.slice(0, index).some((slot) => !slot)) return null;
         const position = (index + 1) as 1 | 2;
         return (
           <div
