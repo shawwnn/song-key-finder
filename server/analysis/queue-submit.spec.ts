@@ -41,3 +41,21 @@ describe("queue submission", () => {
     }));
   });
 });
+
+it("does not repeat a submission after an ambiguous server error", async () => {
+  const repository = { update: vi.fn() };
+  const provider = { submitUrl: vi.fn().mockRejectedValue(new MagicChordsError(503, "PROVIDER_UNAVAILABLE", "raw")) };
+  await submitQueueClaim(entry, repository as never, provider as never);
+  expect(repository.update).toHaveBeenCalledWith(entry, expect.objectContaining({
+    status: "failed", error: expect.objectContaining({ code: "SUBMISSION_UNCERTAIN" }),
+  }));
+});
+
+it("keeps a recognized video reason without the provider message", async () => {
+  const repository = { update: vi.fn() };
+  const provider = { submitUrl: vi.fn().mockRejectedValue(new MagicChordsError(403, "VIDEO_PRIVATE", "raw")) };
+  await submitQueueClaim(entry, repository as never, provider as never);
+  expect(repository.update).toHaveBeenCalledWith(entry, expect.objectContaining({
+    status: "failed", error: expect.objectContaining({ code: "VIDEO_PRIVATE" }),
+  }));
+});
