@@ -2,7 +2,7 @@
 
 Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERROR-HANDLING-DISCOVERY.md).
 
-Status — Discovery. Q27 and Q29 are approved. Q28 adds a title formatting requirement.
+Status — Discovery. Decisions through Q32 are approved. The title review display remains open.
 
 ## Goal
 
@@ -106,16 +106,17 @@ text. An HTTP status alone does not establish whether a video is private, blocke
 29. If another editor changes the slot during review, refresh the comparison and explain the
     change before applying. Discard results for a changed link and compare the new link normally.
 
-## Decisions for the next round
+30. Apply Title Case to manually typed and Smart Fill titles in Setlists and Saved Songs.
+    Leave existing titles unchanged until explicitly edited.
+31. Capitalize major words and first and last words. Lowercase common short words in between.
+32. Preview the formatted title and allow an explicit spelling override, respected by the backend.
 
-30. **Title scope** — Apply formatting to new or edited setlist titles only, or also personal
-    saved-song titles? Recommend starting with setlist titles and leaving existing catalog titles
-    unchanged unless explicitly edited.
-31. **Title rules** — Capitalize the first and last words and major words. Lowercase common
-    articles, conjunctions and prepositions in between. Preserve known proper names and acronyms.
-    Recommend this rule, with an override for names whose spelling cannot be inferred.
-32. **Preview** — Show the formatted title before saving and allow an explicit spelling override?
-    Recommend yes. The backend should enforce the agreed formatting rules and exceptions.
+See [Song title formatting](./SONG-TITLE-FORMATTING-PLAN.md) for the shared rules.
+
+## Decision for the next round
+
+33. **Source title** — In comparison review, show the original YouTube title alongside the
+    formatted suggestion when they differ? Recommend yes, so the source remains visible.
 
 ## Verification to plan after decisions
 
