@@ -6,14 +6,14 @@ import { queueApi } from "./queue-api";
 vi.mock("./queue-api", () => ({ queueApi: { setlist: vi.fn(), applyComparison: vi.fn() } }));
 beforeEach(() => vi.resetAllMocks());
 const comparison = {
-  current: { title: "Old", key: "D", url: "link" }, metadata: { title: "New" },
+  current: { itemId: "item", versionId: "version", title: "Old", key: "D", url: "link" }, metadata: { title: "New" },
   entry: { id: "entry", status: "complete" },
 } as SetlistComparison;
 
 it("returns title and key as drafts without writing", async () => {
   vi.mocked(queueApi.setlist).mockResolvedValue({ entry: comparison.entry, comparison });
   expect(await applySetlistReview("item", comparison, true, "C Major", false)).toEqual({
-    kind: "title", choice: { title: "New", key: "C Major", url: "link" },
+    kind: "title", choice: { itemId: "item", versionId: "version", title: "New", key: "C Major", url: "link" },
   });
   expect(queueApi.applyComparison).not.toHaveBeenCalled();
 });

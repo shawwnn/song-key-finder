@@ -2,7 +2,9 @@ import type { SetlistComparison } from "@shared/setlist-comparison";
 import { queueApi } from "./queue-api";
 import { sameSnapshot } from "./setlist-comparison";
 
-export type ReviewTitleChoice = { title: string; key: string; url: string };
+export type ReviewTitleChoice = {
+  title: string; key: string; url: string; itemId: string; versionId: string | null;
+};
 type ReviewResult =
   | { kind: "changed"; comparison: SetlistComparison | null }
   | { kind: "confirm"; count: number }
@@ -22,6 +24,7 @@ export async function applySetlistReview(
   }
   if (useTitle && fresh.metadata) {
     return { kind: "title", choice: {
+      itemId: fresh.current.itemId, versionId: fresh.current.versionId,
       title: fresh.metadata.title, key: key ?? fresh.current.key ?? "", url: fresh.current.url ?? "",
     } };
   }
