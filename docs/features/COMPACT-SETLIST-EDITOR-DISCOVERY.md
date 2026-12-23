@@ -21,3 +21,10 @@ Status: Implemented and verified locally. Awaiting owner review.
 
 Preserve readable text, keyboard navigation, existing permissions and audit behavior.
 No production deployment is approved by this plan.
+
+## Linked-song preview layout
+
+The owner selected horizontal cards. Linked songs show their summary and actions
+in the left third and a clickable YouTube thumbnail in the right two thirds.
+Small screens stack the summary and preview. Songs without a valid YouTube link
+keep the compact layout. A failed thumbnail still links to the video.
