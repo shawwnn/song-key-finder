@@ -27,7 +27,7 @@ export function SongSelectionEditor({
   title: string;
   match?: SongMatch;
   matches: SongMatch[];
-  draft?: SelectionFields;
+  draft?: Partial<SelectionFields>;
   onSuggestedTitle?: (title: string, fields: SelectionFields) => void;
   onBack: () => void;
   onCancel?: () => void;

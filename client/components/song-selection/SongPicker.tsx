@@ -11,18 +11,20 @@ import { SongSelectionEditor } from "./SongSelectionEditor";
 export function SongPicker({
   setlistId,
   initialQuery,
+  initialDraft,
   section,
   onSave,
   onCancel,
 }: {
   setlistId: string;
   initialQuery?: string;
+  initialDraft?: Partial<SelectionFields>;
   section?: SongSection;
   onSave: (selection: SongSelection) => Promise<void>;
   onCancel?: () => void;
 }) {
   const [query, setQuery] = useState(initialQuery ?? "");
-  const [draft, setDraft] = useState<SelectionFields>();
+  const [draft, setDraft] = useState<Partial<SelectionFields> | undefined>(initialDraft);
   const [selection, setSelection] = useState<SongMatch | string | null>(null);
   const { matches, loading, error } = useSongMatches(setlistId, query);
   if (selection)

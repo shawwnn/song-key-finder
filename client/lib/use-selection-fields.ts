@@ -10,8 +10,8 @@ function fieldsFrom(entry: SongHistoryEntry | null): SelectionFields {
   };
 }
 
-export function useSelectionFields(initial: SongHistoryEntry | null, draft?: SelectionFields) {
-  const [fields, setFields] = useState(() => draft ?? fieldsFrom(initial));
+export function useSelectionFields(initial: SongHistoryEntry | null, draft?: Partial<SelectionFields>) {
+  const [fields, setFields] = useState(() => ({ ...fieldsFrom(initial), ...draft }));
   function change(field: keyof SelectionFields, value: string) {
     setFields((current) => ({ ...current, [field]: value }));
   }

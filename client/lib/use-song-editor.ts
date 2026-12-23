@@ -9,7 +9,7 @@ export function useSongEditor(
   setlistId: string,
   initial: SongHistoryEntry | null,
   onSave: (selection: SongSelection) => Promise<void>,
-  draft?: SelectionFields,
+  draft?: Partial<SelectionFields>,
 ) {
   const fields = useSelectionFields(initial, draft);
   const [validation, setValidation] = useState("");
