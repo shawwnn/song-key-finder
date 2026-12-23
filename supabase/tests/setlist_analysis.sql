@@ -42,6 +42,25 @@ begin
     null, '{"key":{"tonic":"C","mode":"Major"}}', null, null) then raise exception 'Completion failed'; end if;
   if not exists (select 1 from public.setlist_items
     where id = item and service_key = 'C Major' and key_is_estimated) then raise exception 'Key not applied'; end if;
+  update public.setlist_items set service_key = null where id = item;
+  job := public.enqueue_setlist_analysis(u, item, new_url);
+  select * into claim from public.claim_analysis();
+  update public.setlist_items set service_key = 'D' where id = item;
+  perform public.update_analysis_claim(job, claim.lease_token, 'complete',
+    null, '{"key":{"tonic":"C","mode":"Major"}}', null, null);
+  if not exists (select 1 from public.setlist_items
+    where id = item and service_key = 'D' and not key_is_estimated) then
+    raise exception 'Manual key overwritten';
+  end if;
+  update public.setlist_items set service_key = null where id = item;
+  job := public.enqueue_setlist_analysis(u, item, new_url);
+  select * into claim from public.claim_analysis();
+  delete from public.setlist_team_members where team_id = team and user_id = u;
+  perform public.update_analysis_claim(job, claim.lease_token, 'complete',
+    null, '{"key":{"tonic":"C","mode":"Major"}}', null, null);
+  if exists (select 1 from public.setlist_items where id = item and service_key is not null) then
+    raise exception 'Revoked editor applied a key';
+  end if;
 end;
 $$;
 rollback;
