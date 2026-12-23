@@ -2,9 +2,9 @@ import { QueueSubmitForm } from "@/components/analysis/QueueSubmitForm";
 import { QueueResultsList } from "@/components/analysis/QueueResultsList";
 
 export default function QueueAnalyze() {
-  return <section className="mx-auto w-full max-w-3xl space-y-8 px-4 py-8 sm:px-6">
+  return <section className="mx-auto w-full max-w-3xl space-y-8 px-5 pb-20 pt-12 sm:px-8 sm:pt-20">
     <div className="space-y-2">
-      <h1 className="font-display text-3xl font-semibold">Analyze songs</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Analyze a Song</h1>
       <p className="text-muted-foreground">Add YouTube links to estimate their musical keys.</p>
     </div>
     <QueueSubmitForm />
