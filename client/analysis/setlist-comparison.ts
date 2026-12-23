@@ -27,3 +27,21 @@ export function comparisonDifferences(comparison: SetlistComparison) {
     key: entry.status === "complete" && !equivalentKey(current.key, entry.key),
   };
 }
+
+export function sameSnapshot(a: SetlistComparison["current"], b: SetlistComparison["current"]): boolean {
+  const fields = ["itemId", "setlistId", "section", "position", "songId", "versionId", "title", "key", "url"] as const;
+  return fields.every((field) => a[field] === b[field]);
+}
+
+export function comparisonKeyOptions(comparison: SetlistComparison): { value: string; label: string }[] {
+  if (comparison.entry.status !== "complete") return [];
+  const { key, alternatives = [] } = comparison.entry;
+  const options: { value: string; label: string }[] = [];
+  for (const [index, candidate] of [key, ...alternatives].entries()) {
+    const value = `${candidate.tonic} ${candidate.mode}`;
+    if (!/^[A-G](#|b)? (Major|Minor)$/.test(value) || equivalentKey(comparison.current.key, candidate)) continue;
+    if (options.some((option) => keyIdentity(option.value) === keyIdentity(value))) continue;
+    options.push({ value, label: index === 0 ? "Detected key" : "Alternative estimate" });
+  }
+  return options;
+}

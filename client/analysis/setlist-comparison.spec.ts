@@ -20,3 +20,16 @@ it("keeps modes and meaningful title words distinct", () => {
   comparison.metadata!.title = "Amazing Grace Live";
   expect(comparisonDifferences(comparison).title).toBe(true);
 });
+
+it("offers distinct valid estimates and excludes the entered equivalent", async () => {
+  const { comparisonKeyOptions } = await import("./setlist-comparison");
+  const comparison = {
+    current: { key: "Db Major" },
+    entry: { status: "complete", key: { tonic: "C#", mode: "Major" }, alternatives: [
+      { tonic: "E", mode: "Minor" }, { tonic: "F", mode: "Minor" }, { tonic: "E", mode: "Minor" },
+    ] },
+  } as SetlistComparison;
+  expect(comparisonKeyOptions(comparison)).toEqual([
+    { value: "E Minor", label: "Alternative estimate" }, { value: "F Minor", label: "Alternative estimate" },
+  ]);
+});
