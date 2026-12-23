@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import type { SetlistComparison } from "@shared/setlist-comparison";
 import type { QueueEntry } from "@shared/analysis-queue";
 import { queueApi } from "./queue-api";
 
 export function useSetlistAnalysis(item: string | undefined, url: string | undefined, automatic: boolean) {
   const [entry, setEntry] = useState<QueueEntry | null>(null);
+  const [comparison, setComparison] = useState<SetlistComparison | null>(null);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -24,18 +26,28 @@ export function useSetlistAnalysis(item: string | undefined, url: string | undef
   useEffect(() => { if (automatic) void submit(); }, [automatic, submit]);
 
   useEffect(() => {
+    setEntry(null);
+    setComparison(null);
     if (!item) return;
     let live = true;
     async function read() {
       try {
         const data = await queueApi.setlist(item!);
-        if (live) setEntry(data.entry);
-      } catch { /* Editing access may have changed. */ }
+        if (live) {
+          setEntry(data.entry);
+          setComparison(data.comparison);
+        }
+      } catch {
+        if (live) {
+          setEntry(null);
+          setComparison(null);
+        }
+      }
     }
     void read();
     const timer = setInterval(read, 15_000);
     return () => { live = false; clearInterval(timer); };
   }, [item, url, revision]);
 
-  return { entry, error, submitting, submit };
+  return { entry, comparison, error, submitting, submit, refresh: () => setRevision((n) => n + 1) };
 }
