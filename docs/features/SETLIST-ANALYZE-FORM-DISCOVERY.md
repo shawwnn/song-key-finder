@@ -1,6 +1,6 @@
 # Setlist Analyze form discovery
 
-Status — Discovery. Decisions through Q15 are approved. Failure presentation needs clarification.
+Status — Discovery. Decisions through Q17 are approved. The fallback message remains open.
 
 ## Goal
 
@@ -71,12 +71,20 @@ the shared song identity and the service's own key. Keep the existing queue beha
 - The existing queue allows manual Retry on failed entries. Setlist comparison with a nonempty
   key requires a new path because the current setlist enqueue operation requires an empty key.
 
-## Decisions for the next round
+## Approved failure presentation
 
-16. **Uncertain submission** — Before a manual retry when the provider did not confirm submission,
-    should the editor see a warning that another job may already exist? Recommend yes.
-17. **Unsupported video** — For a permanently unsupported link, should the action say Edit link
-    and let the editor correct it? Recommend yes, with Try again for temporary failures.
+16. Warn before a manual retry if an unconfirmed submission may already exist.
+17. Show Unsupported video, explain the reason when known, and offer Edit link. Use Try again
+    for temporary failures.
+
+The provider adapter reads an error message for HTTP 400, 404 and 415, but the queue currently
+replaces it with a generic message. A future change must map reliable reasons to safe user-facing
+text. An HTTP status alone does not establish whether a video is private, blocked or unavailable.
+
+## Decision for the next round
+
+18. **Unknown reason** — If the provider gives no reliable reason, say it could not explain why
+    the video is unsupported and offer Edit link? Recommend yes. Avoid guessing a cause.
 
 ## Verification to plan after decisions
 
