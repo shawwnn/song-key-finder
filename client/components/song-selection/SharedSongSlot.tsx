@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SharedSongPicker } from "./SharedSongPicker";
 import { SharedSongHistory } from "./SharedSongHistory";
 import { SharedSongRemove } from "./SharedSongRemove";
-import { SongLeaderLabel } from "./SongLeaderLabel";
-import { SongVideoThumbnail } from "./SongVideoThumbnail";
+import { CompactSongSummary } from "./CompactSongSummary";
 import { SongHistoryBrowser } from "./SongHistoryBrowser";
 
 export function SharedSongSlot({ setlistId, section, position, song, editable, onSaved }: {
@@ -20,9 +19,7 @@ export function SharedSongSlot({ setlistId, section, position, song, editable, o
   if (!song) return <p className="text-sm text-muted-foreground">Empty slot</p>;
   return (
     <div className="space-y-3">
-      <h4 className="break-words text-xl font-bold sm:text-2xl">{song.title}</h4>
-      <SongLeaderLabel name={song.songLeader?.name} />
-      <SongVideoThumbnail url={song.youtubeUrl} title={song.title} />
+      <CompactSongSummary song={song} position={position} />
       {!editable && <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} />}
       {editable && <>
         <div className="flex flex-wrap gap-2">
