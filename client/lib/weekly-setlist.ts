@@ -1,4 +1,6 @@
 interface ApprovedSetlistSong {
+  itemId?: string;
+  keyIsEstimated?: boolean;
   songId: string;
   title: string;
   key?: string;
