@@ -1,6 +1,6 @@
 # YouTube Analysis Queue and Setlist Integration
 
-Status — Product discovery recorded. Ready for detailed planning after the open decisions below are resolved.
+Status — Group 1 complete. Group 2 awaits owner direction. See the Group 1 summary.
 
 Branch — codex/youtube-analysis-queue-planning
 
@@ -168,7 +168,7 @@ Review privacy, provider authorization, operational costs, hosting limits, obser
 
 ## Major subgroups
 
-1. [Architecture and queue processing](./YOUTUBE-QUEUE-GROUP-1.md) — phases 1 and 2.
+1. [Architecture and queue processing](./YOUTUBE-QUEUE-GROUP-1.md) — phases 1 and 2, [complete](./YOUTUBE-QUEUE-GROUP-1-SUMMARY.md).
 2. [Analyze and setlists](./YOUTUBE-QUEUE-GROUP-2.md) — phases 3 and 4.
 3. [Release preparation](./YOUTUBE-QUEUE-GROUP-3.md) — phase 5.
 
