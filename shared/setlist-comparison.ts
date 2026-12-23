@@ -4,7 +4,7 @@ export interface SetlistComparisonSnapshot {
   itemId: string;
   setlistId: string;
   section: "praise" | "worship";
-  position: number;
+  position: 1 | 2;
   songId: string;
   versionId: string | null;
   title: string;
