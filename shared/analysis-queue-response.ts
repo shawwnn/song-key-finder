@@ -14,6 +14,7 @@ export interface QueueActivityResponse {
 export type QueueErrorCode =
   | "INVALID_SOURCE"
   | "QUEUE_BUSY"
+  | "RATE_LIMITED"
   | "AUTH_UNAUTHORIZED"
   | "AUTH_FORBIDDEN"
   | "PROVIDER_UNAVAILABLE";
