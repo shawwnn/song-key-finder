@@ -1,6 +1,6 @@
 # Song title formatting
 
-Status — Title Case scope and rules approved. Implementation planning remains open.
+Status — Title Case scope, rules and source display approved. Implementation planning remains open.
 
 ## Approved behavior
 
@@ -28,7 +28,7 @@ Avoid reformatting a title when only unrelated song details are saved.
 Check manual and Smart Fill entry, backend validation, preview and explicit overrides. Cover
 acronyms, punctuation, non-English titles, existing catalog selection and personal saved songs.
 
-## Open display decision
+## Source display
 
-Show the original YouTube title alongside the formatted suggestion in comparison review, so
-the editor can see exactly what the source returned. This is proposed for owner confirmation.
+Show the original YouTube title alongside the formatted suggestion in comparison review when
+they differ, so the editor can see exactly what the source returned.

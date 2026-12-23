@@ -2,7 +2,7 @@
 
 Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERROR-HANDLING-DISCOVERY.md).
 
-Status — Discovery. Decisions through Q32 are approved. The title review display remains open.
+Status — Discovery decisions through Q33 are approved. Implementation planning awaits final review.
 
 ## Goal
 
@@ -83,7 +83,7 @@ The provider adapter reads an error message for HTTP 400, 404 and 415, but the q
 replaces it with a generic message. A future change must map reliable reasons to safe user-facing
 text. An HTTP status alone does not establish whether a video is private, blocked or unavailable.
 
-## Decision for the next round
+## Approved source display
 
 18. **Unknown reason** — If the provider gives no reliable reason, say it could not explain why
     the video is unsupported and offer Edit link? Recommend yes. Avoid guessing a cause.
@@ -115,11 +115,21 @@ See [Song title formatting](./SONG-TITLE-FORMATTING-PLAN.md) for the shared rule
 
 ## Decision for the next round
 
-33. **Source title** — In comparison review, show the original YouTube title alongside the
-    formatted suggestion when they differ? Recommend yes, so the source remains visible.
+33. Show the original YouTube title alongside the formatted suggestion when they differ.
 
 ## Verification to plan after decisions
 
 Cover mobile and desktop editing, metadata lookup failure and replacement consent, existing
 song selection, manual Service Keys, changed links, permissions and queue capacity. Check that
 the Analyze page keeps its current behavior. Record owner decisions before implementing.
+
+## Handoff for implementation planning
+
+The approved flow reuses Add/Edit Song and existing search. Smart Fill populates the draft.
+Saving a new or changed link starts comparison, including when a key exists. Preserve saved
+values until an authorized editor applies choices in Review suggestions. Comparisons remain
+available for 24 hours. Apply choices only after rechecking the current slot and permissions.
+
+Plan shared title formatting first, then comparison storage and error handling, then the
+setlist controls and review. Split implementation into the established 50-line subphases
+with tests and group summary commits. No production changes are included in discovery.
