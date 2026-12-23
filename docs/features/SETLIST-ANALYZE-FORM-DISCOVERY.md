@@ -1,6 +1,6 @@
 # Setlist Analyze form discovery
 
-Status — Discovery. The first round is approved. Implementation planning awaits the remaining decisions.
+Status — Discovery. The first round is approved. The second round needs clarification on conflicts.
 
 ## Goal
 
@@ -24,14 +24,29 @@ the shared song identity and the service's own key. Keep the existing queue beha
    existing Catalog Songs and use the normal selection and save flow for shared changes.
 3. Save the slot first, then automatically analyze if its key is empty. No draft preview is planned.
 
+## Second round
+
+4. **Smart Fill and matching** — Smart Fill copies the YouTube title and author into draft
+   fields. Reuse the existing song picker search for that title and offer Create a new song.
+   The owner supports this direction and asked how to avoid added complexity.
+5. **Conflicting results** — The owner requested a review modal when the detected title or key
+   differs from the entered value. Show the actual values and let the editor choose what to keep.
+   The source of the title is YouTube metadata and the key comes from analysis. The exact
+   trigger and per-field choices remain open. The current queue accepts empty keys only.
+6. **Artist metadata** — Preserve the existing ability to fetch the YouTube author as an
+   editable artist suggestion. The author may be a channel name.
+
 ## Decisions for the next round
 
-4. **New song matching** — When Smart Fill supplies a title, should it search the catalog and
-   show matches before creating a song? Recommend yes, with an explicit choice to create new.
-5. **Changed recording** — When a saved link changes, should an estimated key be cleared and
-   analyzed again? Recommend yes, while preserving a manually entered Service Key.
-6. **Artist metadata** — YouTube may return a channel name. Should it be an editable artist
-   suggestion? Recommend yes, with a note that it comes from the channel.
+7. **Comparison trigger** — After a saved link changes, should analysis run for comparison even
+   when a key is already entered? Recommend yes, keeping the entered key until the editor chooses.
+   This extends the current queue behavior and needs permission and stale-result checks.
+8. **Review choices** — Should the modal show entered and detected values for each differing
+   field, allowing independent choices for title and key? Recommend yes. Hide it when values
+   agree and keep the entered values if the editor dismisses it.
+9. **Shared title** — If a suggested title differs from the selected Catalog Song, should accepting
+   it open the existing picker with that title for review? Recommend yes. Renaming the shared
+   Catalog Song should remain a separate explicit action.
 
 ## Verification to plan after decisions
 
