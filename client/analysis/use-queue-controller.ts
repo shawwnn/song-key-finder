@@ -8,6 +8,7 @@ export function useQueueController() {
   const { status, user } = useAuth();
   const userId = status === "signedIn" ? user?.id : status === "loading" || status === "accessDenied" ? undefined : null;
   const [enabled, setEnabled] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
   const session = useQueueSession(userId);
   const activity = useQueueActivity(enabled, userId, session.token);
 
@@ -33,6 +34,9 @@ export function useQueueController() {
 
   return {
     enabled, ...activity, submit, transfer,
+    panelOpen,
+    openPanel: () => setPanelOpen(true),
+    closePanel: () => setPanelOpen(false),
     offerTransfer: enabled && session.offerTransfer,
     declineTransfer: session.decline,
   };
