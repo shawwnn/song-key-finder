@@ -60,11 +60,12 @@ export function SetlistQueueStatus(props: Props) {
     {item && review && <SetlistReviewDialog item={item} initial={review} returnFocus={reviewButton}
       onClose={() => setReview(null)} onTitle={props.onTitle}
       onApplied={() => { refresh(); onComplete(); }} />}
-    {props.renderDetails(entry?.status === "processing", openRequest, details,
+    {props.renderDetails(entry?.status === "processing" || entry?.status === "waiting_to_retry", openRequest, details,
       item && url && !entry && !error ? <Button type="button" size="sm" variant="outline"
         disabled={submitting || props.disabled} onClick={() => void submit()}>
         {submitting ? "Adding…" : "Analyze link"}
       </Button> : null)}
-    {entry?.status === "processing" && <small className="text-muted-foreground">Link locked during analysis.</small>}
+    {(entry?.status === "processing" || entry?.status === "waiting_to_retry") &&
+      <small className="text-muted-foreground">Link locked during analysis.</small>}
   </div>;
 }
