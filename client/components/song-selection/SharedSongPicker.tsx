@@ -4,9 +4,9 @@ import { useSharedSongMutation } from "@/lib/use-shared-song-mutation";
 import { SongPicker } from "./SongPicker";
 import { SharedSongWarning } from "./SharedSongWarning";
 
-export function SharedSongPicker({ setlistId, section, position, song, onSaved, onClose }: {
+export function SharedSongPicker({ setlistId, section, position, song, initialQuery, onSaved, onClose }: {
   setlistId: string; section: SetlistSection; position: 1 | 2; song: SetlistSong | null;
-  onSaved: () => void; onClose: () => void;
+  initialQuery?: string; onSaved: () => void; onClose: () => void;
 }) {
   const mutation = useSharedSongMutation(setlistId, onSaved);
   async function save(selection: SongSelection) {
@@ -22,7 +22,8 @@ export function SharedSongPicker({ setlistId, section, position, song, onSaved, 
   }
   return (
     <div className="space-y-3">
-      <SongPicker setlistId={setlistId} section={song ? undefined : section} onSave={save} onCancel={onClose} />
+      <SongPicker setlistId={setlistId} initialQuery={initialQuery} section={song ? undefined : section}
+        onSave={save} onCancel={onClose} />
       <SharedSongWarning {...mutation} />
     </div>
   );
