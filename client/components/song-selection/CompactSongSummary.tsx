@@ -4,6 +4,8 @@ export function CompactSongSummary({ song, position, featured = false }: {
   song: SetlistSong; position: number; featured?: boolean;
 }) {
   const number = String(position).padStart(2, "0");
+  const keyStyle = song.key
+    ? "font-display text-2xl font-semibold leading-none tracking-tight text-primary" : "text-foreground";
   return (
     <div className="min-w-0 space-y-1">
       {featured && <span className="text-xs text-muted-foreground">{number}</span>}
@@ -13,7 +15,7 @@ export function CompactSongSummary({ song, position, featured = false }: {
       <div className={featured ? "space-y-1 text-sm text-muted-foreground" :
         "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"}>
         <div>
-          Key · <strong className={song.key ? "font-display text-lg text-primary" : "text-foreground"}>
+          Key · <strong className={keyStyle}>
             {song.key || "Not set"}
           </strong>
         </div>
