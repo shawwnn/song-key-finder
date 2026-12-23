@@ -1,6 +1,6 @@
 # Setlist Analyze form discovery
 
-Status — Discovery. Decisions through Q9 are approved. Review timing and result access remain open.
+Status — Discovery. Decisions through Q12 are approved. Review presentation and repeat handling remain open.
 
 ## Goal
 
@@ -45,15 +45,21 @@ the shared song identity and the service's own key. Keep the existing queue beha
 9. If the suggested title differs from a selected Catalog Song, accepting it opens the existing
    picker for review. Renaming a shared Catalog Song remains a separate explicit action.
 
+## Approved comparison scope
+
+10. Analyze new slots with both a link and a typed key for comparison. Preserve the typed key.
+11. Fetch YouTube title metadata when saving a link for comparison, even without Smart Fill.
+    Identify its source in review.
+12. Make completed comparisons available to authorized editors in the slot for 24 hours.
+
 ## Decisions for the next round
 
-10. **New slots** — Should saving a new slot with both a link and a typed key also run a
-    comparison? Recommend yes, preserving the typed key until review.
-11. **Title lookup** — Should saving a link fetch YouTube metadata automatically for
-    comparison even if Smart Fill was not pressed? Recommend yes, and show its source in review.
-12. **Review availability** — If the editor leaves before analysis finishes, should authorized
-    editors find the pending comparison in the slot for the existing 24-hour result window?
-    Recommend yes, with a fresh comparison available after expiry.
+13. **Review entry point** — Show a Review suggestions action in the slot when results are ready,
+    opening the modal on request? Recommend yes, so a result cannot interrupt another edit.
+14. **Repeat submissions** — Run comparison when the link is first saved or changed, or on an
+    explicit retry? Recommend yes. Saving unrelated edits should not consume provider quota.
+15. **Failed comparison** — Keep the saved title and key if analysis fails and offer Try again
+    after the queue's automatic retry policy? Recommend yes.
 
 ## Verification to plan after decisions
 
