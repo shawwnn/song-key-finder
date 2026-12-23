@@ -4,9 +4,9 @@ import { useSharedSongMutation } from "@/lib/use-shared-song-mutation";
 import { SongPicker } from "./SongPicker";
 import { SharedSongWarning } from "./SharedSongWarning";
 
-export function SharedSongPicker({ setlistId, section, position, song, initialQuery, onSaved, onClose }: {
+export function SharedSongPicker({ setlistId, section, position, song, initialQuery, onLinkSaved, onSaved, onClose }: {
   setlistId: string; section: SetlistSection; position: 1 | 2; song: SetlistSong | null;
-  initialQuery?: string; onSaved: () => void; onClose: () => void;
+  initialQuery?: string; onLinkSaved?: (url: string) => void; onSaved: () => void; onClose: () => void;
 }) {
   const mutation = useSharedSongMutation(setlistId, onSaved);
   async function save(selection: SongSelection) {
@@ -18,6 +18,7 @@ export function SharedSongPicker({ setlistId, section, position, song, initialQu
       source: song ? null : leader?.source ?? null,
       leader: song ? null : leader?.memberId ?? null, confirmed: false,
     });
+    if (details.youtubeUrl && details.youtubeUrl !== song?.youtubeUrl) onLinkSaved?.(details.youtubeUrl);
     onClose();
   }
   return (

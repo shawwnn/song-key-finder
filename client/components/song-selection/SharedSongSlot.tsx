@@ -11,16 +11,16 @@ import { SongHistoryBrowser } from "./SongHistoryBrowser";
 import { FeaturedSongVideo } from "./FeaturedSongVideo";
 import { getSongVideoId } from "@/lib/song-identity";
 
-export function SharedSongSlot({ setlistId, section, position, song, editable, onSaved }: {
+export function SharedSongSlot({ setlistId, section, position, song, editable, onLinkSaved, onSaved }: {
   setlistId: string; section: SetlistSection; position: 1 | 2; song: SetlistSong | null;
-  editable: boolean; onSaved: () => void;
+  editable: boolean; onLinkSaved?: (url: string) => void; onSaved: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const history = useHistoryNavigation();
   if (editable && editing) return (
     <SharedSongPicker setlistId={setlistId} section={section} position={position} song={song}
-      onSaved={onSaved} onClose={() => setEditing(false)} />
+      onLinkSaved={onLinkSaved} onSaved={onSaved} onClose={() => setEditing(false)} />
   );
   if (!song) return editable ? (
     <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(true)}>

@@ -263,7 +263,8 @@ function SectionCard({
             data-setlist-slot={position}
           >
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
-              editable={!busy} onSaved={onSaved} />
+              editable={!busy} onSaved={onSaved}
+              onLinkSaved={(url) => setRequested((old) => ({ ...old, [position]: url }))} />
             {song && (
               <details className="mt-1">
                 <summary className="cursor-pointer text-xs text-muted-foreground">Additional details</summary>
