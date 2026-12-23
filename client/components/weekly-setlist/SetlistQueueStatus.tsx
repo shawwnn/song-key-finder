@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { SetlistComparison } from "@shared/setlist-comparison";
 import type { ReviewTitleChoice } from "@/analysis/apply-setlist-review";
 import { comparisonDifferences } from "@/analysis/setlist-comparison";
+import { SetlistQueueFailure } from "./SetlistQueueFailure";
 import { SetlistReviewDialog } from "./SetlistReviewDialog";
 import { useSetlistAnalysis } from "@/analysis/use-setlist-analysis";
 import { QueueStatusIcon } from "@/components/analysis/QueueStatusIcon";
@@ -16,7 +17,7 @@ type Props = {
   disabled: boolean;
   onTitle: (choice: ReviewTitleChoice) => void;
   onComplete: () => void;
-  renderDetails: (locked: boolean) => ReactNode;
+  renderDetails: (locked: boolean, openRequest: number, details: RefObject<HTMLDetailsElement>) => ReactNode;
 };
 
 export function SetlistQueueStatus(props: Props) {
@@ -24,6 +25,8 @@ export function SetlistQueueStatus(props: Props) {
   const { entry, comparison, error, submitting, submit, refresh } = useSetlistAnalysis(item, url, automatic);
   const [review, setReview] = useState<SetlistComparison | null>(null);
   const reviewButton = useRef<HTMLButtonElement>(null);
+  const details = useRef<HTMLDetailsElement>(null);
+  const [openRequest, setOpenRequest] = useState(0);
   const complete = useRef(onComplete);
   complete.current = onComplete;
   useEffect(() => {
@@ -39,8 +42,12 @@ export function SetlistQueueStatus(props: Props) {
         entry.status === "queued" ? "Queued" : "Waiting to retry"}
     </p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {entry?.status === "failed" && <p role="alert" className="text-sm text-destructive">{entry.error.message}</p>}
-    {item && url && (!entry || entry.status === "failed") &&
+    {entry?.status === "failed" && <SetlistQueueFailure error={entry.error}
+      disabled={props.disabled || submitting} onRetry={() => void submit()} onEditLink={() => {
+        if (details.current) details.current.open = true;
+        setOpenRequest((n) => n + 1);
+      }} />}
+    {item && url && !entry &&
       <Button size="sm" variant="outline" disabled={submitting}
       onClick={() => void submit()}>
       {submitting ? "Adding…" : error || entry?.status === "failed" ? "Try again" : "Analyze"}
@@ -51,7 +58,7 @@ export function SetlistQueueStatus(props: Props) {
     {item && review && <SetlistReviewDialog item={item} initial={review} returnFocus={reviewButton}
       onClose={() => setReview(null)} onTitle={props.onTitle}
       onApplied={() => { refresh(); onComplete(); }} />}
-    {props.renderDetails(entry?.status === "processing")}
+    {props.renderDetails(entry?.status === "processing", openRequest, details)}
     {entry?.status === "processing" && <small className="text-muted-foreground">Link locked during analysis.</small>}
   </div>;
 }

@@ -297,8 +297,8 @@ function SectionCard({
                 hasKey={Boolean(song.key)} estimated={song.keyIsEstimated} disabled={busy}
                 onTitle={(choice) => setSuggestion({ setlistId: view.id, position, choice })}
                 automatic={Boolean(queue?.enabled && song.youtubeUrl && requested[position] === song.youtubeUrl)}
-                onComplete={onSaved} renderDetails={(locked) => (
-              <details className="mt-1">
+                onComplete={onSaved} renderDetails={(locked, openRequest, detailsRef) => (
+              <details ref={detailsRef} className="mt-1">
                 <summary className="cursor-pointer text-xs text-muted-foreground">Additional details</summary>
                 <div className="mt-3 space-y-3">
                   {!busy && (
@@ -323,7 +323,7 @@ function SectionCard({
                     })
                   }
                 />
-                {renderLink(locked)}
+                {renderLink(locked, openRequest)}
                 </div>
               </details>
                 )} />
