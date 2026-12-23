@@ -1,6 +1,6 @@
 # Queue error handling discovery
 
-Status — Discovery. Q18–Q21 and Q23–Q24 are approved. Q22 needs clarification.
+Status — Q18–Q24 approved. Further setlist review choices are tracked in the setlist plan.
 
 ## Current behavior
 
@@ -36,11 +36,10 @@ Status — Discovery. Q18–Q21 and Q23–Q24 are approved. Q22 needs clarificat
 21. Resume a known provider job after a restart. For an unconfirmed submission, warn before
     a manual retry instead of automatically creating another job.
 
-## Clarification pending
+## Approved setlist lookup behavior
 
-22. **Title lookup failure** — The proposed automatic metadata lookup happens when a setlist
-    link is saved. If it fails but key analysis succeeds, keep the key and allow manual title
-    entry with a separate lookup message. Clarified for owner confirmation.
+22. The setlist fetches title metadata when a link is saved. If lookup fails but key analysis
+    succeeds, keep the key and allow manual title entry with a separate lookup message.
 
 ## Additional approved decisions
 

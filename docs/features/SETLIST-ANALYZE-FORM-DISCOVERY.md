@@ -2,7 +2,7 @@
 
 Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERROR-HANDLING-DISCOVERY.md).
 
-Status — Discovery. Decisions through Q21 are approved. Error handling has additional questions.
+Status — Discovery. Decisions through Q24 are approved. Review application details remain open.
 
 ## Goal
 
@@ -87,6 +87,14 @@ text. An HTTP status alone does not establish whether a video is private, blocke
 
 18. **Unknown reason** — If the provider gives no reliable reason, say it could not explain why
     the video is unsupported and offer Edit link? Recommend yes. Avoid guessing a cause.
+
+## Decisions for the next round
+
+25. **Apply review** — Should selections remain a draft until the editor presses Apply choices?
+    Recommend yes. Cancel preserves the saved values, and applying rechecks the current slot.
+26. **Alternative keys** — If the provider returns alternative estimates, should the modal show
+    them as selectable options alongside the entered and primary estimated keys? Recommend yes,
+    clearly labeling all estimates.
 
 ## Verification to plan after decisions
 
