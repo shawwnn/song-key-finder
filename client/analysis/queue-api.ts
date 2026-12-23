@@ -1,3 +1,4 @@
+import type { QueueEntry } from "@shared/analysis-queue";
 import type { QueueActivityResponse, QueueSubmitResponse } from "@shared/analysis-queue-response";
 import { apiUrl } from "@/lib/api-url";
 import { supabase } from "@/lib/supabase";
@@ -30,6 +31,8 @@ export const queueApi = {
   config: () => queueRequest<{ enabled: boolean }>("/config"),
   list: (token?: string, offset = 0) => queueRequest<QueueActivityResponse>(`?offset=${offset}`, token),
   submit: (url: string, token?: string) => queueRequest<QueueSubmitResponse>("", token, { url }),
+  setlist: (item: string) => queueRequest<{ entry: QueueEntry | null }>(`/setlist/${item}`),
+  submitSetlist: (item: string, url: string) => queueRequest<QueueSubmitResponse>(`/setlist/${item}`, undefined, { url }),
   transfer: (token: string) => queueRequest<{ transferred: number }>("/transfer", token, { consent: true }),
 };
 
