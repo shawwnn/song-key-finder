@@ -20,6 +20,9 @@ begin
   insert into public.setlist_items(id, setlist_id, song_id, section, position, entered_by, youtube_url)
     values (item, list_id, song, 'praise', 1, u, link);
   job := public.enqueue_setlist_analysis(u, item, link);
+  if not exists (select 1 from public.analysis_queue_entries where id = job and purpose = 'setlist') then
+    raise exception 'Legacy queue purpose leaked';
+  end if;
   if public.read_setlist_comparison(u, item) is not null then raise exception 'Legacy read leaked'; end if;
   if public.enqueue_setlist_comparison(u, item, link) <> job then raise exception 'Legacy upgrade failed'; end if;
   if public.read_setlist_comparison(u, item)->'entry'->>'id' <> job::text then
