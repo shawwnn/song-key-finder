@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SongTitlePreview } from "@/components/song-selection/SongTitlePreview";
 import { Label } from "@/components/ui/label";
 import { KEY_MODES, KEY_TONICS, savedSongInputSchema, type SavedSong } from "@/lib/saved-song";
 import { savedSongErrorFeedback } from "@/lib/saved-song-error";
@@ -51,6 +52,7 @@ function formValues(song: SavedSong): FormValues {
 function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [values, setValues] = useState<FormValues>(() => formValues(song));
+  const [keepSpelling, setKeepSpelling] = useState(Boolean(song.titleSpellingOverride));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -76,6 +78,7 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
       const metadata = await fetchYouTubeMetadata(values.sourceUrl);
       const remaining = Math.max(0, 1000 - (Date.now() - startedAt));
       if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
+      setKeepSpelling(false);
       setValues((current) => ({
         ...current,
         songTitle: metadata.title,
@@ -98,7 +101,10 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = savedSongInputSchema.safeParse(values);
+    const parsed = savedSongInputSchema.safeParse({
+      ...values,
+      ...(keepSpelling || song.titleSpellingOverride !== undefined ? { titleSpellingOverride: keepSpelling } : {}),
+    });
     if (!parsed.success) {
       const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -129,6 +135,10 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
         <Label htmlFor={`song-title-${song.id}`}>Song title</Label>
         <Input id={`song-title-${song.id}`} value={values.songTitle} onChange={(event) => updateValue("songTitle", event.target.value)} aria-invalid={Boolean(errors.songTitle)} className="mt-2" maxLength={200} autoComplete="off" />
         {errors.songTitle ? <p className="mt-2 text-sm text-destructive">{errors.songTitle}</p> : null}
+        <div className="mt-2">
+          <SongTitlePreview title={values.songTitle} keepSpelling={keepSpelling} onKeepSpelling={setKeepSpelling}
+            unchanged={values.songTitle === song.songTitle && keepSpelling === Boolean(song.titleSpellingOverride)} />
+        </div>
       </div>
       <div className="sm:col-span-2">
         <Label htmlFor={`artist-${song.id}`}>Artist <span className="text-muted-foreground">(optional)</span></Label>

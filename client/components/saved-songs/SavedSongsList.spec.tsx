@@ -101,4 +101,17 @@ describe("SavedSongsList", () => {
     await waitFor(() => expect(repositoryMocks.deleteSavedSong).toHaveBeenCalledWith(song.id));
     expect(toastMocks.success).toHaveBeenCalledWith("Blue in Green deleted");
   });
+
+  it("sends a chosen spelling when editing a personal saved song", async () => {
+    repositoryMocks.listSavedSongs.mockResolvedValue([song]);
+    repositoryMocks.updateSavedSong.mockResolvedValue(song);
+    renderList();
+    fireEvent.click(await screen.findByRole("button", { name: /edit blue in green/i }));
+    fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "i LOVE grace" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Keep my spelling" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(repositoryMocks.updateSavedSong).toHaveBeenCalledWith(
+      song.id, expect.objectContaining({ songTitle: "i LOVE grace", titleSpellingOverride: true }),
+    ));
+  });
 });
