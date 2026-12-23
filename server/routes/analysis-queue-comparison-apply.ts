@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
-import { comparisonApplySchema } from "@shared/setlist-comparison-request";
+import { comparisonApplySchema } from "../../shared/setlist-comparison-request";
 import { verifyRequestUser } from "../auth/verify-user";
 import { sendQueueRouteError } from "../analysis/queue-route-error";
 import { SetlistQueueAccessError, type SetlistQueueRepository } from "../analysis/setlist-queue-repository";
