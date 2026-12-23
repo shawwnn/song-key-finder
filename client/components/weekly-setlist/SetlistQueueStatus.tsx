@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import type { SetlistComparison } from "@shared/setlist-comparison";
 import type { ReviewTitleChoice } from "@/analysis/apply-setlist-review";
 import { comparisonDifferences } from "@/analysis/setlist-comparison";
+import { SetlistQueueBusyDialog } from "./SetlistQueueBusyDialog";
 import { SetlistQueueFailure } from "./SetlistQueueFailure";
 import { SetlistReviewDialog } from "./SetlistReviewDialog";
 import { useSetlistAnalysis } from "@/analysis/use-setlist-analysis";
@@ -24,7 +25,8 @@ type Props = {
 
 export function SetlistQueueStatus(props: Props) {
   const { item, url, hasKey, estimated, automatic, onComplete } = props;
-  const { entry, comparison, error, submitting, submit, refresh } = useSetlistAnalysis(item, url, automatic);
+  const state = useSetlistAnalysis(item, url, automatic);
+  const { entry, comparison, error, submitting, submit, refresh, full, dismissFull } = state;
   const [review, setReview] = useState<SetlistComparison | null>(null);
   const reviewButton = useRef<HTMLButtonElement>(null);
   const details = useRef<HTMLDetailsElement>(null);
@@ -43,6 +45,7 @@ export function SetlistQueueStatus(props: Props) {
       {entry.status === "processing" ? "Processing" :
         entry.status === "queued" ? "Queued" : "Waiting to retry"}
     </p>}
+    {full && <SetlistQueueBusyDialog onClose={dismissFull} />}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {entry?.status === "failed" && <SetlistQueueFailure error={entry.error}
       disabled={props.disabled || submitting} onRetry={() => void submit()} onEditLink={() => {

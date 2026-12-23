@@ -1,23 +1,26 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SetlistComparison } from "@shared/setlist-comparison";
 import type { QueueEntry } from "@shared/analysis-queue";
-import { queueApi } from "./queue-api";
+import { QueueRequestError, queueApi } from "./queue-api";
 
 export function useSetlistAnalysis(item: string | undefined, url: string | undefined, automatic: boolean) {
   const [entry, setEntry] = useState<QueueEntry | null>(null);
   const [comparison, setComparison] = useState<SetlistComparison | null>(null);
+  const [full, setFull] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const submit = useCallback(async () => {
     if (!item || !url) return;
     setSubmitting(true);
+    setFull(false);
     setError("");
     try {
       await queueApi.submitSetlist(item, url);
       setRevision((n) => n + 1);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Analysis is unavailable.");
+      if (cause instanceof QueueRequestError && cause.code === "QUEUE_BUSY") setFull(true);
+      else setError(cause instanceof Error ? cause.message : "Analysis is unavailable.");
     } finally {
       setSubmitting(false);
     }
@@ -49,5 +52,8 @@ export function useSetlistAnalysis(item: string | undefined, url: string | undef
     return () => { live = false; clearInterval(timer); };
   }, [item, url, revision]);
 
-  return { entry, comparison, error, submitting, submit, refresh: () => setRevision((n) => n + 1) };
+  return {
+    entry, comparison, error, submitting, submit, full, dismissFull: () => setFull(false),
+    refresh: () => setRevision((n) => n + 1),
+  };
 }
