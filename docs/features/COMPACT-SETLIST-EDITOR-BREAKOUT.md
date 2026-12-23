@@ -27,3 +27,10 @@ and full checks before the final checkpoint.
 Further splits are permitted to meet the line limit. Preserve existing manual
 assignments, explicit clears and unknown historical values. Existing database
 permissions and audit paths remain in force.
+
+## Local verification
+
+All subphases are implemented in local commits. `pnpm typecheck`, `pnpm test`,
+`pnpm build` and `pnpm security:scan` passed. Vitest reported 217 passing tests.
+The build reported a client chunk size warning. Mobile-device visual review
+and hosted behavior remain unverified. No push or deployment was performed.
