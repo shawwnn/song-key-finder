@@ -9,7 +9,8 @@ export function fromWeeklySetlistRow(row: any): WeeklySetlist {
       : leaderId ? { id: leaderId, name: "Assigned leader" } : null,
     slots: [1, 2].map((position) => {
       const item = row.setlist_items?.find((entry: any) => entry.section === name && entry.position === position);
-      return item?.song ? { songId: item.song.id, title: item.song.title,
+      return item?.song ? { itemId: item.id, keyIsEstimated: item.key_is_estimated,
+        songId: item.song.id, title: item.song.title,
         ...(item.service_key ? { key: item.service_key } : {}),
         ...(item.youtube_url ? { youtubeUrl: item.youtube_url } : {}) } : null;
     }) as unknown as WeeklySetlist["praise"]["slots"],
@@ -354,4 +355,4 @@ const SETLIST_SELECT =
   "id,team_id,service_date,praise_leader_id,worship_leader_id," +
   "praise_leader_member:setlist_roster_members!setlists_praise_leader_member_id_fkey(id,display_name)," +
   "worship_leader_member:setlist_roster_members!setlists_worship_leader_member_id_fkey(id,display_name)," +
-  "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";
+  "setlist_items(id,position,section,service_key,key_is_estimated,youtube_url,song:songs(id,title))";
