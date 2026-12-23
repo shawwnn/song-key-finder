@@ -22,7 +22,7 @@ export function useQueueController() {
   }, []);
 
   async function submit(url: string) {
-    const result = await queueApi.submit(url, userId ? undefined : session.token);
+    const result = await queueApi.submit(url, userId ? undefined : session.getToken());
     if (result.guestToken) session.remember(result.guestToken);
     activity.refresh();
     return result.entryId;
