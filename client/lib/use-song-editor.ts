@@ -1,3 +1,4 @@
+import type { SelectionFields } from "@/components/song-selection/SongSelectionFields";
 import { useState } from "react";
 import type { SongHistoryEntry, SongSelection } from "./song-selection";
 import { prepareSongSelection } from "./prepare-song-selection";
@@ -8,8 +9,9 @@ export function useSongEditor(
   setlistId: string,
   initial: SongHistoryEntry | null,
   onSave: (selection: SongSelection) => Promise<void>,
+  draft?: SelectionFields,
 ) {
-  const fields = useSelectionFields(initial);
+  const fields = useSelectionFields(initial, draft);
   const [validation, setValidation] = useState("");
   const confirmation = useSongConfirmation(setlistId);
   const saving = useSongSave(onSave);
