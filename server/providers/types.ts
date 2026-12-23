@@ -5,6 +5,7 @@ export type ProviderStatus = "processing" | "complete" | "failed";
 export interface ProviderError {
   code: string;
   message: string;
+  retryAfterSeconds?: number;
 }
 
 export interface ProviderJob {
