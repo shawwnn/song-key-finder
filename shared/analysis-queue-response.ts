@@ -17,7 +17,9 @@ export type QueueErrorCode =
   | "RATE_LIMITED"
   | "AUTH_UNAUTHORIZED"
   | "AUTH_FORBIDDEN"
-  | "PROVIDER_UNAVAILABLE";
+  | "PROVIDER_UNAVAILABLE"
+  | "STORAGE_UNAVAILABLE"
+  | "APPLICATION_ERROR";
 
 export interface QueueErrorResponse {
   error: {
