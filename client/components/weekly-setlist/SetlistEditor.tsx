@@ -256,6 +256,16 @@ function SectionCard({
       {data.slots.map((song, index) => {
         if (!song && data.slots.slice(0, index).some((slot) => !slot)) return null;
         const position = (index + 1) as 1 | 2;
+        const renderLink = (locked: boolean) => (
+          <FieldEditor label="YouTube link" value={song?.youtubeUrl ?? null}
+            type="url" maxLength={2048} disabled={busy || locked}
+            onSave={async (value) => {
+              const saved = await save({ field: "youtube_url", section, position, value,
+                expected: song?.youtubeUrl ?? null });
+              if (saved && queue?.enabled) setRequested((old) => ({ ...old, [position]: value }));
+              return saved;
+            }} />
+        );
         return (
           <div
             className="space-y-2 border-t pt-2"
@@ -295,35 +305,8 @@ function SectionCard({
                   <SetlistQueueStatus item={song.slotId} url={song.youtubeUrl}
                     hasKey={Boolean(song.key)} estimated={song.keyIsEstimated}
                     automatic={Boolean(song.youtubeUrl && requested[position] === song.youtubeUrl)}
-                    onComplete={onSaved} onSave={async () => {}}
-                    renderLink={(locked) => (
-                      <FieldEditor label="YouTube link" value={song.youtubeUrl ?? null}
-                        type="url" maxLength={2048} disabled={busy || locked}
-                        onSave={async (value) => {
-                          const saved = await save({ field: "youtube_url", section, position, value,
-                            expected: song.youtubeUrl ?? null });
-                          if (saved) setRequested((old) => ({ ...old, [position]: value }));
-                          return saved;
-                        }} />
-                    )} />
-                ) : (
-                <FieldEditor
-                  label="YouTube link"
-                  value={song.youtubeUrl ?? null}
-                  type="url"
-                  maxLength={2048}
-                  disabled={busy}
-                  onSave={(value) =>
-                    save({
-                      field: "youtube_url",
-                      section,
-                      position,
-                      value,
-                      expected: song.youtubeUrl ?? null,
-                    })
-                  }
-                />
-                )}
+                    onComplete={onSaved} onSave={async () => {}} renderLink={renderLink} />
+                ) : renderLink(false)}
                 </div>
               </details>
             )}
