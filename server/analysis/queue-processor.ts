@@ -7,8 +7,9 @@ export class QueueProcessor {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running = false;
   private stopped = true;
+  private lastPrunedAt = 0;
   constructor(
-    private readonly repository: Pick<QueueRepository, "claim" | "update">,
+    private readonly repository: Pick<QueueRepository, "claim" | "update" | "prune">,
     private readonly provider: AnalysisProvider,
   ) {}
   start(): void {
@@ -31,6 +32,10 @@ export class QueueProcessor {
     this.running = true;
     let delay = 30_000;
     try {
+      if (Date.now() - this.lastPrunedAt > 3_600_000) {
+        this.lastPrunedAt = Date.now();
+        try { await this.repository.prune(); } catch { /* Retry cleanup next hour. */ }
+      }
       const entry = await this.repository.claim();
       if (entry?.provider_job_id) await pollQueueClaim(entry, this.repository, this.provider);
       else if (entry) await submitQueueClaim(entry, this.repository, this.provider);

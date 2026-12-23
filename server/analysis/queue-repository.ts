@@ -82,4 +82,10 @@ export class QueueRepository {
     if (error) throw new QueueStorageUnavailable();
     return count ?? 0;
   }
+
+  async prune(): Promise<void> {
+    const cutoff = new Date(Date.now() - 86_400_000).toISOString();
+    const { error } = await this.db.from("analysis_queue_entries").delete().lt("completed_at", cutoff);
+    if (error) throw new QueueStorageUnavailable();
+  }
 }
