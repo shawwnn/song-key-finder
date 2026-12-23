@@ -105,8 +105,8 @@ it("opens one field at a time and keeps drafts when switching", async () => {
   expect(document.activeElement).toBe(song);
   fireEvent.change(song, { target: { value: "Draft title" } });
 
-  fireEvent.click(screen.getAllByRole("button", { name: "Edit Leader" })[1]);
-  const leader = screen.getByRole("combobox", { name: "Leader" });
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit Section Leader" })[1]);
+  const leader = screen.getByRole("combobox", { name: "Section Leader" });
   expect(document.activeElement).toBe(leader);
   expect(screen.queryByRole("textbox", { name: "Key" })).toBeNull();
 
@@ -114,7 +114,7 @@ it("opens one field at a time and keeps drafts when switching", async () => {
   expect(
     (screen.getByRole("textbox", { name: "Key" }) as HTMLInputElement).value,
   ).toBe("Draft title");
-  expect(screen.queryByRole("combobox", { name: "Leader" })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Section Leader" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
   expect(

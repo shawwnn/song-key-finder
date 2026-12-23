@@ -69,6 +69,7 @@ function FieldEditor({
   maxLength,
   choices,
   disabled,
+  compact = false,
 }: {
   label: string;
   value: string | null;
@@ -78,6 +79,7 @@ function FieldEditor({
   maxLength?: number;
   choices?: { id: string; name: string }[];
   disabled?: boolean;
+  compact?: boolean;
 }) {
   const context = useContext(EditorContext)!;
   const id = useId();
@@ -122,8 +124,9 @@ function FieldEditor({
           </span>
           <Button
             type="button"
-            variant="outline"
-            className="min-h-11 px-4"
+            variant={compact ? "ghost" : "outline"}
+            className={compact ? "min-h-11 px-3" : "min-h-11 px-4"}
+            aria-label={compact ? `Edit ${label}` : undefined}
             aria-expanded={false}
             onClick={() => {
               setVisited(true);
@@ -131,7 +134,7 @@ function FieldEditor({
             }}
             disabled={disabled}
           >
-            Edit {label}
+            {compact ? "Edit" : `Edit ${label}`}
           </Button>
         </div>
       )}
@@ -226,15 +229,18 @@ function SectionCard({
   }));
   return (
     <Card className="space-y-4 p-4 sm:p-5" data-setlist-section={section}>
-      <h2 className="text-lg font-semibold capitalize">{section}</h2>
-      <FieldEditor
-        label="Leader"
-        value={data.leader?.id ?? null}
-        display={data.leader?.name}
-        choices={members}
-        disabled={busy}
-        onSave={leaderChange.request}
-      />
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h2 className="text-lg font-semibold uppercase tracking-wide">{section}</h2>
+        <FieldEditor
+          label="Section Leader"
+          compact
+          value={data.leader?.id ?? null}
+          display={data.leader?.name}
+          choices={members}
+          disabled={busy}
+          onSave={leaderChange.request}
+        />
+      </div>
       <SectionLeaderConfirmation
         section={section}
         songs={leaderChange.pending?.songs ?? []}
@@ -255,8 +261,8 @@ function SectionCard({
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
               editable={!busy} onSaved={onSaved} />
             {song && (
-              <details className="rounded-lg border p-3">
-                <summary className="cursor-pointer text-sm font-medium">Additional details</summary>
+              <details className="mt-1">
+                <summary className="cursor-pointer text-xs text-muted-foreground">Additional details</summary>
                 <div className="mt-3 space-y-3">
                   {!busy && (
                     <SharedSongHistory setlistId={view.id} section={section} position={position}
@@ -629,7 +635,7 @@ export default function SetlistEditor({
                     }
                   />
                 )}
-              <div className="grid items-start gap-4 lg:grid-cols-2">
+              <div className="space-y-4">
                 {sections.map((section) => (
                   <SectionCard
                     key={`${view.id}-${section}`}

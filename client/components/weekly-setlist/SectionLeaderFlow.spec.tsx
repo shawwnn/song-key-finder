@@ -28,9 +28,9 @@ it("confirms affected inherited songs before changing the section leader", async
   render(<MemoryRouter><SetlistEditor /></MemoryRouter>);
   await screen.findByRole("heading", { name: "1. Joy" });
   const section = document.querySelector('[data-setlist-section="praise"]') as HTMLElement;
-  fireEvent.click(within(section).getByRole("button", { name: "Edit Leader" }));
-  fireEvent.change(within(section).getByRole("combobox", { name: "Leader" }), { target: { value: "a" } });
-  fireEvent.click(within(section).getByRole("button", { name: "Save Leader" }));
+  fireEvent.click(within(section).getByRole("button", { name: "Edit Section Leader" }));
+  fireEvent.change(within(section).getByRole("combobox", { name: "Section Leader" }), { target: { value: "a" } });
+  fireEvent.click(within(section).getByRole("button", { name: "Save Section Leader" }));
   const dialog = await screen.findByRole("alertdialog");
   expect(within(dialog).getByText("Joy")).toBeTruthy();
   expect(within(dialog).queryByText("Grace")).toBeNull();
