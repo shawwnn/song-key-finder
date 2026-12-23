@@ -7,6 +7,11 @@ type OwnerResolution =
   | { status: "ready"; owner: QueueOwner; guestToken?: string }
   | { status: "unauthorized" };
 
+export function hashGuestToken(token: string | undefined): string | null {
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  return createHash("sha256").update(token).digest("hex");
+}
+
 export async function resolveQueueOwner(
   req: Request,
   createGuest: boolean,
@@ -21,7 +26,7 @@ export async function resolveQueueOwner(
   if (!supplied && !createGuest) return { status: "unauthorized" };
 
   const token = supplied ?? randomBytes(32).toString("base64url");
-  const guestHash = createHash("sha256").update(token).digest("hex");
+  const guestHash = hashGuestToken(token)!;
   return {
     status: "ready",
     owner: { guestHash },

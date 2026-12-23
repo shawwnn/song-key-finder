@@ -88,4 +88,13 @@ export class QueueRepository {
     const { error } = await this.db.from("analysis_queue_entries").delete().lt("completed_at", cutoff);
     if (error) throw new QueueStorageUnavailable();
   }
+
+  async transferGuest(guestHash: string, userId: string): Promise<number> {
+    const cutoff = new Date(Date.now() - 86_400_000).toISOString();
+    const { count, error } = await this.db.from("analysis_queue_entries")
+      .update({ owner_user_id: userId, guest_hash: null }, { count: "exact" })
+      .eq("guest_hash", guestHash).or(`completed_at.is.null,completed_at.gt.${cutoff}`);
+    if (error) throw new QueueStorageUnavailable();
+    return count ?? 0;
+  }
 }
