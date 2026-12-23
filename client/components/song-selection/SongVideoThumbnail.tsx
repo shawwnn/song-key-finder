@@ -6,19 +6,22 @@ import { getSongVideoId } from "@/lib/song-identity";
 export function SongVideoThumbnail({
   url,
   title,
+  featured = false,
 }: {
   url?: string | null;
   title?: string;
+  featured?: boolean;
 }) {
   const videoId = url ? getSongVideoId(url) : null;
   const [failedId, setFailedId] = useState<string | null>(null);
   const frame =
     "relative block overflow-hidden rounded-lg border border-border bg-muted";
   if (!videoId || failedId === videoId)
-    return <SongThumbnailFallback videoId={videoId} title={title} />;
+    return <SongThumbnailFallback videoId={videoId} title={title} featured={featured} />;
+  const sizing = featured ? "max-h-48" : "sm:w-40";
   return (
     <a
-      className={`${frame} aspect-video w-full shrink-0 focus-visible:ring-2 focus-visible:ring-ring sm:w-40`}
+      className={`${frame} aspect-video w-full shrink-0 focus-visible:ring-2 focus-visible:ring-ring ${sizing}`}
       href={`https://www.youtube.com/watch?v=${videoId}`}
       target="_blank"
       rel="noreferrer"
