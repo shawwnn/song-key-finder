@@ -29,3 +29,15 @@ describe("queue polling", () => {
     }));
   });
 });
+
+it("preserves a recognized failure reason without exposing provider text", async () => {
+  const provider = { getStatus: vi.fn().mockResolvedValue({
+    status: "failed", error: { code: "VIDEO_PRIVATE", message: "secret" },
+  }) };
+  const repository = { update: vi.fn() };
+  await pollQueueClaim(entry, repository as never, provider as never);
+  expect(repository.update).toHaveBeenCalledWith(entry, {
+    status: "failed", error: expect.objectContaining({ code: "VIDEO_PRIVATE" }),
+  });
+  expect(repository.update.mock.calls[0][1].error.message).not.toContain("secret");
+});

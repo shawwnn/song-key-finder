@@ -1,3 +1,4 @@
+import { queueFailure, safeQueueFailure } from "../../shared/analysis-queue-errors";
 import { MagicChordsError } from "../providers/magic-chords";
 import type { AnalysisProvider } from "../providers/types";
 import type { QueueRecord, QueueRepository, QueueUpdate } from "./queue-repository";
@@ -16,7 +17,7 @@ export async function pollQueueClaim(
   if (!jobId) return;
   let change: QueueUpdate;
   if (entry.started_at && Date.now() - Date.parse(entry.started_at) > 7_200_000) {
-    change = { status: "failed", error: { code: "ANALYSIS_EXPIRED", message: "Analysis took too long." } };
+    change = { status: "failed", error: queueFailure("ANALYSIS_EXPIRED") };
   } else {
     try {
       const state = await provider.getStatus(jobId);
@@ -27,11 +28,11 @@ export async function pollQueueClaim(
       else if (state.error?.code === "RATE_LIMITED") change = pollAgain(jobId, state.error.retryAfterSeconds ?? 30);
       else if (state.error?.code === "ANALYSIS_EXPIRED") change = temporaryFailure(entry.attempts);
       else {
-        change = { status: "failed", error: { code: "ANALYSIS_FAILED", message: "This video could not be analyzed." } };
+        change = { status: "failed", error: safeQueueFailure(state.error?.code) };
       }
     } catch (error) {
       if (error instanceof MagicChordsError && error.code === "INVALID_PROVIDER_RESULT") {
-        change = { status: "failed", error: { code: error.code, message: "No usable key was returned." } };
+        change = { status: "failed", error: queueFailure("INVALID_PROVIDER_RESULT") };
       } else {
         change = pollAgain(jobId, error instanceof MagicChordsError ? error.retryAfterSeconds ?? 30 : 30);
       }

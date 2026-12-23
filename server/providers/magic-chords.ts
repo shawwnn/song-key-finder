@@ -55,7 +55,10 @@ export class MagicChordsProvider implements AnalysisProvider {
     }
     if (!response.ok) throw providerError(response.status, body, response.headers.get("retry-after"));
     const status = String(body.status ?? body.state ?? "processing").toLowerCase();
-    if (["failed", "error"].includes(status)) return { status: "failed", error: { code: "PROVIDER_ANALYSIS_FAILED", message: "Magic Chords could not analyze this video." } };
+    if (["failed", "error"].includes(status)) {
+      const code = providerFailureCode(200, body);
+      return { status: "failed", error: queueFailure(code === "PROVIDER_UNAVAILABLE" ? "ANALYSIS_FAILED" : code) };
+    }
     return { status: ["complete", "completed", "done"].includes(status) ? "complete" : "processing" };
   }
 
