@@ -175,7 +175,7 @@ export async function updateWeeklySetlistItem(
   section: "praise" | "worship",
   position: 1 | 2,
   details: { key?: string; youtubeUrl?: string },
-): Promise<void> {
+): Promise<string | undefined> {
   if (!supabase) return;
   const { data, error } = await supabase
     .from("setlist_items")
@@ -191,6 +191,7 @@ export async function updateWeeklySetlistItem(
     .select("id")
     .maybeSingle();
   if (error || !data) throw new Error("Setlist details could not be saved.");
+  return data.id as string;
 }
 
 export async function applyWeeklySetlistCorrection(input: {
