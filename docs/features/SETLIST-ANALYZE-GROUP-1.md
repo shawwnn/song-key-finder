@@ -36,3 +36,15 @@ Before 1.1, review the SQL enforcement and override contract from the master pla
 recommendation uses a stored override for direct Saved Songs writes and an explicit flag in
 authorized catalog creation. Do not bulk-rewrite legacy titles. Split migrations and tests
 further if they exceed the source limit. Record actual commits and checks in the group summary.
+
+## Completion summary
+
+Pending implementation. After all acceptance checks pass, replace this section with the
+narrative for the group's additional local summary commit.
+
+Explain how shared title rules lead to the preview, how SQL and write guards preserve
+those rules across Saved Songs and catalog creation, and how explicit spelling overrides reach
+both interfaces. Include the parity and permission checks.
+
+List every subphase commit ID in order with its contribution and connection to the next step.
+Record verification commands and results, remaining risks, and the next group or release gate.

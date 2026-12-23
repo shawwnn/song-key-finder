@@ -49,3 +49,15 @@ Likely files include `supabase/migrations/`, `supabase/tests/`, `shared/analysis
   existing song picker and its confirmation flow. Never rename a shared Catalog Song implicitly.
 - Recheck permissions, slot identity, URL, current values and expiry when applying choices.
   A changed link invalidates the old comparison. Avoid duplicate jobs for the same saved link.
+
+## Completion summary
+
+Pending implementation. After all acceptance checks pass, replace this section with the
+narrative for the group's additional local summary commit.
+
+Explain how queue snapshots and access checks protect comparisons, how metadata and key
+results reach authorized editors, and how atomic application handles stale slots. Connect the
+permission, expiry and existing empty-key tests to those guarantees.
+
+List every subphase commit ID in order with its contribution and connection to the next step.
+Record verification commands and results, remaining risks, and the next group or release gate.

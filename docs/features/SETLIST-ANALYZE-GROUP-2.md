@@ -25,3 +25,15 @@
 Memory exhaustion can kill the process before it logs. Use hosting restart and memory evidence
 when available. Do not infer OOM from a generic failure or add paid monitoring without approval.
 Record actual checks and remaining monitoring limits in the group summary.
+
+## Completion summary
+
+Pending implementation. After all acceptance checks pass, replace this section with the
+narrative for the group's additional local summary commit.
+
+Explain how safe error codes connect provider and storage failures to queue recovery, then
+how redacted events and resource checks help operators investigate without exposing secrets.
+Include the interruption and retry checks.
+
+List every subphase commit ID in order with its contribution and connection to the next step.
+Record verification commands and results, remaining risks, and the next group or release gate.

@@ -22,3 +22,15 @@
 Run typecheck, full tests, build and isolated database checks. Review the deployment and rollback
 plan with the owner. Production migrations, pushing main and Render deployment require explicit
 approval. A post-deployment smoke test must respect provider quotas and use authorized videos.
+
+## Completion summary
+
+Pending implementation. After all acceptance checks pass, replace this section with the
+narrative for the group's additional local summary commit.
+
+Explain how integrated tests cover the completed flows, how migration compatibility and
+rollback checks support release preparation, and what evidence remains before deployment.
+Separate verified local results from any future production checks.
+
+List every subphase commit ID in order with its contribution and connection to the next step.
+Record verification commands and results, remaining risks, and the next group or release gate.

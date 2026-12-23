@@ -20,15 +20,25 @@ application, manual keys, setlist permissions and the Analyze page.
 
 ## Execution rules
 
-- Work in order. Pause at each new major group for the owner's direction. Approval of discovery
-  does not authorize a production migration, push, deployment or infrastructure change.
+- Work in order. After a group passes its checks and its summary is committed, review the next
+  group. Continue within approved scope when no clarification or further approval is needed.
+  Pause before the next group when a decision, clarification or required approval is outstanding.
+  Use grill-with-docs to resolve design questions and record the answers before continuing.
+  Approval of discovery does not authorize a production migration, push, deployment or
+  infrastructure change.
 - Each implementation subphase is one local commit with at most 50 changed source lines,
   counting additions and deletions, including tests. Source lines must be at most 120 characters.
   Split any oversized row into smaller coherent subphases before editing. Documentation may be longer.
 - Run focused tests and typecheck as appropriate before each commit. Run the full test suite and
   build at each group boundary. Keep unrelated changes out of commits.
-- End each group with one additional summary commit listing actual subphase commit IDs, how they
-  connect, commands and results, remaining risks and the next approval gate.
+- Only after the group meets its acceptance criteria and checks pass, make one additional local
+  summary commit. Keep the subphase commits intact.
+- Write the summary as a narrative in the group document. List every actual subphase commit ID
+  in order, explain what each changed and how it enables or depends on the others, then describe
+  the complete behavior. Include commands and results, remaining risks and the next group.
+  If checks fail or work is incomplete, record the blocker and do not mark the group complete.
+- Record the owner approval that covers phase advancement. If existing approval does not cover
+  the next phase or a decision gate, pause for the owner before starting it.
 - Test database changes in an isolated database. Do not use production data for fixtures. Review
   migrations and rollback compatibility before requesting deployment approval.
 
