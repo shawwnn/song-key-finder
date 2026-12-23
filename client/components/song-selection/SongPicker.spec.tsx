@@ -80,3 +80,12 @@ it("preserves edited fields when returning from history", async () => {
     ),
   );
 });
+
+it("starts the existing song search with a suggested title", () => {
+  render(<SongHistoryTestRouter>
+    <SongPicker setlistId="list" initialQuery="Suggested Title" onSave={vi.fn()} />
+  </SongHistoryTestRouter>);
+  expect(screen.getByLabelText("Song title")).toHaveProperty("value", "Suggested Title");
+  fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "Edited Title" } });
+  expect(screen.getByLabelText("Song title")).toHaveProperty("value", "Edited Title");
+});
