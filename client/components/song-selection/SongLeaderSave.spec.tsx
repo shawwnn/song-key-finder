@@ -44,3 +44,16 @@ it("includes the selected weekly leader when saving a song", async () => {
     ),
   );
 });
+
+it("saves the suggested section leader without requiring a selection", async () => {
+  const save = vi.fn().mockResolvedValue(undefined);
+  ui.render(
+    <SongSelectionEditor setlistId="list" section="worship" title="Grace" matches={[]}
+      onBack={vi.fn()} onSave={save} />,
+  );
+  await ui.screen.findByText("Section suggestion · Maria");
+  ui.fireEvent.click(ui.screen.getByRole("button", { name: "Save song" }));
+  await ui.waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({
+    title: "Grace", leader: { source: "suggested", memberId: null },
+  })));
+});
