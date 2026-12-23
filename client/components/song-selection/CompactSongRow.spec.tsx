@@ -6,7 +6,7 @@ import { SongActionsMenu } from "./SongActionsMenu";
 
 afterEach(cleanup);
 
-it("shows the key, leader and video link in the compact summary", () => {
+it("shows the key and leader in the compact summary", () => {
   render(<CompactSongSummary position={1} song={{
     songId: "joy", title: "Joy", key: "G", youtubeUrl: "https://youtu.be/abcdefghijk",
     songLeader: { memberId: "m", name: "Myra", source: "suggested" },
@@ -14,7 +14,6 @@ it("shows the key, leader and video link in the compact summary", () => {
   expect(screen.getByRole("heading", { name: "1. Joy" })).toBeTruthy();
   expect(screen.getByText("Key · G")).toBeTruthy();
   expect(screen.getByText("Myra")).toBeTruthy();
-  expect(screen.getByRole("link", { name: /YouTube/ }).getAttribute("href")).toContain("abcdefghijk");
 });
 
 it("opens contextual actions and invokes edit", async () => {

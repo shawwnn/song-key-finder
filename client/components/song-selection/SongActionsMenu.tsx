@@ -4,18 +4,20 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function SongActionsMenu({ title, onEdit, onRemove, onHistory, canRemove }: {
+export function SongActionsMenu({ title, onEdit, onRemove, onHistory, canRemove, labeled = false }: {
   title: string;
   onEdit: () => void;
   onRemove: () => void;
   onHistory?: () => void;
   canRemove: boolean;
+  labeled?: boolean;
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" aria-label={`Actions for ${title}`}>
+        <Button type="button" variant="ghost" size={labeled ? "sm" : "icon"} aria-label={`Actions for ${title}`}>
           <Ellipsis className="size-5" aria-hidden="true" />
+          {labeled && "Actions"}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
