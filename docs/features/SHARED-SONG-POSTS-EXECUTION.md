@@ -26,3 +26,17 @@ The policies depend on the posts table. The duplicate index and history trigger 
 Typecheck and diff checks passed. All four migrations ran in isolated PostgreSQL 17 with simulated auth.
 The smoke test checked signed-in reads, rejected cross-owner updates and an audit entry.
 Hosted Supabase policies and migration rollout remain unverified.
+
+## Group 2 progress
+
+- 4a273b9 defines validated post input.
+- a75cb9c publishes or restores a matching post.
+- 9f9d33b resolves YouTube metadata before publication.
+- 3eba993 provides publication feedback and naming.
+- e6f7608 connects the existing single-analysis screen.
+- c799b0a requests consent after guest sign-in.
+
+The screen uses the metadata hook and publication repository. Guest consent precedes publication.
+Typecheck and focused Analyze tests passed. Queue completion is not wired yet because the baseline
+has a queue repository but no registered queue routes or processor. Group 2 remains incomplete.
+No hosted migration or push has occurred.
