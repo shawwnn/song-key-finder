@@ -1,6 +1,6 @@
 # Queue storage and execution decision
 
-Status — Proposed. Owner approval is pending before storage and processor implementation.
+Status — Approved. The owner accepted Supabase storage and Express processing with pauses during Render sleep.
 
 ## Recommended approach
 
@@ -43,6 +43,5 @@ approval and monitoring. Neither removes the need for atomic claims and recovery
 
 ## Decision needed
 
-Approve the recommended approach with possible pauses while Render sleeps, or
-choose an always running deployment and approve its cost and infrastructure.
-Confirm the actual hosting plan and available database permissions before rollout.
+The owner approved the recommended approach. Confirm the actual hosting plan and
+available database permissions before rollout.
