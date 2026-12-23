@@ -17,7 +17,9 @@ type Props = {
   disabled: boolean;
   onTitle: (choice: ReviewTitleChoice) => void;
   onComplete: () => void;
-  renderDetails: (locked: boolean, openRequest: number, details: RefObject<HTMLDetailsElement>) => ReactNode;
+  renderDetails: (
+    locked: boolean, openRequest: number, details: RefObject<HTMLDetailsElement>, analyze: ReactNode,
+  ) => ReactNode;
 };
 
 export function SetlistQueueStatus(props: Props) {
@@ -47,18 +49,19 @@ export function SetlistQueueStatus(props: Props) {
         if (details.current) details.current.open = true;
         setOpenRequest((n) => n + 1);
       }} />}
-    {item && url && !entry &&
-      <Button size="sm" variant="outline" disabled={submitting}
-      onClick={() => void submit()}>
-      {submitting ? "Adding…" : error || entry?.status === "failed" ? "Try again" : "Analyze"}
-    </Button>}
+    {error && !entry && <Button size="sm" variant="outline" disabled={submitting || props.disabled}
+      onClick={() => void submit()}>{submitting ? "Adding…" : "Try again"}</Button>}
     {item && comparison?.entry.status === "complete" && (differences?.title || differences?.key) &&
       <Button ref={reviewButton} type="button" size="sm" variant="outline" disabled={props.disabled}
         onClick={() => setReview(comparison)}>Review suggestions</Button>}
     {item && review && <SetlistReviewDialog item={item} initial={review} returnFocus={reviewButton}
       onClose={() => setReview(null)} onTitle={props.onTitle}
       onApplied={() => { refresh(); onComplete(); }} />}
-    {props.renderDetails(entry?.status === "processing", openRequest, details)}
+    {props.renderDetails(entry?.status === "processing", openRequest, details,
+      item && url && !entry && !error ? <Button type="button" size="sm" variant="outline"
+        disabled={submitting || props.disabled} onClick={() => void submit()}>
+        {submitting ? "Adding…" : "Analyze link"}
+      </Button> : null)}
     {entry?.status === "processing" && <small className="text-muted-foreground">Link locked during analysis.</small>}
   </div>;
 }
