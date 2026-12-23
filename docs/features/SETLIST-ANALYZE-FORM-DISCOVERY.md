@@ -2,7 +2,7 @@
 
 Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERROR-HANDLING-DISCOVERY.md).
 
-Status — Discovery. Decisions through Q26 are approved. Comparison and concurrent edits remain open.
+Status — Discovery. Q27 and Q29 are approved. Q28 adds a title formatting requirement.
 
 ## Goal
 
@@ -95,16 +95,27 @@ text. An HTTP status alone does not establish whether a video is private, blocke
 26. Show available alternative key estimates as options alongside the entered and primary key.
     Label all estimates clearly.
 
+## Review and title decisions
+
+27. Treat enharmonic keys such as C# major and Db major as equivalent for conflict detection.
+    Preserve the entered spelling.
+28. The owner requests title case for manually typed and Smart Fill titles in the backend,
+    with major words capitalized and ordinary prepositions in lowercase. Exact rules and scope
+    need confirmation. Compare titles without case or excess whitespace and preserve meaningful
+    words such as Live or Acoustic.
+29. If another editor changes the slot during review, refresh the comparison and explain the
+    change before applying. Discard results for a changed link and compare the new link normally.
+
 ## Decisions for the next round
 
-27. **Equivalent keys** — Treat enharmonic keys such as C# major and Db major as equivalent
-    when deciding whether to show a conflict? Recommend yes, while preserving entered spelling.
-28. **Title comparison** — Ignore leading and trailing whitespace and letter case when comparing
-    titles, while showing the full YouTube title in review? Recommend yes. Do not silently strip
-    words such as Live or Acoustic.
-29. **Concurrent edits** — If another editor changes the slot while review is open, refresh the
-    comparison before applying and explain the change? Recommend yes, preserving the latest values.
-    Discard a result for a changed link and use the normal comparison flow for the new link.
+30. **Title scope** — Apply formatting to new or edited setlist titles only, or also personal
+    saved-song titles? Recommend starting with setlist titles and leaving existing catalog titles
+    unchanged unless explicitly edited.
+31. **Title rules** — Capitalize the first and last words and major words. Lowercase common
+    articles, conjunctions and prepositions in between. Preserve known proper names and acronyms.
+    Recommend this rule, with an override for names whose spelling cannot be inferred.
+32. **Preview** — Show the formatted title before saving and allow an explicit spelling override?
+    Recommend yes. The backend should enforce the agreed formatting rules and exceptions.
 
 ## Verification to plan after decisions
 
