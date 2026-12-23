@@ -52,6 +52,15 @@ export class QueueRepository {
     return (data?.[0] as QueueRecord | undefined) ?? null;
   }
 
+  async storeMetadata(entry: QueueRecord, metadata: SetlistSourceMetadata | null): Promise<boolean> {
+    if (!entry.lease_token) throw new QueueStorageUnavailable();
+    const { data, error } = await this.db.rpc("store_setlist_analysis_metadata", {
+      p_id: entry.id, p_lease: entry.lease_token, p_metadata: metadata,
+    });
+    if (error) throw new QueueStorageUnavailable();
+    return data === true;
+  }
+
   async update(entry: QueueRecord, change: QueueUpdate): Promise<boolean> {
     if (!entry.lease_token) throw new QueueStorageUnavailable();
     const { data, error } = await this.db.rpc("update_analysis_claim", {
