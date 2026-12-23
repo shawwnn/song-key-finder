@@ -2,7 +2,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useSetlistAnalysis } from "@/analysis/use-setlist-analysis";
 import { QueueStatusIcon } from "@/components/analysis/QueueStatusIcon";
 import { Button } from "@/components/ui/button";
-import { SetlistLinkEditor } from "./SetlistLinkEditor";
 
 type Props = {
   item?: string;
@@ -10,14 +9,12 @@ type Props = {
   hasKey: boolean;
   estimated?: boolean;
   automatic: boolean;
-  onSave: (url: string) => Promise<void>;
   onComplete: () => void;
-  renderLink?: (locked: boolean) => ReactNode;
-  renderDetails?: (locked: boolean) => ReactNode;
+  renderDetails: (locked: boolean) => ReactNode;
 };
 
 export function SetlistQueueStatus(props: Props) {
-  const { item, url, hasKey, estimated, automatic, onSave, onComplete } = props;
+  const { item, url, hasKey, estimated, automatic, onComplete } = props;
   const { entry, error, submitting, submit } = useSetlistAnalysis(item, url, automatic);
   const complete = useRef(onComplete);
   complete.current = onComplete;
@@ -39,9 +36,7 @@ export function SetlistQueueStatus(props: Props) {
       onClick={() => void submit()}>
       {submitting ? "Adding…" : error || entry?.status === "failed" ? "Try again" : "Analyze"}
     </Button>}
-    {props.renderDetails ? props.renderDetails(entry?.status === "processing") : props.renderLink
-      ? props.renderLink(entry?.status === "processing")
-      : item && entry?.status !== "processing" && <SetlistLinkEditor url={url} onSave={onSave} />}
+    {props.renderDetails(entry?.status === "processing")}
     {entry?.status === "processing" && <small className="text-muted-foreground">Link locked during analysis.</small>}
   </div>;
 }

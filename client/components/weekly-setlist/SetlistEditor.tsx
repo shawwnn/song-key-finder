@@ -276,6 +276,10 @@ function SectionCard({
               editable={!busy} onSaved={onSaved}
               onLinkSaved={(url) => setRequested((old) => ({ ...old, [position]: url }))} />
             {song && (
+              <SetlistQueueStatus item={queue?.enabled ? song.slotId : undefined} url={song.youtubeUrl}
+                hasKey={Boolean(song.key)} estimated={song.keyIsEstimated}
+                automatic={Boolean(queue?.enabled && song.youtubeUrl && requested[position] === song.youtubeUrl)}
+                onComplete={onSaved} renderDetails={(locked) => (
               <details className="mt-1">
                 <summary className="cursor-pointer text-xs text-muted-foreground">Additional details</summary>
                 <div className="mt-3 space-y-3">
@@ -301,14 +305,10 @@ function SectionCard({
                     })
                   }
                 />
-                {queue?.enabled && song.slotId ? (
-                  <SetlistQueueStatus item={song.slotId} url={song.youtubeUrl}
-                    hasKey={Boolean(song.key)} estimated={song.keyIsEstimated}
-                    automatic={Boolean(song.youtubeUrl && requested[position] === song.youtubeUrl)}
-                    onComplete={onSaved} onSave={async () => {}} renderLink={renderLink} />
-                ) : renderLink(false)}
+                {renderLink(locked)}
                 </div>
               </details>
+                )} />
             )}
           </div>
         );
