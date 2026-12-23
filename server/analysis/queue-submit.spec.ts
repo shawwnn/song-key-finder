@@ -6,6 +6,14 @@ import type { QueueRecord } from "./queue-repository";
 const entry = { id: "entry", url: "https://youtu.be/dQw4w9WgXcQ", attempts: 1 } as QueueRecord;
 
 describe("queue submission", () => {
+  it("does not submit a changed or invalid setlist link", async () => {
+    const repository = { update: vi.fn() };
+    const provider = { submitUrl: vi.fn() };
+    await submitQueueClaim({ ...entry, url: "" }, repository as never, provider as never);
+    expect(provider.submitUrl).not.toHaveBeenCalled();
+    expect(repository.update).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: "failed" }));
+  });
+
   it("stores the provider job before polling", async () => {
     const repository = { update: vi.fn() };
     const provider = { submitUrl: vi.fn().mockResolvedValue({ providerJobId: "private" }) };

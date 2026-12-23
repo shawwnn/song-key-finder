@@ -1,3 +1,4 @@
+import { queueVideoId } from "../../shared/analysis-queue-request";
 import { MagicChordsError } from "../providers/magic-chords";
 import type { AnalysisProvider } from "../providers/types";
 import type { QueueRecord, QueueRepository, QueueUpdate } from "./queue-repository";
@@ -23,6 +24,12 @@ export async function submitQueueClaim(
   repository: Pick<QueueRepository, "update">,
   provider: AnalysisProvider,
 ): Promise<void> {
+  if (!queueVideoId(entry.url)) {
+    await repository.update(entry, {
+      status: "failed", error: { code: "INVALID_SOURCE", message: "The song link or key changed." },
+    });
+    return;
+  }
   let jobId: string;
   try {
     jobId = (await provider.submitUrl(entry.url)).providerJobId;
