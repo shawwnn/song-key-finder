@@ -2,7 +2,7 @@ import type { QueueFailureCode } from "../../shared/analysis-queue-errors";
 import { MagicChordsError } from "../providers/magic-chords";
 import { QueueStorageUnavailable } from "./queue-database";
 
-type Stage = "prune" | "claim" | "submit" | "poll" | "route";
+type Stage = "prune" | "claim" | "submit" | "poll" | "route" | "metadata";
 type Entry = { id: string; created_at: string };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

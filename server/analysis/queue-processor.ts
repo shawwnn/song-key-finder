@@ -1,5 +1,6 @@
 import type { AnalysisProvider } from "../providers/types";
 import { logQueueDiagnostic, logQueueError } from "./queue-diagnostics";
+import { captureQueueMetadata } from "./queue-metadata";
 import { pollQueueClaim } from "./queue-poll";
 import { submitQueueClaim } from "./queue-submit";
 import type { QueueRecord, QueueRepository } from "./queue-repository";
@@ -11,7 +12,7 @@ export class QueueProcessor {
   private lastPrunedAt = 0;
   private lastSampleAt = 0;
   constructor(
-    private readonly repository: Pick<QueueRepository, "claim" | "update" | "prune">,
+    private readonly repository: Pick<QueueRepository, "claim" | "update" | "prune" | "storeMetadata">,
     private readonly provider: AnalysisProvider,
   ) {}
   start(): void {
@@ -47,6 +48,7 @@ export class QueueProcessor {
       }
       if (entry?.provider_job_id) {
         stage = "poll";
+        await captureQueueMetadata(entry, this.repository);
         await pollQueueClaim(entry, this.repository, this.provider);
       } else if (entry) {
         stage = "submit";
