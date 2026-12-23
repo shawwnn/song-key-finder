@@ -1,3 +1,4 @@
+import { sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler, Response } from "express";
 import { z } from "zod";
 import { queueRequestSchema } from "../../shared/analysis-queue-request";
@@ -38,7 +39,7 @@ export function setlistQueueHandler(
         return fail(res, forbidden ? 403 : 409, forbidden ? "AUTH_FORBIDDEN" : "INVALID_SOURCE",
           "Setlist access or song changed.");
       }
-      fail(res, 503, "PROVIDER_UNAVAILABLE", "Analysis is unavailable right now.");
+      sendQueueRouteError(res, error);
     }
   };
 }

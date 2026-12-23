@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { QueueStorageUnavailable } from "../analysis/queue-database";
 import { queueSubmitHandler } from "./analysis-queue-submit";
 
 vi.mock("../auth/verify-user", () => ({
@@ -47,4 +48,17 @@ describe("queue submission route", () => {
     expect(res.json).toHaveBeenCalledWith({ entryId: "entry", guestToken: expect.any(String) });
     expect(kick).toHaveBeenCalledOnce();
   });
+});
+
+it.each([
+  [new QueueStorageUnavailable(), 503, "STORAGE_UNAVAILABLE"],
+  [new Error("secret"), 500, "APPLICATION_ERROR"],
+])("reports safe admission failures", async (error, status, code) => {
+  const res = response();
+  const repository = { enqueue: vi.fn().mockRejectedValue(error) };
+  await queueSubmitHandler(repository as never, { kick: vi.fn() } as never)(
+    { body: { url: "https://youtu.be/dQw4w9WgXcQ" }, header: () => undefined } as never, res as never, vi.fn(),
+  );
+  expect(res.status).toHaveBeenCalledWith(status);
+  expect(res.json).toHaveBeenCalledWith({ error: expect.objectContaining({ code }) });
 });

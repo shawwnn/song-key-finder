@@ -1,3 +1,4 @@
+import { sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler } from "express";
 import { verifyRequestUser } from "../auth/verify-user";
 import { hashGuestToken } from "../analysis/queue-owner";
@@ -17,8 +18,8 @@ export function queueTransferHandler(repository: Pick<QueueRepository, "transfer
         return;
       }
       res.json({ transferred: await repository.transferGuest(hash, auth.user.id) });
-    } catch {
-      res.status(503).json({ error: { code: "PROVIDER_UNAVAILABLE", message: "Transfer is unavailable." } });
+    } catch (error) {
+      sendQueueRouteError(res, error);
     }
   };
 }

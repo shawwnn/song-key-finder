@@ -1,3 +1,4 @@
+import { sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler } from "express";
 import { queueRequestSchema } from "../../shared/analysis-queue-request";
 import { resolveQueueOwner } from "../analysis/queue-owner";
@@ -32,8 +33,8 @@ export function queueSubmitHandler(
       }
       processor.kick();
       res.status(202).json({ entryId, guestToken: access.guestToken });
-    } catch {
-      res.status(503).json({ error: { code: "PROVIDER_UNAVAILABLE", message: "Analysis is unavailable right now." } });
+    } catch (error) {
+      sendQueueRouteError(res, error);
     }
   };
 }

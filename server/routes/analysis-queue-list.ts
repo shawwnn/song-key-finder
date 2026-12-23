@@ -1,3 +1,4 @@
+import { sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler } from "express";
 import { ANALYSIS_QUEUE_CAPACITY, type QueueActivityResponse } from "../../shared/analysis-queue-response";
 import { resolveQueueOwner } from "../analysis/queue-owner";
@@ -25,8 +26,8 @@ export function queueListHandler(repository: Pick<QueueRepository, "list" | "occ
         nextOffset: page.nextOffset,
       };
       res.json(response);
-    } catch {
-      res.status(503).json({ error: { code: "PROVIDER_UNAVAILABLE", message: "Queue access is unavailable." } });
+    } catch (error) {
+      sendQueueRouteError(res, error);
     }
   };
 }
