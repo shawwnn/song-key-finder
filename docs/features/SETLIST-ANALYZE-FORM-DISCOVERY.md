@@ -2,7 +2,7 @@
 
 Related work is tracked in [Queue error handling discovery](./YOUTUBE-QUEUE-ERROR-HANDLING-DISCOVERY.md).
 
-Status — Discovery. Decisions through Q24 are approved. Review application details remain open.
+Status — Discovery. Decisions through Q26 are approved. Comparison and concurrent edits remain open.
 
 ## Goal
 
@@ -88,13 +88,23 @@ text. An HTTP status alone does not establish whether a video is private, blocke
 18. **Unknown reason** — If the provider gives no reliable reason, say it could not explain why
     the video is unsupported and offer Edit link? Recommend yes. Avoid guessing a cause.
 
+## Approved review application
+
+25. Keep selections in a draft until Apply choices. Cancel preserves saved values. Recheck
+    the current slot when applying.
+26. Show available alternative key estimates as options alongside the entered and primary key.
+    Label all estimates clearly.
+
 ## Decisions for the next round
 
-25. **Apply review** — Should selections remain a draft until the editor presses Apply choices?
-    Recommend yes. Cancel preserves the saved values, and applying rechecks the current slot.
-26. **Alternative keys** — If the provider returns alternative estimates, should the modal show
-    them as selectable options alongside the entered and primary estimated keys? Recommend yes,
-    clearly labeling all estimates.
+27. **Equivalent keys** — Treat enharmonic keys such as C# major and Db major as equivalent
+    when deciding whether to show a conflict? Recommend yes, while preserving entered spelling.
+28. **Title comparison** — Ignore leading and trailing whitespace and letter case when comparing
+    titles, while showing the full YouTube title in review? Recommend yes. Do not silently strip
+    words such as Live or Acoustic.
+29. **Concurrent edits** — If another editor changes the slot while review is open, refresh the
+    comparison before applying and explain the change? Recommend yes, preserving the latest values.
+    Discard a result for a changed link and use the normal comparison flow for the new link.
 
 ## Verification to plan after decisions
 
