@@ -8,10 +8,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { SharedSongWarning } from "./SharedSongWarning";
 
-export function SharedSongRemove({ setlistId, song, onSaved }: {
+export function SharedSongRemove({ setlistId, song, onSaved, requestedOpen, onOpenChange }: {
   setlistId: string; song: SetlistSong; onSaved: () => void;
+  requestedOpen?: boolean; onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = requestedOpen ?? localOpen;
+  const setOpen = onOpenChange ?? setLocalOpen;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const mutation = useSharedSongMutation(setlistId, onSaved);
@@ -29,9 +32,11 @@ export function SharedSongRemove({ setlistId, song, onSaved }: {
     }
   }
   return <>
-    <Button type="button" variant="ghost" disabled={!song.slotId || busy} onClick={() => setOpen(true)}>
-      Remove song
-    </Button>
+    {!onOpenChange && (
+      <Button type="button" variant="ghost" disabled={!song.slotId || busy} onClick={() => setOpen(true)}>
+        Remove song
+      </Button>
+    )}
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
