@@ -18,7 +18,7 @@ export function SongVideoThumbnail({
     "relative block overflow-hidden rounded-lg border border-border bg-muted";
   if (!videoId || failedId === videoId)
     return <SongThumbnailFallback videoId={videoId} title={title} featured={featured} />;
-  const sizing = featured ? "max-h-48" : "sm:w-40";
+  const sizing = featured ? "" : "sm:w-40";
   return (
     <a
       className={`${frame} aspect-video w-full shrink-0 focus-visible:ring-2 focus-visible:ring-ring ${sizing}`}

@@ -19,7 +19,7 @@ export function SongThumbnailFallback({
   );
   const className = [
     "flex aspect-video shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-muted",
-    featured ? "max-h-48 w-full" : "w-24 sm:w-40",
+    featured ? "w-full" : "w-24 sm:w-40",
     "text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring",
   ].join(" ");
   return videoId ? (
