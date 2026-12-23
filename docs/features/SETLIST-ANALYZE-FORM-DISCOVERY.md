@@ -1,6 +1,6 @@
 # Setlist Analyze form discovery
 
-Status — Discovery. The decisions below are open. No interface changes are approved by this record.
+Status — Discovery. The first round is approved. Implementation planning awaits the remaining decisions.
 
 ## Goal
 
@@ -17,17 +17,21 @@ the shared song identity and the service's own key. Keep the existing queue beha
   authorized editors adding a link without a key. Manual keys are protected, and links lock
   during processing. Results are checked against the current slot and permissions.
 
-## Decisions for this round
+## Approved decisions
 
-1. **Editor placement** — Reuse the existing Add/Edit Song flow or introduce a separate
-   expandable editor in each slot? Recommend reusing Add/Edit Song and keeping status in the slot.
-2. **Smart Fill** — Should metadata fill the unsaved draft, with confirmation before replacing
-   typed values? Recommend this, preserving a selected Catalog Song's title and requiring the
-   normal song selection and save flow for shared changes.
-3. **When analysis starts** — Should automatic analysis begin after saving the slot, or should
-   the editor also offer a preview before saving? Recommend saving first for automatic analysis,
-   using the existing permission and stale-result checks. A draft preview would need a separate
-   decision about ownership and applying the result.
+1. Reuse the existing Add/Edit Song flow and keep status in the slot.
+2. Smart Fill populates the unsaved draft and asks before replacing typed values. Preserve
+   existing Catalog Songs and use the normal selection and save flow for shared changes.
+3. Save the slot first, then automatically analyze if its key is empty. No draft preview is planned.
+
+## Decisions for the next round
+
+4. **New song matching** — When Smart Fill supplies a title, should it search the catalog and
+   show matches before creating a song? Recommend yes, with an explicit choice to create new.
+5. **Changed recording** — When a saved link changes, should an estimated key be cleared and
+   analyzed again? Recommend yes, while preserving a manually entered Service Key.
+6. **Artist metadata** — YouTube may return a channel name. Should it be an editable artist
+   suggestion? Recommend yes, with a note that it comes from the channel.
 
 ## Verification to plan after decisions
 
