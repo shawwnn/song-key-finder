@@ -1,0 +1,20 @@
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { usePublishAnalysis } from "@/lib/use-publish-analysis";
+import type { AnalysisSongToSave } from "./SaveAnalysisResult";
+import { NameAnalysisDialog } from "./NameAnalysisDialog";
+export function PublishAnalysis({ userId, song }: { userId: string; song: AnalysisSongToSave }) {
+  const { state, publish, retry } = usePublishAnalysis(userId, song);
+  if (state.status === "loading") return <p role="status">Saving to Songs…</p>;
+  if (state.status === "error") return <div role="alert">
+    <p>Could not save to Songs.</p><Button onClick={retry}>Retry</Button>
+  </div>;
+  if (state.status === "name") return <NameAnalysisDialog onPublish={publish} />;
+  if (state.status === "deleted") return <NameAnalysisDialog onPublish={publish} restore />;
+  return <div role="status" className="space-y-3">
+    <p>{state.status === "existing" ? "Already in Songs" : "Analysis saved to Songs"}</p>
+    {"id" in state && <Button asChild variant="secondary">
+      <Link to={`/saved-songs?post=${state.id}`}>View post</Link>
+    </Button>}
+  </div>;
+}
