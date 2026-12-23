@@ -22,3 +22,14 @@ it("shows actual values and keeps title and key choices independent", () => {
   fireEvent.click(screen.getByLabelText(/Alternative estimate · E Minor/));
   expect(onKey).toHaveBeenCalledWith("E Minor");
 });
+
+it("keeps key choices available when YouTube title lookup fails", () => {
+  const comparison = {
+    current: { title: "Old Song", key: "D" }, metadata: null, metadataStatus: "unavailable",
+    entry: { status: "complete", key: { tonic: "C", mode: "Major" } },
+  } as SetlistComparison;
+  render(<SetlistReviewChoices comparison={comparison} useTitle={false} keyChoice={null}
+    onTitle={vi.fn()} onKey={vi.fn()} />);
+  expect(screen.getByText(/YouTube title unavailable/)).toBeTruthy();
+  expect(screen.getByLabelText(/Detected key · C Major/)).toBeTruthy();
+});
