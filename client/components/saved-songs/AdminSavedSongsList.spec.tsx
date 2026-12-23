@@ -94,4 +94,17 @@ describe("AdminSavedSongsList", () => {
       ),
     );
   });
+
+  it("sends the admin's explicit spelling choice", async () => {
+    repositoryMocks.listAdminSavedSongs.mockResolvedValue([song]);
+    repositoryMocks.updateSavedSongAsAdmin.mockResolvedValue(song);
+    renderList();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "i LOVE grace" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Keep my spelling" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save admin edit" }));
+    await waitFor(() => expect(repositoryMocks.updateSavedSongAsAdmin).toHaveBeenCalledWith(
+      song.id, expect.objectContaining({ songTitle: "i LOVE grace", titleSpellingOverride: true }), expect.any(String),
+    ));
+  });
 });
