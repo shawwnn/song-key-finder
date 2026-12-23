@@ -1,6 +1,6 @@
 # Setlist Analyze form discovery
 
-Status — Discovery. The first round is approved. The second round needs clarification on conflicts.
+Status — Discovery. Decisions through Q9 are approved. Review timing and result access remain open.
 
 ## Goal
 
@@ -36,17 +36,24 @@ the shared song identity and the service's own key. Keep the existing queue beha
 6. **Artist metadata** — Preserve the existing ability to fetch the YouTube author as an
    editable artist suggestion. The author may be a channel name.
 
+## Approved conflict review decisions
+
+7. After a saved link changes, analyze for comparison even when a key exists. Preserve the
+   entered key until the editor chooses. This extends the current empty-key queue behavior.
+8. Show actual entered and detected values in the modal. Allow independent title and key
+   choices for differing fields. Hide the modal when values agree and preserve inputs on dismiss.
+9. If the suggested title differs from a selected Catalog Song, accepting it opens the existing
+   picker for review. Renaming a shared Catalog Song remains a separate explicit action.
+
 ## Decisions for the next round
 
-7. **Comparison trigger** — After a saved link changes, should analysis run for comparison even
-   when a key is already entered? Recommend yes, keeping the entered key until the editor chooses.
-   This extends the current queue behavior and needs permission and stale-result checks.
-8. **Review choices** — Should the modal show entered and detected values for each differing
-   field, allowing independent choices for title and key? Recommend yes. Hide it when values
-   agree and keep the entered values if the editor dismisses it.
-9. **Shared title** — If a suggested title differs from the selected Catalog Song, should accepting
-   it open the existing picker with that title for review? Recommend yes. Renaming the shared
-   Catalog Song should remain a separate explicit action.
+10. **New slots** — Should saving a new slot with both a link and a typed key also run a
+    comparison? Recommend yes, preserving the typed key until review.
+11. **Title lookup** — Should saving a link fetch YouTube metadata automatically for
+    comparison even if Smart Fill was not pressed? Recommend yes, and show its source in review.
+12. **Review availability** — If the editor leaves before analysis finishes, should authorized
+    editors find the pending comparison in the slot for the existing 24-hour result window?
+    Recommend yes, with a fresh comparison available after expiry.
 
 ## Verification to plan after decisions
 
