@@ -7,11 +7,13 @@ export function SongLeaderSelect({
   section,
   choice,
   onChange,
+  collapsed = false,
 }: {
   setlistId: string;
   section: SongSection;
   choice: SongLeaderChoice;
   onChange: (choice: SongLeaderChoice) => void;
+  collapsed?: boolean;
 }) {
   const { options, loading, error } = useSongLeaderOptions(setlistId);
   const suggested = options.find((option) =>
@@ -19,7 +21,7 @@ export function SongLeaderSelect({
   );
   const value =
     choice.source === "suggested" ? "suggested" : (choice.memberId ?? "none");
-  return (
+  const selector = (
     <label className="block space-y-1 text-sm">
       <span className="font-semibold">Song Leader (optional)</span>
       <select
@@ -45,5 +47,17 @@ export function SongLeaderSelect({
 
       {error && <span role="alert">{error}</span>}
     </label>
+  );
+  if (!collapsed) return selector;
+  const name = choice.source === "suggested"
+    ? suggested?.display_name
+    : options.find((option) => option.member_id === choice.memberId)?.display_name;
+  return (
+    <details className="rounded-lg border p-3">
+      <summary className="cursor-pointer text-sm">
+        Song Leader · <strong>{loading ? "Loading…" : name ?? "Not assigned"}</strong> · Change
+      </summary>
+      <div className="mt-3">{selector}</div>
+    </details>
   );
 }

@@ -55,6 +55,7 @@ export function SongSelectionEditor({
             section={section}
             choice={leader}
             onChange={setLeader}
+            collapsed
           />
         )}
         <div className="flex flex-wrap gap-2">

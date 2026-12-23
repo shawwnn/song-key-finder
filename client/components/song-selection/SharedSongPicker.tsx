@@ -24,7 +24,9 @@ export function SharedSongPicker({ setlistId, section, position, song, onSaved, 
   return (
     <div className="space-y-3">
       <SongPicker setlistId={setlistId} section={song ? undefined : section} onSave={save} />
-      {song && <Button type="button" variant="ghost" onClick={onClose}>Cancel song edit</Button>}
+      <Button type="button" variant="ghost" onClick={onClose}>
+        {song ? "Cancel song edit" : "Cancel adding song"}
+      </Button>
       <SharedSongWarning {...mutation} />
     </div>
   );
