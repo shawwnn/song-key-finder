@@ -91,6 +91,7 @@ export function createServer(
     app.post("/api/analysis-queue/transfer", queue.rateLimit, queue.transfer);
     app.get("/api/analysis-queue/setlist/:item", queue.setlist);
     app.post("/api/analysis-queue/setlist/:item", queue.rateLimit, queue.setlist);
+    app.post("/api/analysis-queue/setlist/:item/apply", queue.rateLimit, queue.applyComparison);
     app.locals.analysisQueueProcessor = queue.processor;
     queue.processor.start();
   }
