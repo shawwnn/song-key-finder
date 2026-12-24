@@ -4,6 +4,7 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if old.actor_id is not null and new.actor_id is null then
     new.anonymized_at := now();
+    new.detail := '{}';
   end if;
   return new;
 end;
