@@ -61,7 +61,8 @@ export function SongSelectionEditor({
             url={editor.fields.url} title={title} artist={editor.fields.artist}
             onApply={(suggested, artist) => {
               const fields = { ...editor.fields, artist: artist || editor.fields.artist };
-              if (formatSongTitle(suggested).toLowerCase() !== formatSongTitle(title).toLowerCase()) {
+              if (suggested && formatSongTitle(suggested).toLowerCase() !==
+                formatSongTitle(title).toLowerCase()) {
                 onSuggestedTitle(suggested, fields);
               } else if (artist) {
                 editor.change("artist", artist);
