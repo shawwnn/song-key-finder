@@ -14,7 +14,7 @@ export async function findPostMatch(poster: string, input: SongPostInput) {
   return data;
 }
 
-export async function publishSongPost(poster: string, raw: unknown, confirmed = false) {
+export async function publishSongPost(poster: string, posterName: string, raw: unknown, confirmed = false) {
   if (!supabase) throw new Error("Songs is unavailable.");
   const input = songPostInputSchema.parse(raw);
   const match = await findPostMatch(poster, input);
@@ -26,7 +26,7 @@ export async function publishSongPost(poster: string, raw: unknown, confirmed = 
   }
   if (match) return { kind: match.deleted_at ? "deleted" as const : "existing" as const, post: match };
   const { data, error } = await supabase.from("song_posts").insert({
-    poster_id: poster, title: input.songTitle, artist: input.artist,
+    poster_id: poster, poster_name: posterName, title: input.songTitle, artist: input.artist,
     source_url: input.sourceUrl, video_id: input.videoId, key_tonic: input.keyTonic,
     mode: input.mode, detected_key: input.keyTonic, detected_mode: input.mode,
   }).select(POST_COLUMNS).single();

@@ -1,7 +1,7 @@
 import type { SongPost } from "./song-post";
 import { supabase } from "./supabase";
 
-const columns = "id,poster_id,song_id,title,artist,source_url,key_tonic,mode,created_at,deleted_at";
+const columns = "id,poster_id,poster_name,song_id,title,artist,source_url,key_tonic,mode,created_at,deleted_at";
 
 export async function listSongPosts(): Promise<SongPost[]> {
   if (!supabase) throw new Error("Songs is unavailable.");
@@ -9,7 +9,7 @@ export async function listSongPosts(): Promise<SongPost[]> {
     .is("deleted_at", null).order("created_at", { ascending: false });
   if (error) throw new Error("Could not load Songs.");
   return (data ?? []).map((row) => ({
-    id: row.id, posterId: row.poster_id, songId: row.song_id,
+    id: row.id, posterId: row.poster_id, posterName: row.poster_name, songId: row.song_id,
     title: row.title, artist: row.artist, sourceUrl: row.source_url,
     keyTonic: row.key_tonic, mode: row.mode, createdAt: row.created_at,
     deletedAt: row.deleted_at,

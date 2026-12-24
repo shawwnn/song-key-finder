@@ -12,6 +12,7 @@ export type SongPostInput = z.output<typeof songPostInputSchema>;
 export interface SongPost {
   id: string;
   posterId: string;
+  posterName: string;
   songId: string | null;
   title: string;
   artist: string | null;

@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { usePublishAnalysis } from "@/lib/use-publish-analysis";
 import type { AnalysisSongToSave } from "./SaveAnalysisResult";
 import { NameAnalysisDialog } from "./NameAnalysisDialog";
-export function PublishAnalysis({ userId, song }: { userId: string; song: AnalysisSongToSave }) {
-  const { state, publish, retry } = usePublishAnalysis(userId, song);
+export function PublishAnalysis({ userId, posterName, song }: { userId: string; posterName: string; song: AnalysisSongToSave }) {
+  const { state, publish, retry } = usePublishAnalysis(userId, posterName, song);
   if (state.status === "loading") return <p role="status">Saving to Songs…</p>;
   if (state.status === "error") return <div role="alert">
     <p>Could not save to Songs.</p><Button onClick={retry}>Retry</Button>

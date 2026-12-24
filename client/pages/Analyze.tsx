@@ -446,7 +446,7 @@ export default function Analyze() {
           <p className="text-sm text-muted-foreground">{DETECTION_NOTE}</p>
           {resultSong && status === "signedIn" && user ? (
             <PublishAnalysis key={`${user.id}:${url}:${resultSong.keyTonic}:${resultSong.mode}`}
-              userId={user.id} song={resultSong} />
+              userId={user.id} posterName={user.user_metadata.full_name ?? "Community member"} song={resultSong} />
           ) : resultSong ? (
             <SaveAnalysisResult
               song={resultSong}

@@ -1,3 +1,4 @@
+import { posterDisplayName } from "@/lib/poster-name";
 import { useAuth } from "@/auth/AuthProvider";
 import { PublishAnalysis } from "./PublishAnalysis";
 import type { QueueEntry } from "@shared/analysis-queue";
@@ -24,7 +25,7 @@ export function QueueResultCard({ entry }: { entry: Extract<QueueEntry, { status
         </p>
       ) : null}
       {parsed.success && user ? (
-        <PublishAnalysis key={entry.id} userId={user.id} song={{
+        <PublishAnalysis key={entry.id} userId={user.id} posterName={posterDisplayName(user)} song={{
           keyTonic: parsed.data.keyTonic, mode: parsed.data.mode, sourceUrl: parsed.data.sourceUrl,
         }} />
       ) : parsed.success ? (
