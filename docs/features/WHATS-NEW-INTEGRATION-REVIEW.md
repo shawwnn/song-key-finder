@@ -34,11 +34,11 @@ The recommended approach adds workflow maintenance and a server route. Existing 
 and workflow usage need review before activation. It can be disabled by removing the workflow;
 published entries can remain readable while drafting is paused.
 
-## Decisions before implementation
+## Decisions before production rollout
 
-Approve the storage and ingestion approach, credential setup, and deployment check. Choose the
-initial deployment baseline so old changes are not announced. Define correction and unpublish
-behavior before implementing admin controls.
+The owner selected GitHub Actions for local implementation. Configure the credentials and apply
+the migrations before rollout. The workflow starts with records present in Git and never imports
+old commits. Admins can edit, unpublish, or republish an entry.
 
 ## References
 

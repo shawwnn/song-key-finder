@@ -1,6 +1,6 @@
 # What's New bulletin
 
-Status: Integration approach approved. Local implementation in progress.
+Status: Local implementation complete. Production setup and verification remain pending.
 
 ## Purpose
 
@@ -54,12 +54,11 @@ The first version needs no external AI service, notifications, scheduling, or se
 readiness setting. The admin checks whether a feature is actually available before approving.
 No historical backfill is planned.
 
-## Before implementation
+## Before production rollout
 
-Confirm the deployment-success trigger, how change descriptions are recorded and consumed
-without duplicates, and how drafts and published entries are stored and authorized. Review
-the necessary architecture and storage changes with the product owner before implementation.
-Decide the exact behavior for correcting or unpublishing an entry and retaining its history.
+Review the environment configuration and database migrations with the product owner.
+Admins can edit published wording or unpublish an entry. Unpublished entries can be published again.
+See the setup guide for credentials and deployment verification.
 No deployment or infrastructure changes are authorized by this plan.
 
 ## Implementation and commit rules
