@@ -23,12 +23,15 @@ export default function Songs() {
   const [sortBy, setSortBy] = useState("posted");
   const [descending, setDescending] = useState(true);
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
   useEffect(() => {
+    setLoading(true);
+    setError(false);
     void listSongPosts().then(async (items) => {
       setPosts(items);
       setUsage(await readVisibleSongUsage(items.flatMap((post) => post.songId ? [post.songId] : [])));
-    }).catch(() => setError(true));
+    }).catch(() => setError(true)).finally(() => setLoading(false));
   }, [reload]);
   const visible = useMemo(() => posts
     .filter((post) => tab === "all" || post.posterId === user?.id)
@@ -63,7 +66,21 @@ export default function Songs() {
       </button>
     </div>
     {error ? <p role="alert">Could not load Songs. Refresh to try again.</p> : null}
-    {visible.length ? visible.map((post) => <SongPostRow key={post.id} post={post} owner={post.posterId === user?.id} lastUsedOn={usage.get(post.songId ?? "")} userId={user?.id} onChanged={() => setReload((value) => value + 1)} />)
-      : <p className="text-sm text-muted-foreground">No songs found.</p>}
+    {visible.length ? (
+      visible.map((post) => (
+        <SongPostRow
+          key={post.id}
+          post={post}
+          owner={post.posterId === user?.id}
+          lastUsedOn={usage.get(post.songId ?? "")}
+          userId={user?.id}
+          onChanged={() => setReload((value) => value + 1)}
+        />
+      ))
+    ) : loading ? (
+      <p role="status">Loading songs…</p>
+    ) : !error ? (
+      <p className="text-sm text-muted-foreground">No songs found.</p>
+    ) : null}
   </main>;
 }
