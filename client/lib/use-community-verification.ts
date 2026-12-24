@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { readCommunityContext, readCommunitySummaries } from "./community-read";
 
-export function useCommunityVerification(ids: string[], userId?: string) {
+export function useCommunityVerification(ids: string[], userId?: string, revision = 0) {
   const context = useQuery({
     queryKey: ["community-verification", "context", userId],
     queryFn: readCommunityContext,
@@ -10,7 +10,7 @@ export function useCommunityVerification(ids: string[], userId?: string) {
     staleTime: 30_000,
   });
   const summaries = useQuery({
-    queryKey: ["community-verification", "summaries", userId, ids],
+    queryKey: ["community-verification", "summaries", userId, ids, revision],
     queryFn: () => readCommunitySummaries(ids),
     enabled: Boolean(userId && ids.length),
     retry: false,
