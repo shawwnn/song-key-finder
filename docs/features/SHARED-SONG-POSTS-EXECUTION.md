@@ -11,7 +11,7 @@ No pushes, hosted migrations or production deployment are included.
 | 1 Foundation | 1A plan, 1B posts schema, 1C policies, 1D deduplication | Existing catalog and auth |
 | 2 Publication | 2A metadata, 2B publish operation, 2C queue hook, 2D guest and retry | Group 1 |
 | 3 Songs UI | Complete. See Group 3 summary. | Groups 1 and 2 |
-| 4 Setlists | 4A association, 4B cutoff, 4C audit, 4D scoped recency | Group 1 and publication |
+| 4 Setlists | Complete. See Group 4 summary. | Group 1, publication and existing queue |
 | 5 Verification | 5A security, 5B integration, 5C responsive and accessibility, 5D build | Groups 1–4 |
 | 6 Release preparation | 6A rollback, 6B final review | Group 5 |
 
@@ -61,3 +61,15 @@ repository and metadata resolver. Naming and consent flows reuse those same publ
 Rows depend on the read model. Edits and deletes use owner-scoped repository writes and refresh the list.
 Last-used ordering uses only the viewer's teams. Existing saved songs remain private until their owner publishes.
 Typecheck passed during these subgroups. Full UI tests and accessibility review remain in Group 5.
+
+## Group 4 summary
+
+- The current-main queue implementation already connects eligible YouTube links to setlist items,
+  records estimated key provenance, and protects manually entered keys.
+- 0f76513 provides viewer-scoped usage dates for the Songs sort.
+- 2f1201b enforces the Sunday 11 p.m. Asia/Manila cutoff on planning writes.
+- 6ce15bd applies the same cutoff to automatic estimated-key writes.
+
+The queue integration comes from current origin/main. The cutoff helper is shared by direct planning
+writes and queue completion. After the cutoff, only designated admins can change a setlist, using the
+existing correction path. Migrations are local and need combined database verification before rollout.
