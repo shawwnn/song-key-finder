@@ -6,10 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-export function EditSongPostDialog({ post, userId, onSaved }: {
+export function EditSongPostDialog({ post, userId, onSaved, open: controlledOpen, onOpenChange, onCloseAutoFocus }: {
   post: SongPost; userId: string; onSaved: () => void;
+  open?: boolean; onOpenChange?: (open: boolean) => void; onCloseAutoFocus?: (event: Event) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  function setOpen(value: boolean) {
+    if (controlledOpen === undefined) setInternalOpen(value);
+    onOpenChange?.(value);
+  }
   const [error, setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,8 +29,8 @@ export function EditSongPostDialog({ post, userId, onSaved }: {
     } catch { setError("Could not save changes."); }
   }
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger asChild><Button size="sm" variant="outline">Edit</Button></DialogTrigger>
-    <DialogContent><DialogTitle>Edit song post</DialogTitle><form onSubmit={submit} className="space-y-3">
+    {controlledOpen === undefined && <DialogTrigger asChild><Button size="sm" variant="outline">Edit</Button></DialogTrigger>}
+    <DialogContent onCloseAutoFocus={onCloseAutoFocus}><DialogTitle>Edit song post</DialogTitle><form onSubmit={submit} className="space-y-3">
       <Input name="title" aria-label="Song title" defaultValue={post.title} required />
       <Input name="artist" aria-label="Artist" defaultValue={post.artist ?? ""} />
       <select name="key" aria-label="Key" defaultValue={post.keyTonic}>{KEY_TONICS.map((key) => <option key={key}>{key}</option>)}</select>
