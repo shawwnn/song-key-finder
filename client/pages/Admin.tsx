@@ -4,6 +4,7 @@ import { AdminServiceCreator } from "@/components/weekly-setlist/AdminServiceCre
 import { ServicePicker } from "@/components/weekly-setlist/ServicePicker";
 
 import { Card } from "@/components/ui/card";
+import { AdminBulletin } from "@/components/bulletin/AdminBulletin";
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
 import AdminSetlistTools from "@/components/weekly-setlist/AdminSetlistTools";
@@ -58,6 +59,7 @@ export default function Admin() {
         <p className="text-sm text-primary">Administration</p>
         <h1 className="font-display text-3xl font-semibold">Admin</h1>
       </div>
+      <AdminBulletin />
       <div className="grid gap-4 sm:grid-cols-2">
         {tools.map(([title, description, hash]) => (
           <Link key={title} to={`/admin${hash}`}>
