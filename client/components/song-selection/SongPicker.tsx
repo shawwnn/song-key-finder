@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { SelectionFields } from "./SongSelectionFields";
 import { SongSearchResults } from "./SongSearchResults";
 import { SongSelectionEditor } from "./SongSelectionEditor";
+import { SongSmartFill } from "./SongSmartFill";
 
 export function SongPicker({
   setlistId,
@@ -57,6 +58,24 @@ export function SongPicker({
     );
   return (
     <div className="space-y-3" data-setlist-draft="Song" data-original="">
+      <label className="block space-y-1">
+        <span>YouTube link (optional)</span>
+        <Input
+          value={draft?.url ?? ""}
+          maxLength={2048}
+          className="min-h-14 text-base"
+          onChange={(event) => setDraft({ ...draft, url: event.target.value })}
+        />
+      </label>
+      <SongSmartFill
+        url={draft?.url ?? ""}
+        title={query}
+        artist={draft?.artist ?? ""}
+        onApply={(suggested, artist) => {
+          setDraft({ ...draft, artist: artist ?? draft?.artist ?? "" });
+          if (suggested) setQuery(suggested);
+        }}
+      />
       <label className="block space-y-1">
         <span>Song title</span>
         <Input
