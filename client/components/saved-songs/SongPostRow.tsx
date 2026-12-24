@@ -13,7 +13,8 @@ export function SongPostRow({ post, owner, userId, lastUsedOn, onChanged, highli
   post: SongPost; owner: boolean; userId?: string; lastUsedOn?: string; onChanged: () => void; highlighted?: boolean;
 }) {
   return <article id={`song-post-${post.id}`} tabIndex={highlighted ? -1 : undefined}
-    className={`border-b border-border py-4 transition-colors ${highlighted ? "rounded-lg bg-primary/5 ring-2 ring-primary/60" : ""}`}>
+    className={`border-b border-border py-4 transition-colors ${
+      highlighted ? "rounded-lg bg-primary/5 ring-2 ring-primary/60" : ""}`}>
     <SongCardLayout title={post.title} url={post.sourceUrl}
       heading={<h2 className="break-words font-semibold">{post.title}</h2>}>
       {post.artist && <p className="text-sm text-muted-foreground">{post.artist}</p>}
