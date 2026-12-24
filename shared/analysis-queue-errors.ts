@@ -24,3 +24,12 @@ export function safeQueueFailure(code: unknown) {
   const known = typeof code === "string" && Object.prototype.hasOwnProperty.call(QUEUE_FAILURE_MESSAGES, code);
   return queueFailure(known ? code as QueueFailureCode : "ANALYSIS_FAILED");
 }
+
+const unsupportedSources = new Set<string>([
+  "INVALID_SOURCE", "UNSUPPORTED_SOURCE", "VIDEO_PRIVATE", "VIDEO_UNAVAILABLE",
+  "VIDEO_RESTRICTED", "LIVE_STREAM_UNSUPPORTED",
+]);
+
+export function isUnsupportedQueueSource(code: string): boolean {
+  return unsupportedSources.has(code);
+}

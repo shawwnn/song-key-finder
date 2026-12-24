@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-
-const unsupported = new Set([
-  "INVALID_SOURCE", "UNSUPPORTED_SOURCE", "VIDEO_PRIVATE", "VIDEO_UNAVAILABLE",
-  "VIDEO_RESTRICTED", "LIVE_STREAM_UNSUPPORTED",
-]);
+import { isUnsupportedQueueSource } from "@shared/analysis-queue-errors";
 
 export function SetlistQueueFailure({ error, onRetry, onEditLink, disabled }: {
   error: { code: string; message: string }; onRetry: () => void; onEditLink: () => void; disabled: boolean;
 }) {
   const [confirm, setConfirm] = useState(false);
-  const video = unsupported.has(error.code);
+  const video = isUnsupportedQueueSource(error.code);
   const uncertain = error.code === "SUBMISSION_UNCERTAIN";
   return <div className="space-y-2">
     <p role="alert" className="text-sm text-destructive">
