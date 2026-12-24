@@ -86,7 +86,10 @@ existing correction path. Migrations are local and need combined database verifi
   updates, a post-history audit row, and the Sunday 23:00 Asia/Manila cutoff boundary.
 - Browser review confirmed the loading, error and empty states no longer overlap. No authenticated Supabase
   configuration was available, so populated song rows and thumbnail proportions could not be reviewed live.
-- Hosted migration execution and push remain outstanding.
+- Hosted Supabase project `song-key-finder` applied and recorded versions 023–030 through the dashboard SQL editor.
+  A post-apply query confirmed all eight versions, row-level security, three post policies, the usage reader,
+  audit function and setlist cutoff helper. The cutoff is open at 22:59 and closed at 23:00 Asia/Manila.
+- Push to `origin/main` remains outstanding.
 
 ## Group 6 release review
 
@@ -96,7 +99,7 @@ existing correction path. Migrations are local and need combined database verifi
   table remains intact. If app release is rolled back, keep the new post data and additive tables in place; do not
   drop user posts. Restore the previous setlist permission functions from the immediately preceding migrations
   only after verifying their definitions against the target database.
-- Final diff whitespace check passed, and the branch contains 40 local commits above `origin/main`.
-- The local migration check used a minimal schema, not the complete production migration history. Hosted migration
-  execution and any push that can trigger production deploy remain pending a target-database review and release
-  decision. The live Songs card layout also needs review with authenticated data.
+- Final diff whitespace check passed, and the branch contains 41 local commits above `origin/main`.
+- Hosted migrations were applied only after confirming the project history ended at 022. The dashboard migration
+  history now ends at 030. Push to `main` remains the final release action. The live Songs card layout still needs
+  review with authenticated data.
