@@ -6,12 +6,12 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/auth/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AppShell from "@/components/layout/AppShell";
 import Analyze from "./pages/AnalyzeRoute";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import SavedSongs from "./pages/SavedSongs";
+import Songs from "./pages/Songs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
 import Admin from "./pages/Admin";
 import WeeklySetlistLayout from "./pages/WeeklySetlistLayout";
@@ -46,7 +46,8 @@ const App = () => {
                 <Route element={<AppShell />}>
                   <Route path="/" element={<Index />} />
                   <Route path="/analyze" element={<Analyze />} />
-                  <Route path="/saved-songs" element={<SavedSongs />} />
+                  <Route path="/songs" element={<Songs />} />
+                  <Route path="/saved-songs" element={<Navigate to="/songs" replace />} />
                   <Route
                     path="/admin/saved-songs"
                     element={<AdminSavedSongs />}

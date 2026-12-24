@@ -1,6 +1,6 @@
 import {
   AudioLines,
-  Bookmark,
+  Music2,
   CalendarDays,
   CircleAlert,
   ExternalLink,
@@ -26,7 +26,7 @@ const focusRing =
 
 const primaryLinks = [
   { to: "/analyze", label: "Analyze", Icon: AudioLines },
-  { to: "/saved-songs", label: "Saved Songs", Icon: Bookmark },
+  { to: "/songs", label: "Songs", Icon: Music2 },
 ] as const;
 
 const teamLinks = [
@@ -176,7 +176,7 @@ function Header() {
     ...(isAdmin ? [adminLink] : []),
   ];
   const visibleLinks = accessDenied
-    ? allLinks.filter((link) => link.to !== "/saved-songs")
+    ? allLinks.filter((link) => link.to !== "/songs")
     : allLinks;
 
   useEffect(() => {
