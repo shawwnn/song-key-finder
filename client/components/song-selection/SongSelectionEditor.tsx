@@ -54,7 +54,6 @@ export function SongSelectionEditor({
       <fieldset disabled={editor.busy} className="space-y-3">
         <SongEditorFields
           editor={editor}
-          setlistId={setlistId}
           match={match}
           matches={matches}
           smartFill={onSuggestedTitle && <SongSmartFill
