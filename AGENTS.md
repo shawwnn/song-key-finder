@@ -368,3 +368,9 @@ Example:
   `client/components/saved-songs/AdminSavedSongsList.spec.tsx`.
 - If hosted test data is needed, use an existing approved account or seed rows through an approved admin path;
   never commit passwords, tokens, or other credentials to the repository, PRD, or test fixtures.
+
+## Bulletin change records
+
+For meaningful user-facing features, improvements, and removals, add or update a record in
+`bulletin/changes/` using the format in its README. Keep one record for related commits during
+development. After deployment, use a new record for a later update. Skip internal maintenance.
