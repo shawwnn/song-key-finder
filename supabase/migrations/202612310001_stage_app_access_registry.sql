@@ -3,7 +3,9 @@ begin;
 -- Staged by default. Only the database operator may switch enforcement on.
 create table private.app_access_settings (
   singleton boolean primary key default true check (singleton),
-  enforced boolean not null default false
+  enforced boolean not null default false,
+  import_fingerprint text,
+  import_verified_at timestamptz
 );
 insert into private.app_access_settings (singleton) values (true);
 
@@ -146,6 +148,83 @@ language sql stable set search_path = '' as $$
   select coalesce(current_setting('app.access_hook_seen', true) = 'true', false);
 $$;
 revoke all on function public.app_access_hook_probe() from public, anon;
-grant execute on function public.app_access_hook_probe() to authenticated;
+grant execute on function public.app_access_hook_probe() to anon, authenticated;
+
+
+-- Only the server's existing service role may import the legacy allowlist.
+create function public.stage_app_access(p_emails text[]) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  emails text[];
+  missing_count integer;
+  extra_count integer;
+begin
+  if auth.role() is distinct from 'service_role' then
+    raise exception 'Service access required' using errcode = '42501';
+  end if;
+  perform 1 from private.app_access_settings where singleton for update;
+  if (select enforced from private.app_access_settings where singleton) then
+    raise exception 'Already enforced' using errcode = '22023';
+  end if;
+  select array_agg(distinct lower(btrim(e)) order by lower(btrim(e))) into emails
+    from unnest(p_emails) e where e is not null;
+  if coalesce(cardinality(emails), 0) not between 1 and 1000 or exists (
+    select 1 from unnest(emails) e where char_length(e) > 320
+      or e !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+  ) then raise exception 'Invalid allowlist' using errcode = '22023'; end if;
+  insert into private.app_access_grants(email) select unnest(emails)
+    on conflict (email) do nothing;
+  -- Bind only already verified Google identities. Deleted bindings require explicit relinking.
+  update private.app_access_grants g set user_id = u.id, claimed_at = now(), updated_at = now()
+  from auth.users u
+  where g.email = lower(btrim(u.email)) and g.active and g.user_id is null
+    and g.claimed_at is null and u.email_confirmed_at is not null
+    and exists (select 1 from auth.identities i where i.user_id = u.id and i.provider = 'google'
+      and lower(i.identity_data ->> 'email') = g.email and i.identity_data ->> 'email_verified' = 'true');
+  select count(*) into missing_count from unnest(emails) e
+    where not exists (select 1 from private.app_access_grants g where g.email = e and g.active);
+  select count(*) into extra_count from private.app_access_grants g
+    where g.active and not (g.email = any(emails));
+  update private.app_access_settings set
+    import_fingerprint = case when missing_count = 0 and extra_count = 0
+      then md5(array_to_string(emails, ',')) else null end,
+    import_verified_at = case when missing_count = 0 and extra_count = 0 then now() else null end
+    where singleton;
+  return jsonb_build_object('expected', cardinality(emails), 'missing', missing_count, 'extra', extra_count,
+    'linked_admins', (select count(*) from private.app_access_grants g
+      join public.saved_song_admins a on a.user_id = g.user_id
+      where g.active and g.claimed_at is not null and a.revoked_at is null and a.role = 'admin'));
+end;
+$$;
+revoke all on function public.stage_app_access(text[]) from public, anon, authenticated;
+grant execute on function public.stage_app_access(text[]) to service_role;
+
+-- Activation is operator-only and checks that the imported list has not changed.
+create function private.activate_app_access() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from private.app_access_settings where singleton for update;
+  lock table private.app_access_grants in share row exclusive mode;
+  if not exists (
+    select 1 from pg_db_role_setting s join pg_roles r on r.oid = s.setrole
+    cross join lateral unnest(s.setconfig) as setting
+    where r.rolname = 'authenticator' and s.setdatabase = 0
+      and setting = 'pgrst.db_pre_request=public.check_app_access_request'
+  ) or exists (
+    select 1 from pg_db_role_setting s join pg_roles r on r.oid = s.setrole
+    cross join lateral unnest(s.setconfig) as setting
+    where r.rolname = 'authenticator' and s.setdatabase <> 0
+      and setting like 'pgrst.db_pre_request=%'
+  ) then raise exception 'Unexpected Data API hook configuration'; end if;
+  if not exists (select 1 from private.app_access_settings where singleton and import_verified_at is not null
+    and import_fingerprint = (select md5(string_agg(email, ',' order by email))
+      from private.app_access_grants where active)) then raise exception 'Import parity required'; end if;
+  if not exists (select 1 from private.app_access_grants g join public.saved_song_admins a on a.user_id = g.user_id
+    where g.active and g.claimed_at is not null and a.revoked_at is null and a.role = 'admin')
+    then raise exception 'Linked active admin required'; end if;
+  update private.app_access_settings set enforced = true where singleton;
+end;
+$$;
+revoke all on function private.activate_app_access() from public, anon, authenticated, service_role;
 
 commit;
