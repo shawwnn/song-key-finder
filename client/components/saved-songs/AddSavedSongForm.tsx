@@ -22,6 +22,7 @@ import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import { createSavedSong } from "@/lib/saved-songs-repository";
 import { fetchYouTubeMetadata } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
 interface FormValues {
   songTitle: string;
@@ -80,7 +81,8 @@ export function AddSavedSongForm({
       const metadata = await fetchYouTubeMetadata(values.sourceUrl);
       const remaining = Math.max(0, 1000 - (Date.now() - startedAt));
       if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
-      const next = { title: metadata.title, artist: metadata.author_name ?? "" };
+      const next = suggestYouTubeSong(metadata.title, metadata.author_name);
+      if (next.needsReview) setFeedback("Check the suggested song title before saving.");
       setKeepSpelling(false);
       setValues((current) => {
         const nextValues = { ...current };

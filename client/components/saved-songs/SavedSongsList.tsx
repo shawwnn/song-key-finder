@@ -29,6 +29,7 @@ import {
 } from "@/lib/saved-songs-repository";
 import { fetchYouTubeMetadata, fetchYouTubeTitle } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
 interface FormValues {
   songTitle: string;
@@ -79,11 +80,13 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
       const metadata = await fetchYouTubeMetadata(values.sourceUrl);
       const remaining = Math.max(0, 1000 - (Date.now() - startedAt));
       if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
+      const suggestion = suggestYouTubeSong(metadata.title, metadata.author_name);
+      if (suggestion.needsReview) setFeedback("Check the suggested song title before saving.");
       setKeepSpelling(false);
       setValues((current) => ({
         ...current,
-        songTitle: metadata.title,
-        artist: metadata.author_name || current.artist,
+        songTitle: suggestion.title,
+        artist: suggestion.artist || current.artist,
       }));
     } catch {
       setFeedback("We could not read the YouTube title. Try again or enter the details manually.");
