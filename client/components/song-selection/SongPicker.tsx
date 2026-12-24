@@ -27,6 +27,7 @@ export function SongPicker({
   const [draft, setDraft] = useState<Partial<SelectionFields> | undefined>(initialDraft);
   const [selection, setSelection] = useState<SongMatch | string | null>(null);
   const { matches, loading, error } = useSongMatches(setlistId, query);
+  const exactMatches = matches.filter((match) => match.kind === "exact");
   if (selection)
     return (
       <SongSelectionEditor
@@ -35,7 +36,7 @@ export function SongPicker({
         section={section}
         title={typeof selection === "string" ? selection : selection.title}
         match={typeof selection === "string" ? undefined : selection}
-        matches={matches}
+        matches={exactMatches}
         draft={draft}
         onSuggestedTitle={(title, fields) => {
           setDraft(fields);
@@ -47,7 +48,7 @@ export function SongPicker({
         onSave={(value) =>
           onSave(
             typeof selection === "string" &&
-              !matches.some((match) => match.kind === "exact")
+              exactMatches.length === 0
               ? { ...value, createNew: false }
               : value,
           )
@@ -69,7 +70,7 @@ export function SongPicker({
       </label>
       <SongSearchResults
         query={query}
-        matches={matches}
+        matches={exactMatches}
         loading={loading}
         error={error}
         onSelect={(match) => setSelection(match)}
