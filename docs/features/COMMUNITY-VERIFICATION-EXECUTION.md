@@ -18,3 +18,9 @@ Keep unrelated workspace changes out of these commits. No remote push is include
 
 Shared posts are present on the selected main baseline. Existing posts begin unconfirmed;
 recordings are matched explicitly. No hosted migrations are part of local implementation.
+
+## Local execution status
+
+Groups 1–4 are committed on the feature branch. See the group summaries and release checklist
+for evidence and outstanding release gates. The full suite has six baseline failures. No remote
+push, hosted migration or production deployment was performed.
