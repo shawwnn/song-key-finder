@@ -2,7 +2,8 @@
 
 ## Status
 
-Design recorded after owner review. Implementation and existing data changes have not been made.
+Implemented locally on `codex/smart-fill-title-planning`. Existing records remain unchanged.
+The branch has not been pushed or deployed.
 
 ## Example from the owner
 
@@ -94,3 +95,40 @@ joining explicitly identified performers with ` & `. No Google API key is planne
 Each implementation slice should stay within the existing 50 changed source lines and 120 character
 line width. Record local commits and a summary for the completed group. No database migration is
 expected for these changes because the existing title, artist and URL fields cover the plan.
+
+## Implementation summary
+
+The local commits connect the title suggestion to the existing forms and publishing flow, then
+share the card layout across the app.
+
+| Commit | Change |
+| --- | --- |
+| `78ad380` | Records decisions and identifies recognizable recording labels. |
+| `11e29b4` | Builds song suggestions from titles and matching channel names. |
+| `4eab078` | Uses the suggestions in setlist Smart Fill. |
+| `ffb1462` | Uses them in personal saved song and analysis forms. |
+| `496a5a4` | Opens title review for uncertain automatic posts. |
+| `6fd51fc` | Uses the same suggestions for setlist comparison and application. |
+| `ecb3b05` | Removes bracket labels before evaluating artist separators. |
+| `a8399c7` | Adds the shared card layout and thumbnail failure action. |
+| `554c597` | Applies the layout to shared Songs posts. |
+| `cc86cac` | Applies it to queue video previews. |
+| `a3fcbda` | Places queue status in the details column. |
+| `5901039` | Updates setlist slots. |
+| `342ef47` | Updates history and identity previews. |
+| `b260158` | Updates personal saved song cards. |
+| `38753b6` | Updates admin saved song cards. |
+| `74d31c8` | Preserves explicit performer credits and wraps long card styles. |
+
+The suggestion rules preserve source video titles for queue identification. Channel names help
+confirm a clearly separated artist credit, and uncertain credits remain blank. These rules cannot
+verify every composition or performer. Editors can correct suggestions before saving.
+
+## Verification
+
+- TypeScript validation passed after the code changes.
+- The client and server production builds passed. Vite reported a client bundle size warning.
+- Checked the supplied title and medley examples, recording labels, and a cover credit locally.
+- Reviewed the shared card in the in-app browser at 360 and 720 pixel widths using temporary
+  sample data. The preview files and local server were removed afterward.
+- Existing automated tests were not run. No production records or migrations were changed.
