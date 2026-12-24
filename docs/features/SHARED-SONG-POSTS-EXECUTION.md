@@ -83,3 +83,15 @@ existing correction path. Migrations are local and need combined database verifi
 - `git diff --check` passed.
 - Local PostgreSQL migration verification could not run because Docker socket access is denied. The dev server could not bind because the sandbox denied listening on port 8080, so browser review remains outstanding.
 - Hosted migration execution, rollback verification, release review and push remain outstanding.
+
+## Group 6 release review
+
+- a94282f resolves a leftover glossary conflict separator and updates the queue visibility wording.
+- All feature migrations are additive except the setlist permission function replacements. The legacy `saved_songs`
+  table remains intact. If app release is rolled back, keep the new post data and additive tables in place; do not
+  drop user posts. Restore the previous setlist permission functions from the immediately preceding migrations
+  only after verifying their definitions against the target database.
+- Final diff whitespace check passed, and the branch contains 39 local commits above `origin/main`.
+- Release is not ready for hosted rollout: local PostgreSQL execution of the complete migration chain and browser
+  review could not run in this sandbox. Hosted migration execution and any push that can trigger production deploy
+  remain pending those checks and an explicit release decision.
