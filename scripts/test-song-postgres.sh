@@ -59,7 +59,7 @@ SQL
   echo 'Legacy audit upgrade failed'; tail -30 "$tmp/log"; exit 1
 fi
 echo 'Legacy audit upgrade passed'
-if ! { cat supabase/tests/community_fixture.sql supabase/tests/community_{votes,lifecycle,matching,identity}.sql
+if ! { cat supabase/tests/community_fixture.sql supabase/tests/community_{votes,lifecycle,matching,identity,security}.sql
   printf '\nrollback;\n'; } | sql > "$tmp/log" 2>&1; then
   echo 'Community verification checks failed'; tail -30 "$tmp/log"; exit 1
 fi
