@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { PublishLegacySavedSong } from "./PublishLegacySavedSong";
-import { ExternalLink, LoaderCircle, Pencil, RefreshCw, Trash2, WandSparkles } from "lucide-react";
+import { LoaderCircle, Pencil, RefreshCw, Trash2, WandSparkles } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { SongCardLayout } from "@/components/song-selection/SongCardLayout";
 
 import {
   AlertDialog,
@@ -27,7 +27,7 @@ import {
   listSavedSongs,
   updateSavedSong,
 } from "@/lib/saved-songs-repository";
-import { fetchYouTubeMetadata, fetchYouTubeTitle } from "@/lib/youtube-title";
+import { fetchYouTubeMetadata } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
 import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
@@ -197,15 +197,6 @@ function SongRow({ song, userId, posterName }: {
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const youtubeValidation = song.sourceUrl ? validateSongUrl(song.sourceUrl) : null;
-  const titleQuery = useQuery({
-    queryKey: ["youtube-title", youtubeValidation?.status === "valid" ? youtubeValidation.videoId : null],
-    queryFn: () => fetchYouTubeTitle(song.sourceUrl!),
-    enabled: youtubeValidation?.status === "valid",
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-  });
 
   async function handleDelete() {
     setIsDeleting(true);
@@ -228,7 +219,8 @@ function SongRow({ song, userId, posterName }: {
   const modeLabel = song.mode === "Major" ? "Maj" : "Min";
 
   return (
-    <li className="flex flex-col gap-3 border-b border-border py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <li className="border-b border-border py-5 last:border-b-0">
+      <SongCardLayout title={song.songTitle} url={song.sourceUrl}>
       <div className="flex min-w-0 items-center gap-4">
         <span className="flex shrink-0 items-baseline gap-2" aria-label={`${song.keyTonic} ${song.mode}`}>
           <span className="font-display text-2xl font-semibold leading-none tracking-tight text-primary">
@@ -237,20 +229,9 @@ function SongRow({ song, userId, posterName }: {
           </span>
           <span className="font-display text-lg font-medium text-primary">{modeLabel}</span>
         </span>
-        <div className="min-w-0">
-          <div className="min-w-0">
-            <p className="break-words font-medium text-foreground">{song.songTitle}</p>
-            {song.artist ? <p className="break-words text-sm text-muted-foreground">{song.artist}</p> : null}
-          </div>
-        </div>
       </div>
+      {song.artist && <p className="break-words text-sm text-muted-foreground">{song.artist}</p>}
       <div className="flex shrink-0 flex-wrap gap-2">
-        {song.sourceUrl ? <Tooltip>
-          <TooltipTrigger asChild>
-            <a href={song.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">YouTube <ExternalLink className="size-3" aria-hidden="true" /><span className="sr-only">link (opens in a new tab)</span></a>
-          </TooltipTrigger>
-          <TooltipContent>{titleQuery.isPending ? "Loading title…" : titleQuery.data ?? "Title unavailable"}</TooltipContent>
-        </Tooltip> : null}
         <PublishLegacySavedSong song={song} userId={userId} posterName={posterName} />
         <Button type="button" variant="secondary" size="sm" aria-label={`Edit ${song.songTitle}`} onClick={() => setIsEditing(true)}><Pencil aria-hidden="true" /> Edit</Button>
         <AlertDialog>
@@ -270,6 +251,7 @@ function SongRow({ song, userId, posterName }: {
         </AlertDialog>
       </div>
       {deleteError ? <p role="status" className="text-sm text-destructive sm:col-span-2">{deleteError}</p> : null}
+      </SongCardLayout>
     </li>
   );
 }
