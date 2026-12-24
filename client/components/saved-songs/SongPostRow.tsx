@@ -14,7 +14,7 @@ export function SongPostRow({ post, owner, userId, onChanged }: { post: SongPost
   const [imageFailed, setImageFailed] = useState(false);
   const source = post.sourceUrl ? validateSongUrl(post.sourceUrl) : null;
   const videoId = source?.status === "valid" ? source.videoId : null;
-  return <article className={`grid gap-3 border-b border-border py-4 ${videoId ? "grid-cols-3" : "grid-cols-1"}`}>
+  return <article className={`grid gap-3 border-b border-border py-4 ${videoId ? "grid-cols-3 md:grid-cols-[minmax(0,1fr)_300px]" : "grid-cols-1"}`}>
     <div className="min-w-0 space-y-2">
       <h2 className="break-words font-semibold">{post.title}</h2>
       {post.artist && <p className="text-sm text-muted-foreground">{post.artist}</p>}
@@ -35,7 +35,7 @@ export function SongPostRow({ post, owner, userId, onChanged }: { post: SongPost
       </div>}
     </div>
     {videoId && <a href={post.sourceUrl!} target="_blank" rel="noreferrer"
-      className="col-span-2 self-start focus-visible:outline-2 focus-visible:outline-ring">
+      className="col-span-2 self-start focus-visible:outline-2 focus-visible:outline-ring md:col-span-1">
       {imageFailed ? <span>Open YouTube</span> : <img
         src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
         alt={`Open YouTube video for ${post.title}`}
