@@ -2,12 +2,12 @@
 
 | Commit | Delivery |
 |---|---|
-| `f71135a` | Shared change contract and validation tests |
-| `892e19f` | Bulletin entry storage |
-| `1c25fbf` | Database access rules and review transitions |
-| `8191b9c` | Protected Express ingestion |
-| `b6cdd63` | Ingestion authorization tests |
-| `9109329` | Change record format and agent instructions |
+| `1b3d061` | Shared change contract and validation tests |
+| `16048cb` | Bulletin entry storage |
+| `eb101fe` | Database access rules and review transitions |
+| `bae948e` | Protected Express ingestion |
+| `b9892f5` | Ingestion authorization tests |
+| `ba09d4b` | Change record format and agent instructions |
 
 The contract validates records before Express stores them. Database rules keep drafts private
 and allow admins to review entries. Repeated submissions retain the existing entry.

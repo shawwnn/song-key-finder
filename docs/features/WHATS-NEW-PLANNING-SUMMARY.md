@@ -4,8 +4,8 @@ Status: Planning complete. Implementation awaits the integration decision.
 
 | Local commit | Delivered | Connection |
 |---|---|---|
-| `9f94063` | Plan, glossary, and commit rules | Defines the user experience and work limits. |
-| `024dcc9` | Integration review | Identifies deployment and storage decisions. |
+| `0bc342d` | Plan, glossary, and commit rules | Defines the user experience and work limits. |
+| `929d65b` | Integration review | Identifies deployment and storage decisions. |
 
 The plan and review were checked for the 120 character line limit. The 50 line limit applies
 to implementation changes, including tests and migrations. Planning documents are exempt.
