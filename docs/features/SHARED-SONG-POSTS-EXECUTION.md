@@ -36,7 +36,13 @@ Hosted Supabase policies and migration rollout remain unverified.
 - e6f7608 connects the existing single-analysis screen.
 - c799b0a requests consent after guest sign-in.
 
-The screen uses the metadata hook and publication repository. Guest consent precedes publication.
-Typecheck and focused Analyze tests passed. Queue completion is not wired yet because the baseline
-has a queue repository but no registered queue routes or processor. Group 2 remains incomplete.
-No hosted migration or push has occurred.
+Signed-in single analyses and queue results use the metadata hook and publication repository.
+Guest handoff asks for publication consent. Typecheck passed on the earlier branch and current-main branch.
+Focused Analyze tests passed on the earlier branch. No hosted migrations or pushes occurred.
+
+### Group 2 summary
+
+The commits 4a273b9, a75cb9c, 9f9d33b, 3eba993, e6f7608 and c799b0a establish
+validated input, idempotent publication, metadata lookup, feedback, single-analysis wiring and guest consent.
+Commit 4d9d199 connects completed queue results to automatic publication. Queue wiring depends on the post
+repository and metadata resolver. Naming and consent flows reuse those same publication operations.
