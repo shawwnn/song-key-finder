@@ -73,3 +73,13 @@ Typecheck passed during these subgroups. Full UI tests and accessibility review 
 The queue integration comes from current origin/main. The cutoff helper is shared by direct planning
 writes and queue completion. After the cutoff, only designated admins can change a setlist, using the
 existing correction path. Migrations are local and need combined database verification before rollout.
+
+## Group 5 summary
+
+- 0098ac1 removes an auth-context dependency from the legacy publish row and safely handles absent profile metadata.
+- `pnpm typecheck` passed.
+- `pnpm test` passed: 115 files and 338 tests.
+- `pnpm build` passed. Vite reported an existing large client chunk warning (>500 kB minified).
+- `git diff --check` passed.
+- Local PostgreSQL migration verification could not run because Docker socket access is denied. The dev server could not bind because the sandbox denied listening on port 8080, so browser review remains outstanding.
+- Hosted migration execution, rollback verification, release review and push remain outstanding.
