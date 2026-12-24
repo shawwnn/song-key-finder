@@ -11,7 +11,7 @@ export function PublishAnalysis({ userId, posterName, song, onViewPost }: {
   if (state.status === "error") return <div role="alert">
     <p>Could not save to Songs.</p><Button onClick={retry}>Retry</Button>
   </div>;
-  if (state.status === "name") return <NameAnalysisDialog onPublish={publish} />;
+  if (state.status === "name") return <NameAnalysisDialog onPublish={publish} suggestion={state.suggestion} />;
   if (state.status === "deleted") return <NameAnalysisDialog onPublish={publish} restore />;
   return <div role="status" className="space-y-3">
     <p>{state.status === "existing" ? "Already in Songs" : "Analysis saved to Songs"}</p>

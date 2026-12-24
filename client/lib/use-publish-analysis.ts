@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchYouTubeMetadata } from "./youtube-title";
 import { publishSongPost } from "./song-post-repository";
 import type { AnalysisSongToSave } from "@/components/analysis/SaveAnalysisResult";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
 type State =
-  | { status: "loading" | "name" | "error" }
+  | { status: "loading" | "error" }
+  | { status: "name"; suggestion?: { title: string; artist: string | null; sourceTitle: string } }
   | { status: "published" | "existing" | "deleted"; id: string };
 
 export function usePublishAnalysis(userId: string, posterName: string, song: AnalysisSongToSave) {
@@ -27,7 +29,12 @@ export function usePublishAnalysis(userId: string, posterName: string, song: Ana
       try { metadata = await fetchYouTubeMetadata(sourceUrl); }
       catch { if (active) setState({ status: "name" }); return; }
       if (!active) return;
-      try { await publish(metadata.title, metadata.author_name || null); }
+      const suggestion = suggestYouTubeSong(metadata.title, metadata.author_name);
+      if (suggestion.needsReview) {
+        setState({ status: "name", suggestion: { ...suggestion, sourceTitle: metadata.title } });
+        return;
+      }
+      try { await publish(suggestion.title, suggestion.artist); }
       catch { if (active) setState({ status: "error" }); }
     }
     void run();
