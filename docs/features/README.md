@@ -23,6 +23,8 @@
 
 ## Proposed features
 
+- [Queue failure experience](./QUEUE-FAILURE-UX-PLAN.md) — three designs and failure-handling decisions.
+
 - [Song row layout plan](./SONG-ROW-LAYOUT-PLAN.md) — scoped Spotify-style rows for Songs and setlists.
 
 - [Track Song Recency and Plan Your Repertoire](./SONG-RECENCY-AND-REPERTOIRE-PLAN.md) — phased discussion draft for weekly setlists, personal song recency, and future email notifications.
