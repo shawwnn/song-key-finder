@@ -8,7 +8,8 @@ function isRecordingLabel(value: string): boolean {
 export function stripYouTubeLabels(value: string): string {
   let title = value.trim().replace(/\s+/g, " ");
   for (;;) {
-    const suffix = title.match(/\s*(?:\(([^()]*)\)|\[([^\[\]]*)\]|\s[-–—]\s(.+))$/);
+    const suffix = title.match(/\s*(?:\(([^()]*)\)|\[([^\[\]]*)\])$/)
+      ?? title.match(/\s+[-–—]\s+(.+)$/);
     const label = suffix?.[1] ?? suffix?.[2] ?? suffix?.[3];
     if (!suffix || !label || !isRecordingLabel(label)) break;
     title = title.slice(0, suffix.index).trim();
