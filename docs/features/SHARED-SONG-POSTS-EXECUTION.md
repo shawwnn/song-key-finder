@@ -81,17 +81,22 @@ existing correction path. Migrations are local and need combined database verifi
 - `pnpm test` passed: 115 files and 338 tests.
 - `pnpm build` passed. Vite reported an existing large client chunk warning (>500 kB minified).
 - `git diff --check` passed.
-- Local PostgreSQL migration verification could not run because Docker socket access is denied. The dev server could not bind because the sandbox denied listening on port 8080, so browser review remains outstanding.
-- Hosted migration execution, rollback verification, release review and push remain outstanding.
+- Migrations 023–030 ran successfully against an isolated PostgreSQL 17 database with minimal stubs for
+  existing application tables and helper functions. The smoke check confirmed shared reads, rejected cross-owner
+  updates, a post-history audit row, and the Sunday 23:00 Asia/Manila cutoff boundary.
+- Browser review confirmed the loading, error and empty states no longer overlap. No authenticated Supabase
+  configuration was available, so populated song rows and thumbnail proportions could not be reviewed live.
+- Hosted migration execution and push remain outstanding.
 
 ## Group 6 release review
 
 - a94282f resolves a leftover glossary conflict separator and updates the queue visibility wording.
+- 9e683b7 separates Songs loading, empty and error states after the browser check exposed overlapping messages.
 - All feature migrations are additive except the setlist permission function replacements. The legacy `saved_songs`
   table remains intact. If app release is rolled back, keep the new post data and additive tables in place; do not
   drop user posts. Restore the previous setlist permission functions from the immediately preceding migrations
   only after verifying their definitions against the target database.
-- Final diff whitespace check passed, and the branch contains 39 local commits above `origin/main`.
-- Release is not ready for hosted rollout: local PostgreSQL execution of the complete migration chain and browser
-  review could not run in this sandbox. Hosted migration execution and any push that can trigger production deploy
-  remain pending those checks and an explicit release decision.
+- Final diff whitespace check passed, and the branch contains 40 local commits above `origin/main`.
+- The local migration check used a minimal schema, not the complete production migration history. Hosted migration
+  execution and any push that can trigger production deploy remain pending a target-database review and release
+  decision. The live Songs card layout also needs review with authenticated data.
