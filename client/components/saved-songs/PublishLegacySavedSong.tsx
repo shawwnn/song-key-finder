@@ -1,17 +1,17 @@
 import { useState } from "react";
-import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
-import { posterDisplayName } from "@/lib/poster-name";
 import { publishSongPost } from "@/lib/song-post-repository";
 import type { SavedSong } from "@/lib/saved-song";
 
-export function PublishLegacySavedSong({ song }: { song: SavedSong }) {
-  const { user } = useAuth();
+export function PublishLegacySavedSong({ song, userId, posterName }: {
+  song: SavedSong;
+  userId: string;
+  posterName: string;
+}) {
   const [status, setStatus] = useState("");
   async function publish() {
-    if (!user) return;
     try {
-      const result = await publishSongPost(user.id, posterDisplayName(user), {
+      const result = await publishSongPost(userId, posterName, {
         songTitle: song.songTitle, artist: song.artist, sourceUrl: song.sourceUrl,
         keyTonic: song.keyTonic, mode: song.mode,
       });

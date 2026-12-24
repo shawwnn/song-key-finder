@@ -185,7 +185,11 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
   );
 }
 
-function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
+function SongRow({ song, userId, posterName }: {
+  song: SavedSong;
+  userId: string;
+  posterName: string;
+}) {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -244,7 +248,7 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
           </TooltipTrigger>
           <TooltipContent>{titleQuery.isPending ? "Loading title…" : titleQuery.data ?? "Title unavailable"}</TooltipContent>
         </Tooltip> : null}
-        <PublishLegacySavedSong song={song} />
+        <PublishLegacySavedSong song={song} userId={userId} posterName={posterName} />
         <Button type="button" variant="secondary" size="sm" aria-label={`Edit ${song.songTitle}`} onClick={() => setIsEditing(true)}><Pencil aria-hidden="true" /> Edit</Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
@@ -267,10 +271,29 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
   );
 }
 
-export function SavedSongsList({ userId }: { userId: string }) {
+export function SavedSongsList({ userId, posterName = "Community member" }: {
+  userId: string;
+  posterName?: string;
+}) {
   const query = useQuery({ queryKey: ["saved-songs", userId], queryFn: listSavedSongs, retry: false });
   if (query.isPending) return <p className="mt-10 text-sm text-muted-foreground">Loading your saved songs…</p>;
   if (query.isError) return <div className="mt-10 rounded-2xl border border-destructive/40 bg-card p-5 sm:p-6"><p className="font-medium text-foreground">We could not load your saved songs.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">Your existing songs are unchanged. Try again when you are ready.</p><Button variant="secondary" size="sm" className="mt-4" onClick={() => void query.refetch()}><RefreshCw aria-hidden="true" /> Retry</Button></div>;
   if (!query.data.length) return <div className="mt-10 rounded-2xl border border-border bg-card p-5 sm:p-8"><h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">No saved songs yet</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Add a song manually to start your personal key library.</p></div>;
-  return <section className="mt-10 max-w-2xl" aria-labelledby="saved-songs-heading"><div><p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">Your songs</p><h2 id="saved-songs-heading" className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground">Saved keys</h2></div><ul className="mt-4 rounded-2xl border border-border bg-card px-5 sm:px-8">{query.data.map((song) => <SongRow key={song.id} song={song} userId={userId} />)}</ul></section>;
+  return (
+    <section className="mt-10 max-w-2xl" aria-labelledby="saved-songs-heading">
+      <div>
+        <p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          Your songs
+        </p>
+        <h2 id="saved-songs-heading" className="mt-2 font-display text-2xl font-semibold">
+          Saved keys
+        </h2>
+      </div>
+      <ul className="mt-4 rounded-2xl border border-border bg-card px-5 sm:px-8">
+        {query.data.map((song) => (
+          <SongRow key={song.id} song={song} userId={userId} posterName={posterName} />
+        ))}
+      </ul>
+    </section>
+  );
 }
