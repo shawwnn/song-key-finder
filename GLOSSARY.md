@@ -77,3 +77,14 @@ A song's placement in a particular service setlist, including its service key an
 
 **Song Post**:
 A shared song analysis with a poster, estimated key and mode, and optional recording details.
+
+## What's new
+
+**What's New bulletin**:
+A read-only collection of approved, user-facing updates about new, improved, or removed SongKeyFinder features.
+
+**Bulletin draft**:
+A proposed summary of a meaningful feature change awaiting admin review. It is private until approved.
+
+**Bulletin entry**:
+An approved **Bulletin draft** published in the **What's New bulletin** for users to read.
