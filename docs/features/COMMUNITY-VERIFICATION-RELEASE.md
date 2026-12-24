@@ -2,7 +2,7 @@
 
 ## Before hosted migration
 
-- Obtain explicit production approval. No hosted changes are included in local implementation.
+- Obtain explicit production approval before applying hosted changes.
 - Run the full Docker PostgreSQL suite with `bash scripts/test-song-postgres.sh`.
 - Verify the active app access registry and admin identity in the target project.
 - Test simultaneous confirmations, revocation and matching in a disposable database.
@@ -30,3 +30,15 @@ The current post and analysis contracts require an estimated key. A result with 
 be published through this flow. Supporting that case needs an explicit upstream no-key contract
 and a separate nullable-post design. Do not turn failed analyses into successful results.
 EOF
+
+## Production migration evidence
+
+The owner approved applying the community migrations to the SongKeyFinder production
+Supabase project. All 31 migrations completed in one guarded transaction and were
+recorded in migration history through `202701010031`. A read-only follow-up query
+confirmed access enforcement remains enabled, the community recording table exists,
+and the confirmation RPC is executable by authenticated users and denied to anonymous users.
+
+No reviewer grants or application deployment were performed in this migration.
+The full Docker PostgreSQL and simultaneous-confirmation checks remain outstanding.
+Arrange daily audit cleanup and complete the application rollout checks before activation.
