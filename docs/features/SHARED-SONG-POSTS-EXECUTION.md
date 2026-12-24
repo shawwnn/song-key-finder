@@ -104,5 +104,6 @@ existing correction path. Migrations are local and need combined database verifi
 - Final diff whitespace check passed, and the branch contains 41 local commits above `origin/main`.
 - Hosted migrations were applied only after confirming the project history ended at 022. The dashboard migration
   history now ends at 030. The follow-up signed-out fix passed typecheck, all 338 tests and build, then was pushed
-  to `main`. `/api/ping` responded after the first push. The live Songs card layout still needs review with
+  to `main`. Render reports the deploy for 73b256a succeeded. Live `/api/ping` returned `{"message":"ping"}`,
+  and `/songs` displayed the signed-in requirement. The live Songs card layout still needs review with
   authenticated data.
