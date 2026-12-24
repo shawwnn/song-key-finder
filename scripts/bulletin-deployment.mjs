@@ -1,4 +1,4 @@
-import { appendFile } from "node:fs/promises";
+import { appendFile, readdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 export function deploymentState(rows, commit) {
@@ -11,6 +11,12 @@ export function deploymentState(rows, commit) {
 
 async function waitForDeployment() {
   const { RENDER_API_KEY, RENDER_SERVICE_ID, GITHUB_SHA, GITHUB_OUTPUT } = process.env;
+  if (!GITHUB_OUTPUT) throw new Error("Missing workflow output");
+  const files = await readdir("bulletin/changes");
+  if (!files.some((file) => file.endsWith(".json"))) {
+    await appendFile(GITHUB_OUTPUT, "ready=false\n");
+    return;
+  }
   if (!RENDER_API_KEY || !RENDER_SERVICE_ID || !GITHUB_SHA || !GITHUB_OUTPUT) throw new Error("Missing configuration");
   const url = `https://api.render.com/v1/services/${encodeURIComponent(RENDER_SERVICE_ID)}/deploys?limit=20`;
   for (let attempt = 0; attempt < 60; attempt++) {
