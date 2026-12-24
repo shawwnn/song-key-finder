@@ -14,7 +14,7 @@ begin
   perform set_config('request.jwt.claim.sub', pg_temp.cid(1)::text, true);
   perform public.unlink_community_recording(pg_temp.cid(6));
   b := public.read_community_verification(array[pg_temp.cid(6)]) -> 0;
-  if a ->> 'recordingId' = b ->> 'recordingId' or (b ->> 'count')::int <> 0 then
+  if b ->> 'recordingId' is not null or (b ->> 'count')::int <> 0 then
     raise exception 'Unlink moved confirmations';
   end if;
 end;
