@@ -10,7 +10,7 @@ No pushes, hosted migrations or production deployment are included.
 | --- | --- | --- |
 | 1 Foundation | 1A plan, 1B posts schema, 1C policies, 1D deduplication | Existing catalog and auth |
 | 2 Publication | 2A metadata, 2B publish operation, 2C queue hook, 2D guest and retry | Group 1 |
-| 3 Songs UI | 3A route, 3B tabs, 3C rows, 3D search and sort, 3E edit and delete, 3F feedback | Groups 1 and 2 |
+| 3 Songs UI | Complete. See Group 3 summary. | Groups 1 and 2 |
 | 4 Setlists | 4A association, 4B cutoff, 4C audit, 4D scoped recency | Group 1 and publication |
 | 5 Verification | 5A security, 5B integration, 5C responsive and accessibility, 5D build | Groups 1–4 |
 | 6 Release preparation | 6A rollback, 6B final review | Group 5 |
@@ -47,3 +47,17 @@ The commits 4a273b9, a75cb9c, 9f9d33b, 3eba993, e6f7608 and c799b0a establish
 validated input, idempotent publication, metadata lookup, feedback, single-analysis wiring and guest consent.
 Commit 4d9d199 connects completed queue results to automatic publication. Queue wiring depends on the post
 repository and metadata resolver. Naming and consent flows reuse those same publication operations.
+
+## Group 3 summary
+
+- 3A 3c67ae7 adds shared post reads with owner and poster fields.
+- 3B 5d24314 adds tabs, search and basic sorting. e4631ae exposes the Songs route.
+- 3C e2f43f8 adds responsive YouTube rows. d47ea71 expands desktop description space.
+- 3D 0f76513 and 2ec3263 add team-scoped use dates and reverse sorting. 880f7ea fixes sort direction state.
+- 3E 18e6674, f388cea and 4002f7c add owner edits, deletes and confirmation.
+- 2e12a08 and c9d9d87 add poster display names.
+- 2f9451b preserves legacy saves with an explicit publish action.
+
+Rows depend on the read model. Edits and deletes use owner-scoped repository writes and refresh the list.
+Last-used ordering uses only the viewer's teams. Existing saved songs remain private until their owner publishes.
+Typecheck passed during these subgroups. Full UI tests and accessibility review remain in Group 5.
