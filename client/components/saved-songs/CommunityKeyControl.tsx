@@ -20,12 +20,17 @@ export function CommunityKeyControl({ post, posts, owner, summary, context }: {
   return <div className="space-y-1">
     <div className="flex flex-wrap items-center gap-2">
       <CommunityKeyPicker value={draft} onChange={setDraft} title={post.title} suggestions={summary.suggestions} />
-      {dirty && selected && context?.reviewer && !selected.mine && selected.id !== summary.mySuggestion && <Button size="sm" disabled={busy}
-        onClick={() => void act({ name: "confirm_community_key", args: { p_post: post.id, p_suggestion: selected.id } })}>
+      {dirty && selected && context?.reviewer && !selected.mine && selected.id !== summary.mySuggestion &&
+        <Button size="sm" disabled={busy}
+          onClick={() => void act({
+            name: "confirm_community_key", args: { p_post: post.id, p_suggestion: selected.id },
+          })}>
         Confirm key
       </Button>}
       {dirty && selected && (!context?.reviewer || selected.mine || selected.id === summary.mySuggestion) &&
-        <span className="text-xs text-muted-foreground">{selected.id === summary.mySuggestion ? "Your confirmation" : "Already suggested"}</span>}
+        <span className="text-xs text-muted-foreground">
+          {selected.id === summary.mySuggestion ? "Your confirmation" : "Already suggested"}
+        </span>}
       {dirty && !selected && <CommunitySuggestDialog postId={post.id} current={`${summary.key} ${summary.mode}`}
         draft={draft} act={async (action) => {
           const saved = await act(action);
