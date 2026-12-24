@@ -16,7 +16,7 @@ export function CommunityKeyControl({ post, posts, owner, summary, context }: {
   const dirty = draft.key !== original.key || draft.minor !== original.minor;
   return <div className="space-y-1">
     <div className="flex flex-wrap items-center gap-2">
-      <CommunityKeyPicker value={draft} onChange={setDraft} title={post.title} />
+      <CommunityKeyPicker value={draft} onChange={setDraft} title={post.title} suggestions={summary.suggestions} />
       {dirty && <CommunitySuggestDialog postId={post.id} current={`${summary.key} ${summary.mode}`}
         draft={draft} act={async (action) => {
           const saved = await act(action);
