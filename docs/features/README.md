@@ -23,6 +23,8 @@
 
 ## Proposed features
 
+- [What's New bulletin](./WHATS-NEW-BULLETIN-PLAN.md) and [setup guide](./WHATS-NEW-SETUP.md) — local implementation.
+
 - [Queue failure experience](./QUEUE-FAILURE-UX-PLAN.md) — three designs and failure-handling decisions.
 
 - [Song row layout plan](./SONG-ROW-LAYOUT-PLAN.md) — scoped Spotify-style rows for Songs and setlists.

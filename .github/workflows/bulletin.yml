@@ -1,0 +1,37 @@
+name: Prepare bulletin drafts
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: bulletin-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for the matching Render deployment
+        id: deployment
+        run: node scripts/bulletin-deployment.mjs
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      - name: Submit drafts
+        if: steps.deployment.outputs.ready == 'true'
+        run: node scripts/bulletin-submit.mjs
+        env:
+          BULLETIN_INGEST_URL: ${{ vars.BULLETIN_INGEST_URL }}
+          BULLETIN_INGEST_TOKEN: ${{ secrets.BULLETIN_INGEST_TOKEN }}

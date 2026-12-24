@@ -8,6 +8,7 @@ import { MockAnalysisProvider } from "./providers/mock";
 import { MagicChordsProvider } from "./providers/magic-chords";
 import { createQueueRuntime } from "./analysis/queue-runtime";
 import { handleAuthAccess } from "./routes/auth-access";
+import { createBulletinIngest } from "./bulletin/ingest";
 import { readSongTool } from "./routes/song-tool-read";
 import { writeSongTool } from "./routes/song-tool-write";
 import {
@@ -68,6 +69,7 @@ export function createServer(
 
   app.get("/api/demo", handleDemo);
   app.get("/api/auth/access", handleAuthAccess);
+  app.post("/api/bulletin/ingest", createBulletinIngest());
   app.get("/api/setlists", listSetlists);
   app.post("/api/setlists/current", currentSetlist);
   app.post("/api/setlists/services", createServiceSetlist);

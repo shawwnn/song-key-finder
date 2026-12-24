@@ -10,6 +10,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import AppShell from "@/components/layout/AppShell";
 import Analyze from "./pages/AnalyzeRoute";
 import Index from "./pages/Index";
+import WhatsNew from "./pages/WhatsNew";
 import NotFound from "./pages/NotFound";
 import Songs from "./pages/Songs";
 import SavedSongs from "./pages/SavedSongs";
@@ -46,6 +47,7 @@ const App = () => {
               <Routes>
                 <Route element={<AppShell />}>
                   <Route path="/" element={<Index />} />
+                  <Route path="/whats-new" element={<WhatsNew />} />
                   <Route path="/analyze" element={<Analyze />} />
                   <Route path="/songs" element={<Songs />} />
                   <Route path="/saved-songs" element={<SavedSongs />} />
