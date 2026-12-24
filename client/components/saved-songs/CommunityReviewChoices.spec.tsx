@@ -20,7 +20,7 @@ describe("community review choices", () => {
 
   it("lets a reviewer confirm an unlinked original", () => {
     const act = vi.fn();
-    render(<CommunityReviewChoices postId="post" summary={{ ...summary, suggestions: [] }}
+    render(<CommunityReviewChoices postId="post" summary={{ ...summary, recordingId: null, suggestions: [] }}
       context={{ reviewer: true, admin: false }} act={act} busy={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Confirm key" }));
     expect(act).toHaveBeenCalledWith({

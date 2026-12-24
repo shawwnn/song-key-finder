@@ -6,7 +6,7 @@ export type CommunityAct = (action: CommunityAction) => Promise<boolean>;
 export function CommunityReviewChoices({ postId, summary, context, act, busy }: {
   postId: string; summary: CommunitySummary; context?: CommunityContext; act: CommunityAct; busy: boolean;
 }) {
-  const choices = summary.suggestions.length ? summary.suggestions : [
+  const choices = summary.suggestions.length ? summary.suggestions : summary.recordingId ? [] : [
     { id: null, key: summary.key, mode: summary.mode, mine: false, count: 0 },
   ];
   return <ul className="space-y-2">
