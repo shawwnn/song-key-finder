@@ -4,6 +4,8 @@ import { useAuth } from "@/auth/AuthProvider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
+import { CommunityKeyControl } from "@/components/saved-songs/CommunityKeyControl";
+import { useCommunityVerification } from "@/lib/use-community-verification";
 import { SongPostRow } from "@/components/saved-songs/SongPostRow";
 import { listSongPosts, readVisibleSongUsage } from "@/lib/song-post-list";
 import type { SongPost } from "@/lib/song-post";
@@ -29,6 +31,8 @@ export default function Songs() {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
+  const postIds = useMemo(() => posts.map((post) => post.id), [posts]);
+  const verification = useCommunityVerification(postIds, status === "signedIn" ? user?.id : undefined, reload);
   useEffect(() => {
     if (status !== "signedIn") {
       setPosts([]);
@@ -97,6 +101,9 @@ export default function Songs() {
         {descending ? "↓" : "↑"}
       </button>
     </div>
+    {verification.failed && <p role="status" className="text-sm text-muted-foreground">
+      Key verification is temporarily unavailable.
+    </p>}
     {error ? <p role="alert">Could not load Songs. Refresh to try again.</p> : null}
     {postId && !loading && !error && !posts.some((post) => post.id === postId) ? (
       <p role="status" className="text-sm text-muted-foreground">That post is no longer available.</p>
@@ -109,6 +116,9 @@ export default function Songs() {
           owner={post.posterId === user?.id}
           lastUsedOn={usage.get(post.songId ?? "")}
           userId={user?.id}
+          verification={verification.summaries?.get(post.id) && <CommunityKeyControl
+            post={post} posts={posts} owner={post.posterId === user?.id}
+            summary={verification.summaries.get(post.id)!} context={verification.context} />}
           highlighted={post.id === postId}
           onChanged={() => setReload((value) => value + 1)}
         />
