@@ -15,7 +15,7 @@ function compareUsage(a: SongPost, b: SongPost, usage: Map<string, string>, late
 }
 
 export default function Songs() {
-  const { user } = useAuth();
+  const { status, user } = useAuth();
   const [posts, setPosts] = useState<SongPost[]>([]);
   const [usage, setUsage] = useState<Map<string, string>>(new Map());
   const [tab, setTab] = useState("all");
@@ -26,13 +26,20 @@ export default function Songs() {
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
   useEffect(() => {
+    if (status !== "signedIn") {
+      setPosts([]);
+      setUsage(new Map());
+      setError(false);
+      setLoading(status === "loading");
+      return;
+    }
     setLoading(true);
     setError(false);
     void listSongPosts().then(async (items) => {
       setPosts(items);
       setUsage(await readVisibleSongUsage(items.flatMap((post) => post.songId ? [post.songId] : [])));
     }).catch(() => setError(true)).finally(() => setLoading(false));
-  }, [reload]);
+  }, [reload, status]);
   const visible = useMemo(() => posts
     .filter((post) => tab === "all" || post.posterId === user?.id)
     .filter((post) => `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
@@ -43,6 +50,16 @@ export default function Songs() {
       return descending ? -result : result;
     }),
   [posts, tab, user?.id, search, sortBy, descending, usage]);
+  if (status !== "signedIn") {
+    const message = status === "loading" ? "Checking your sign-in…" :
+      status === "unconfigured" ? "Songs are not configured in this environment." :
+      status === "accessDenied" ? "This account cannot access shared songs." :
+      "Sign in to browse and share songs.";
+    return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
+      <h1 className="font-display text-3xl font-semibold">Songs</h1>
+      <p role={status === "loading" ? "status" : "note"}>{message}</p>
+    </main>;
+  }
   return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
     <h1 className="font-display text-3xl font-semibold">Songs</h1>
     <Link to="/saved-songs" className="text-sm text-primary underline">Review older private saves</Link>
