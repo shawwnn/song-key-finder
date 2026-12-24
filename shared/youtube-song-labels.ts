@@ -1,8 +1,9 @@
 const recordingLabel = /^(?:official\s+)?(?:audio|(?:music|lyrics?|lyric)\s+video|video|visuali[sz]er|lyrics?)$/i;
-const versionLabel = /^(?:live(?:\s+(?:at|from|in|on)\s+.+|\s+(?:version|performance))?|acoustic(?:\s+version)?|cover(?:\s+(?:by\s+.+|version))?|(?:.+\s+)?remix)$/i;
+const liveLabel = /^live(?:\s+(?:at|from|in|on)\s+.+|\s+(?:version|performance))?$/i;
+const versionLabel = /^(?:acoustic(?:\s+version)?|cover(?:\s+(?:by\s+.+|version))?|(?:.+\s+)?remix)$/i;
 
 function isRecordingLabel(value: string): boolean {
-  return recordingLabel.test(value.trim()) || versionLabel.test(value.trim());
+  return recordingLabel.test(value.trim()) || liveLabel.test(value.trim()) || versionLabel.test(value.trim());
 }
 
 export function stripYouTubeLabels(value: string): string {

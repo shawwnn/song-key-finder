@@ -7,10 +7,12 @@ export function SongVideoThumbnail({
   url,
   title,
   featured = false,
+  onError,
 }: {
   url?: string | null;
   title?: string;
   featured?: boolean;
+  onError?: () => void;
 }) {
   const videoId = url ? getSongVideoId(url) : null;
   const [failedId, setFailedId] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export function SongVideoThumbnail({
         alt=""
         loading="lazy"
         referrerPolicy="no-referrer"
-        onError={() => setFailedId(videoId)}
+        onError={() => { setFailedId(videoId); onError?.(); }}
       />
       <span
         className="absolute inset-0 flex items-center justify-center"
