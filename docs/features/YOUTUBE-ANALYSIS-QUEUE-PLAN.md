@@ -192,6 +192,12 @@ The group plans contain proposed subphases. File names and boundaries can be ref
 
 Each breakout plan should identify its owner, affected files, dependencies, acceptance criteria, failure cases and evidence required for completion. Link it from this document and record decisions that change the approved behavior.
 
+### Setlist form implementation update
+
+The approved YouTube-first setlist form and Smart Fill decisions are implemented on the local
+`codex/setlist-smart-fill` branch. See the [implementation summary](./SETLIST-ANALYZE-FORM-INTEGRATION-IMPLEMENTATION.md)
+for scope, verification and the linked subphase commits. This branch has not been pushed or deployed.
+
 The architecture plan comes first. Queue processing and the shared interface depend on its contracts. Setlist integration depends on working queue behavior and verified setlist permissions. Release preparation depends on evidence from all earlier plans.
 
 ## Scope and boundaries
