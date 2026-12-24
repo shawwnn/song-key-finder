@@ -1,6 +1,6 @@
 # What's New bulletin
 
-Status: Product direction agreed. Implementation deferred.
+Status: Integration approach approved. Local implementation in progress.
 
 ## Purpose
 
@@ -81,8 +81,8 @@ No deployment or infrastructure changes are authorized by this plan.
 
 | Group | Phases | Summary |
 |---|---|---|
-| 1 | 0, 1 | Integration decision and change record format |
-| 2 | 2 | Private draft generation and deployment verification |
+| 1 | 0, 1, 2 | Change records, storage, and protected draft submission |
+| 2 | 2 | GitHub workflow and deployment verification |
 | 3 | 3 | Admin review and publication controls |
 | 4 | 4, 5 | Public bulletin, history, and release verification |
 
