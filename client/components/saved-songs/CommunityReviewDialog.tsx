@@ -17,7 +17,8 @@ export function CommunityReviewDialog({ post, posts, owner, summary, context, ac
       <Button variant="ghost" size="sm" className="gap-2"
         aria-label={`View ${summary.count} confirmations for ${post.title}`}>
         <CommunityAvatars people={summary.avatars} count={summary.count} />
-        {summary.count ? <span className="text-success">✓ {summary.count}</span> : "Unconfirmed"}
+        {summary.count ? <span className="text-success">✓ {summary.count}</span>
+          : summary.adminOverride ? "Admin approved" : "Unconfirmed"}
       </Button>
     </DialogTrigger>
     <DialogContent className="max-h-[85vh] overflow-y-auto">
