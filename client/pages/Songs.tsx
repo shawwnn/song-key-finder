@@ -1,0 +1,44 @@
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/auth/AuthProvider";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { SongPostRow } from "@/components/saved-songs/SongPostRow";
+import { listSongPosts } from "@/lib/song-post-list";
+import type { SongPost } from "@/lib/song-post";
+
+export default function Songs() {
+  const { user } = useAuth();
+  const [posts, setPosts] = useState<SongPost[]>([]);
+  const [tab, setTab] = useState("all");
+  const [search, setSearch] = useState("");
+  const [order, setOrder] = useState("newest");
+  const [error, setError] = useState(false);
+  useEffect(() => { void listSongPosts().then(setPosts).catch(() => setError(true)); }, []);
+  const visible = useMemo(() => posts
+    .filter((post) => tab === "all" || post.posterId === user?.id)
+    .filter((post) => `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => order === "az" ? a.title.localeCompare(b.title) :
+      order === "za" ? b.title.localeCompare(a.title) :
+      order === "oldest" ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt)),
+  [posts, tab, user?.id, search, order]);
+  return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
+    <h1 className="font-display text-3xl font-semibold">Songs</h1>
+    <Tabs value={tab} onValueChange={setTab}>
+      <TabsList><TabsTrigger value="all">All Songs</TabsTrigger><TabsTrigger value="mine">My Posts</TabsTrigger></TabsList>
+    </Tabs>
+    <Input aria-label="Search title or artist" placeholder="Search title or artist" value={search}
+      onChange={(event) => setSearch(event.target.value)} />
+    <div className="flex items-center gap-2">
+      <label htmlFor="song-sort" className="text-sm">Sort</label>
+      <select id="song-sort" value={order === "oldest" ? "newest" : order === "za" ? "az" : order}
+        onChange={(event) => setOrder(event.target.value)}>
+        <option value="newest">Date posted</option><option value="az">Song title</option>
+      </select>
+      <button type="button" onClick={() => setOrder(({ newest: "oldest", oldest: "newest", az: "za", za: "az" } as const)[order as "newest" | "oldest" | "az" | "za"])}
+        aria-label="Reverse sort order">↕</button>
+    </div>
+    {error ? <p role="alert">Could not load Songs. Refresh to try again.</p> : null}
+    {visible.length ? visible.map((post) => <SongPostRow key={post.id} post={post} owner={post.posterId === user?.id} />)
+      : <p className="text-sm text-muted-foreground">No songs found.</p>}
+  </main>;
+}
