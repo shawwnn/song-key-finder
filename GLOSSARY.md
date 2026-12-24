@@ -4,6 +4,16 @@ The language of shared songs, weekly services, and the people who lead them.
 
 ## Language
 
+**Song Title**:
+The name of a song composition, excluding recording labels such as “Official Audio” when those labels are not
+part of the name.
+_Avoid_: YouTube Video Title
+
+**YouTube Video Title**:
+The title supplied by YouTube for a particular video. It may include a **Song Title**, a performer, and labels
+describing the recording or video.
+_Avoid_: Song Title when referring to the full video title
+
 **Catalog Song**:
 A shared song entry with a title and a stable identity used in weekly setlists.
 _Avoid_: Saved song, when referring to the shared catalog
