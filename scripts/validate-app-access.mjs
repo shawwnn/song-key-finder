@@ -40,7 +40,10 @@ try {
       [id, JSON.stringify({ email, email_verified: id !== outsider })]);
   }
   await query("insert into public.saved_song_admins(user_id) values ($1)", [admin]);
-  await query("insert into private.app_access_grants(email) values ('admin@example.com'), ('member@example.com')");
+  await query("select set_config('request.jwt.claim.role', 'service_role', false)");
+  const staged = await scalar("select public.stage_app_access(array['Admin@example.com','member@example.com'])");
+  assert.deepEqual(staged, { expected: 2, missing: 0, extra: 0, linked_admins: 1 });
+  await query("select set_config('request.jwt.claim.role', 'authenticated', false)");
   await query("insert into public.saved_songs(user_id,song_title,key_tonic,mode) values ($1,'Fixture','G','Major')", [member]);
   await user(admin);
   assert.deepEqual(await scalar("select public.claim_app_access()"), { enforced: false, allowed: true });
