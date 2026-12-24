@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { queueApi } from "./queue-api";
+import type { QueueSourceMetadata } from "@shared/analysis-queue";
 import { useQueueActivity } from "./use-queue-activity";
 import { useQueueSession } from "./use-queue-session";
 
@@ -21,8 +22,8 @@ export function useQueueController() {
     return () => { live = false; };
   }, []);
 
-  async function submit(url: string) {
-    const result = await queueApi.submit(url, userId ? undefined : session.getToken());
+  async function submit(url: string, metadata?: QueueSourceMetadata | null) {
+    const result = await queueApi.submit(url, userId ? undefined : session.getToken(), metadata);
     if (result.guestToken) session.remember(result.guestToken);
     activity.refresh();
     return result.entryId;

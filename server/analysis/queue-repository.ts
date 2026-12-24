@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { QueueEntryStatus } from "@shared/analysis-queue";
+import type { QueueSourceMetadata } from "@shared/analysis-queue";
 import type { SetlistComparisonSnapshot, SetlistSourceMetadata } from "@shared/setlist-comparison";
 import type { ProviderResult } from "../providers/types";
 import { QueueStorageUnavailable } from "./queue-database";
@@ -36,11 +37,12 @@ export type QueueUpdate =
 export class QueueRepository {
   constructor(private readonly db: SupabaseClient) {}
 
-  async enqueue(owner: QueueOwner, url: string): Promise<string | null> {
-    const { data, error } = await this.db.rpc("enqueue_analysis", {
+  async enqueue(owner: QueueOwner, url: string, metadata: QueueSourceMetadata | null): Promise<string | null> {
+    const { data, error } = await this.db.rpc("enqueue_analysis_with_metadata", {
       p_owner: "userId" in owner ? owner.userId : null,
       p_guest_hash: "guestHash" in owner ? owner.guestHash : null,
       p_url: url,
+      p_metadata: metadata,
     });
     if (error) throw new QueueStorageUnavailable();
     return data as string | null;

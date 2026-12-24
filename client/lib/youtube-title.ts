@@ -5,6 +5,11 @@ export interface YouTubeOEmbedResponse {
   author_name?: string;
 }
 
+export interface YouTubeQueueMetadata {
+  title: string;
+  author: string | null;
+}
+
 export async function fetchYouTubeMetadata(
   sourceUrl: string, signal?: AbortSignal,
 ): Promise<Pick<YouTubeOEmbedResponse, "title" | "author_name">> {
@@ -28,4 +33,9 @@ export async function fetchYouTubeMetadata(
 
 export async function fetchYouTubeTitle(sourceUrl: string): Promise<string> {
   return (await fetchYouTubeMetadata(sourceUrl)).title;
+}
+
+export async function fetchYouTubeQueueMetadata(sourceUrl: string): Promise<YouTubeQueueMetadata> {
+  const metadata = await fetchYouTubeMetadata(sourceUrl);
+  return { title: metadata.title, author: metadata.author_name ?? null };
 }

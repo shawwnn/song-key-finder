@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,9 @@ function compareUsage(a: SongPost, b: SongPost, usage: Map<string, string>, late
 
 export default function Songs() {
   const { status, user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const postId = searchParams.get("post");
+  const scrolledPost = useRef<string | null>(null);
   const [posts, setPosts] = useState<SongPost[]>([]);
   const [usage, setUsage] = useState<Map<string, string>>(new Map());
   const [tab, setTab] = useState("all");
@@ -40,16 +44,27 @@ export default function Songs() {
       setUsage(await readVisibleSongUsage(items.flatMap((post) => post.songId ? [post.songId] : [])));
     }).catch(() => setError(true)).finally(() => setLoading(false));
   }, [reload, status]);
+  useEffect(() => {
+    if (!postId) { scrolledPost.current = null; return; }
+    if (status !== "signedIn" || loading || error || scrolledPost.current === postId) return;
+    if (!posts.some((post) => post.id === postId)) return;
+    const target = document.getElementById(`song-post-${postId}`);
+    if (!target) return;
+    scrolledPost.current = postId;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [error, loading, postId, posts, status]);
   const visible = useMemo(() => posts
-    .filter((post) => tab === "all" || post.posterId === user?.id)
-    .filter((post) => `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
+    .filter((post) => post.id === postId || tab === "all" || post.posterId === user?.id)
+    .filter((post) => post.id === postId || `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
+      if (postId && a.id !== b.id) return a.id === postId ? -1 : b.id === postId ? 1 : 0;
       const result = sortBy === "title" ? a.title.localeCompare(b.title) :
         sortBy === "used" ? compareUsage(a, b, usage, descending) :
         a.createdAt.localeCompare(b.createdAt);
       return descending ? -result : result;
     }),
-  [posts, tab, user?.id, search, sortBy, descending, usage]);
+  [posts, tab, user?.id, search, sortBy, descending, usage, postId]);
   if (status !== "signedIn") {
     const message = status === "loading" ? "Checking your sign-in…" :
       status === "unconfigured" ? "Songs are not configured in this environment." :
@@ -83,6 +98,9 @@ export default function Songs() {
       </button>
     </div>
     {error ? <p role="alert">Could not load Songs. Refresh to try again.</p> : null}
+    {postId && !loading && !error && !posts.some((post) => post.id === postId) ? (
+      <p role="status" className="text-sm text-muted-foreground">That post is no longer available.</p>
+    ) : null}
     {visible.length ? (
       visible.map((post) => (
         <SongPostRow
@@ -91,6 +109,7 @@ export default function Songs() {
           owner={post.posterId === user?.id}
           lastUsedOn={usage.get(post.songId ?? "")}
           userId={user?.id}
+          highlighted={post.id === postId}
           onChanged={() => setReload((value) => value + 1)}
         />
       ))

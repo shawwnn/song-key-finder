@@ -40,7 +40,7 @@ export function QueueActivityPanel() {
           <SheetDescription>Your recent songs and their progress.</SheetDescription>
         </SheetHeader>
         {queue.error && <p role="alert">Activity could not be refreshed.</p>}
-        <ul>{queue.entries.map((entry) => <QueueEntryRow key={entry.id} entry={entry} onRetry={retry} />)}</ul>
+        <ul>{queue.entries.map((entry) => <QueueEntryRow key={entry.id} entry={entry} onRetry={retry} onViewPost={queue.closePanel} />)}</ul>
         <Link to="/analyze" className="text-sm text-primary" onClick={queue.closePanel}>Open Analyze</Link>
       </SheetContent>
     </Sheet>

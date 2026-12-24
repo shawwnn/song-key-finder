@@ -1,9 +1,16 @@
 import { queueFailure, safeQueueFailure } from "../../shared/analysis-queue-errors";
 import type { QueueEntry } from "@shared/analysis-queue";
 import type { QueueRecord } from "./queue-repository";
+import { queueVideoThumbnailUrl } from "../../shared/analysis-queue-request";
 
 export function presentQueueEntry(row: QueueRecord): QueueEntry {
-  const base = { id: row.id, url: row.url, createdAt: Date.parse(row.created_at) };
+  const base = {
+    id: row.id,
+    url: row.url,
+    createdAt: Date.parse(row.created_at),
+    title: row.source_metadata?.title ?? row.comparison_snapshot?.title,
+    thumbnailUrl: queueVideoThumbnailUrl(row.url),
+  };
   const completedAt = Date.parse(row.completed_at ?? row.created_at);
   switch (row.status) {
     case "queued":

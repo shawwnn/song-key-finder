@@ -10,11 +10,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { validateSongUrl } from "@/lib/validate-song-url";
 
-export function SongPostRow({ post, owner, userId, lastUsedOn, onChanged }: { post: SongPost; owner: boolean; userId?: string; lastUsedOn?: string; onChanged: () => void }) {
+export function SongPostRow({ post, owner, userId, lastUsedOn, onChanged, highlighted = false }: {
+  post: SongPost; owner: boolean; userId?: string; lastUsedOn?: string; onChanged: () => void; highlighted?: boolean;
+}) {
   const [imageFailed, setImageFailed] = useState(false);
   const source = post.sourceUrl ? validateSongUrl(post.sourceUrl) : null;
   const videoId = source?.status === "valid" ? source.videoId : null;
-  return <article className={`grid gap-3 border-b border-border py-4 ${videoId ? "grid-cols-3 md:grid-cols-[minmax(0,1fr)_300px]" : "grid-cols-1"}`}>
+  return <article id={`song-post-${post.id}`} tabIndex={highlighted ? -1 : undefined}
+    className={`grid gap-3 border-b border-border py-4 transition-colors ${highlighted ? "rounded-lg bg-primary/5 ring-2 ring-primary/60" : ""} ${videoId ? "grid-cols-3 md:grid-cols-[minmax(0,1fr)_300px]" : "grid-cols-1"}`}>
     <div className="min-w-0 space-y-2">
       <h2 className="break-words font-semibold">{post.title}</h2>
       {post.artist && <p className="text-sm text-muted-foreground">{post.artist}</p>}

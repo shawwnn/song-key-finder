@@ -1,6 +1,6 @@
 import type { SetlistComparison } from "@shared/setlist-comparison";
 import type { ComparisonApplyRequest, ComparisonApplyResult } from "@shared/setlist-comparison-request";
-import type { QueueEntry } from "@shared/analysis-queue";
+import type { QueueEntry, QueueSourceMetadata } from "@shared/analysis-queue";
 import type { QueueActivityResponse, QueueSubmitResponse } from "@shared/analysis-queue-response";
 import { apiUrl } from "@/lib/api-url";
 import { supabase } from "@/lib/supabase";
@@ -32,7 +32,8 @@ async function queueRequest<T>(path: string, guestToken?: string, body?: unknown
 export const queueApi = {
   config: () => queueRequest<{ enabled: boolean }>("/config"),
   list: (token?: string, offset = 0) => queueRequest<QueueActivityResponse>(`?offset=${offset}`, token),
-  submit: (url: string, token?: string) => queueRequest<QueueSubmitResponse>("", token, { url }),
+  submit: (url: string, token?: string, metadata?: QueueSourceMetadata | null) =>
+    queueRequest<QueueSubmitResponse>("", token, { url, metadata }),
   setlist: (item: string) => queueRequest<{
     entry: QueueEntry | null; comparison: SetlistComparison | null;
   }>(`/setlist/${item}`),

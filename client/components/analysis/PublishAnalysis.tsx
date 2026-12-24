@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { usePublishAnalysis } from "@/lib/use-publish-analysis";
 import type { AnalysisSongToSave } from "./SaveAnalysisResult";
 import { NameAnalysisDialog } from "./NameAnalysisDialog";
-export function PublishAnalysis({ userId, posterName, song }: { userId: string; posterName: string; song: AnalysisSongToSave }) {
+export function PublishAnalysis({ userId, posterName, song, onViewPost }: {
+  userId: string; posterName: string; song: AnalysisSongToSave; onViewPost?: () => void;
+}) {
   const { state, publish, retry } = usePublishAnalysis(userId, posterName, song);
   if (state.status === "loading") return <p role="status">Saving to Songs…</p>;
   if (state.status === "error") return <div role="alert">
@@ -14,7 +16,7 @@ export function PublishAnalysis({ userId, posterName, song }: { userId: string; 
   return <div role="status" className="space-y-3">
     <p>{state.status === "existing" ? "Already in Songs" : "Analysis saved to Songs"}</p>
     {"id" in state && <Button asChild variant="secondary">
-      <Link to={`/saved-songs?post=${state.id}`}>View post</Link>
+      <Link to={`/songs?post=${state.id}`} onClick={onViewPost}>View post</Link>
     </Button>}
   </div>;
 }

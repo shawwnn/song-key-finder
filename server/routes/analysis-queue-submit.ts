@@ -21,7 +21,10 @@ export function queueSubmitHandler(
         res.status(401).json({ error: { code: "AUTH_UNAUTHORIZED", message: "Sign in again to continue." } });
         return;
       }
-      const entryId = await repository.enqueue(access.owner, parsed.data.url);
+      const metadata = parsed.data.metadata
+        ? { ...parsed.data.metadata, author: parsed.data.metadata.author ?? null }
+        : null;
+      const entryId = await repository.enqueue(access.owner, parsed.data.url, metadata);
       if (!entryId) {
         res.status(409).json({
           error: {

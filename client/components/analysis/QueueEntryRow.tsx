@@ -2,6 +2,7 @@ import type { QueueEntry } from "@shared/analysis-queue";
 import { Button } from "@/components/ui/button";
 import { QueueResultCard } from "./QueueResultCard";
 import { QueueStatusIcon } from "./QueueStatusIcon";
+import { QueueVideoPreview } from "./QueueVideoPreview";
 
 const labels = {
   queued: "Queued",
@@ -11,18 +12,17 @@ const labels = {
   failed: "Failed",
 } as const;
 
-export function QueueEntryRow({ entry, onRetry }: { entry: QueueEntry; onRetry: (url: string) => void }) {
+export function QueueEntryRow({ entry, onRetry, onViewPost }: {
+  entry: QueueEntry; onRetry: (url: string) => void; onViewPost?: () => void;
+}) {
   return (
     <li className="space-y-3 border-b border-border py-4 last:border-0">
-      <a href={entry.url} target="_blank" rel="noreferrer"
-        className="block break-all text-sm font-medium text-foreground underline-offset-4 hover:underline">
-        {entry.url}
-      </a>
+      <QueueVideoPreview title={entry.title} url={entry.url} thumbnailUrl={entry.thumbnailUrl} />
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <QueueStatusIcon status={entry.status} />
         {labels[entry.status]}
       </p>
-      {entry.status === "complete" && <QueueResultCard entry={entry} />}
+      {entry.status === "complete" && <QueueResultCard entry={entry} onViewPost={onViewPost} />}
       {entry.status === "waiting_to_retry" && (
         <p className="text-xs text-muted-foreground">Retry after {new Date(entry.retryAt).toLocaleTimeString()}.</p>
       )}

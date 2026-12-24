@@ -51,6 +51,15 @@ This is the master planning record. Use it when breaking the work into smaller p
 - When a guest signs in, offer to transfer their current results to their account. Transfer only with consent and preserve the original expiry.
 - Shared capacity does not grant access to another user's private video links or results. The panel may show the overall occupied count without revealing private details.
 
+### Video previews and result navigation
+
+- Before adding links from Analyze to the queue, fetch each public video's title and show a review card. Place the title and link in a vertical stack on the left two-thirds; place the thumbnail in the right third.
+- Keep the queue usable when YouTube metadata cannot be read. Label the title as unavailable and retain the validated link and derived thumbnail.
+- Persist detected titles with queue entries so refreshes and signed-in cross-device views keep the same label. Derive thumbnails from the validated YouTube video ID.
+- Show the same two-thirds/one-third title, link and thumbnail layout for queue entries, including the active processing item.
+- “View post” closes the activity panel and opens the matching shared post under Songs. Highlight and scroll to the requested post.
+- “View results” remains an eight-second notification action. Unexpired results remain available under Analyze for 24 hours.
+
 ## Current repository behavior
 
 - client/analysis/analysis-manager.ts manages one active analysis. Starting another stops the current one.

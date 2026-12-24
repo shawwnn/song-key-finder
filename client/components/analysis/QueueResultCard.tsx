@@ -5,7 +5,10 @@ import type { QueueEntry } from "@shared/analysis-queue";
 import { savedSongInputSchema } from "@/lib/saved-song";
 import { SaveAnalysisResult } from "./SaveAnalysisResult";
 
-export function QueueResultCard({ entry }: { entry: Extract<QueueEntry, { status: "complete" }> }) {
+export function QueueResultCard({ entry, onViewPost }: {
+  entry: Extract<QueueEntry, { status: "complete" }>;
+  onViewPost?: () => void;
+}) {
   const { user } = useAuth();
   const parsed = savedSongInputSchema.safeParse({
     songTitle: "Result",
@@ -25,7 +28,7 @@ export function QueueResultCard({ entry }: { entry: Extract<QueueEntry, { status
         </p>
       ) : null}
       {parsed.success && user ? (
-        <PublishAnalysis key={entry.id} userId={user.id} posterName={posterDisplayName(user)} song={{
+        <PublishAnalysis key={entry.id} userId={user.id} posterName={posterDisplayName(user)} onViewPost={onViewPost} song={{
           keyTonic: parsed.data.keyTonic, mode: parsed.data.mode, sourceUrl: parsed.data.sourceUrl,
         }} />
       ) : parsed.success ? (
