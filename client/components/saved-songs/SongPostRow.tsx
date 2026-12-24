@@ -19,7 +19,7 @@ export function SongPostRow({ post, owner, userId, lastUsedOn, onChanged }: { po
       <h2 className="break-words font-semibold">{post.title}</h2>
       {post.artist && <p className="text-sm text-muted-foreground">{post.artist}</p>}
       <p className="font-display text-lg font-semibold text-primary">{post.keyTonic} {post.mode}</p>
-      <p className="text-xs text-muted-foreground">{owner ? "Your post" : "Community post"}</p>
+      <p className="text-xs text-muted-foreground">{owner ? "Your post" : `Posted by ${post.posterName}`}</p>
       <p className="text-xs text-muted-foreground">{lastUsedOn ? `Last used ${lastUsedOn}` : "No recorded use"}</p>
       {owner && userId && <div className="col-span-3 flex gap-2">
         <EditSongPostDialog post={post} userId={userId} onSaved={onChanged} />
