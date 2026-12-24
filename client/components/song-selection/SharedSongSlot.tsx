@@ -9,7 +9,7 @@ import { SongActionsMenu } from "./SongActionsMenu";
 import { SharedSongRemove } from "./SharedSongRemove";
 import { CompactSongSummary } from "./CompactSongSummary";
 import { SongHistoryBrowser } from "./SongHistoryBrowser";
-import { FeaturedSongVideo } from "./FeaturedSongVideo";
+import { SongCardLayout } from "./SongCardLayout";
 import { getSongVideoId } from "@/lib/song-identity";
 
 export function SharedSongSlot({
@@ -44,13 +44,13 @@ export function SharedSongSlot({
   ) : <p className="text-sm text-muted-foreground">Empty slot</p>;
   const videoId = song.youtubeUrl ? getSongVideoId(song.youtubeUrl) : null;
   const openHistory = history ? () => history.open({ setlistId, songId: song.songId, title: song.title }) : undefined;
-  const layout = videoId ? "grid items-start gap-3 grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : "";
-  const info = videoId ? "min-w-0 space-y-2" : "flex min-w-0 items-start gap-2";
   return (
-    <div className={layout}>
-      <div className={info}>
+    <SongCardLayout title={song.title} url={song.youtubeUrl} heading={<>
+      <span className="text-xs text-muted-foreground">{String(position).padStart(2, "0")}</span>
+      <h4 className="break-words text-lg font-semibold">{song.title}</h4>
+    </>}>
         <div className="min-w-0 flex-1">
-          <CompactSongSummary song={song} position={position} featured={Boolean(videoId)} />
+          <CompactSongSummary song={song} position={position} featured={Boolean(videoId)} hideTitle />
         </div>
         {editable ? (
           <SongActionsMenu title={song.title} onEdit={() => changeEditing(true)} labeled={Boolean(videoId)}
@@ -60,8 +60,6 @@ export function SharedSongSlot({
           <SharedSongRemove setlistId={setlistId} song={song} onSaved={onSaved}
             requestedOpen={removeOpen} onOpenChange={setRemoveOpen} />
         )}
-      </div>
-      {videoId && <FeaturedSongVideo videoId={videoId} title={song.title} />}
-    </div>
+    </SongCardLayout>
   );
 }
