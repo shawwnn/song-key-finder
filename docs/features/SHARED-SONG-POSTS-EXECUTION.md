@@ -21,6 +21,7 @@ No pushes, hosted migrations or production deployment are included.
 - 1B ef9567f creates posts linked optionally to catalog songs.
 - 1C 9aff177 limits writes to owners and reads to signed-in users.
 - 1D 3f5700c protects active duplicate detections. 61d81ed records edit history.
+- b917d5f places these migrations after the current main migration sequence.
 
 The policies depend on the posts table. The duplicate index and history trigger build on the same table.
 Typecheck and diff checks passed. All four migrations ran in isolated PostgreSQL 17 with simulated auth.
