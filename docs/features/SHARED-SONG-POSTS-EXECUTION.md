@@ -89,17 +89,20 @@ existing correction path. Migrations are local and need combined database verifi
 - Hosted Supabase project `song-key-finder` applied and recorded versions 023–030 through the dashboard SQL editor.
   A post-apply query confirmed all eight versions, row-level security, three post policies, the usage reader,
   audit function and setlist cutoff helper. The cutoff is open at 22:59 and closed at 23:00 Asia/Manila.
-- Push to `origin/main` remains outstanding.
+- 8477b72 pushed the feature to `origin/main`. The deployed health endpoint responded; `/songs` showed the
+  expected signed-out restriction but initially used a generic load error.
 
 ## Group 6 release review
 
 - a94282f resolves a leftover glossary conflict separator and updates the queue visibility wording.
 - 9e683b7 separates Songs loading, empty and error states after the browser check exposed overlapping messages.
+- 7823de2 shows the signed-in requirement for guests and skips protected catalog reads until sign-in.
 - All feature migrations are additive except the setlist permission function replacements. The legacy `saved_songs`
   table remains intact. If app release is rolled back, keep the new post data and additive tables in place; do not
   drop user posts. Restore the previous setlist permission functions from the immediately preceding migrations
   only after verifying their definitions against the target database.
 - Final diff whitespace check passed, and the branch contains 41 local commits above `origin/main`.
 - Hosted migrations were applied only after confirming the project history ended at 022. The dashboard migration
-  history now ends at 030. Push to `main` remains the final release action. The live Songs card layout still needs
-  review with authenticated data.
+  history now ends at 030. The follow-up signed-out fix passed typecheck, all 338 tests and build, then was pushed
+  to `main`. `/api/ping` responded after the first push. The live Songs card layout still needs review with
+  authenticated data.
