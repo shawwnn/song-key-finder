@@ -27,7 +27,7 @@ export function CommunityReviewDialog({ post, posts, owner, summary, context, ac
       {summary.adminOverride && <p className="text-sm text-primary">Admin approved</p>}
       <ul className="flex flex-wrap gap-2 text-sm">
         {summary.avatars.map((person, index) => <li key={index} className="flex items-center gap-1">
-          <CommunityAvatars people={[person]} count={1} />{person.name ?? person.initial ?? "Member"}
+          <CommunityAvatars people={[person]} count={1} />{person.name ?? `Reviewer ${person.initial ?? ""}`}
         </li>)}
       </ul>
       <CommunityReviewChoices {...{ summary, context, act, busy }} postId={post.id} />
@@ -41,7 +41,7 @@ export function CommunityReviewDialog({ post, posts, owner, summary, context, ac
       {context?.admin && summary.adminOverride && <Button variant="outline" disabled={busy} onClick={() => void act({
         name: "override_community_key", args: { p_post: post.id, p_suggestion: null, p_clear: true },
       })}>Clear admin approval</Button>}
-      {owner && <CommunityMatchControls {...{ post, posts, act, busy }} admin={false} linked={false} />}
+      {owner && <CommunityMatchControls {...{ post, posts, act, busy }} />}
       {context?.admin && summary.recordingId && <Button variant="outline" disabled={busy}
         onClick={() => void act({ name: "unlink_community_recording", args: { p_post: post.id } })}>
         Unlink post</Button>}
