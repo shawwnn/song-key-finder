@@ -89,6 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextUserId = session?.user?.id ?? null;
       if (previousUserId.current !== nextUserId) {
         queryClient.removeQueries({ queryKey: ["saved-songs"] });
+        queryClient.removeQueries({ queryKey: ["community-verification"] });
         previousUserId.current = nextUserId;
       }
       if (!session?.user) {
