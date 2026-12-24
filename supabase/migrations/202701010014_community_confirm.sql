@@ -8,7 +8,7 @@ begin
   recording := private.community_ensure_recording(p_post);
   perform 1 from private.community_recordings where id = recording for update;
   if p_suggestion is null then
-    select id into p_suggestion from private.community_suggestions s
+    select s.id into p_suggestion from private.community_suggestions s
     join private.community_recordings r on r.id = s.recording_id
     where r.id = recording and s.tonic = r.original_key and s.mode = r.original_mode;
   end if;
