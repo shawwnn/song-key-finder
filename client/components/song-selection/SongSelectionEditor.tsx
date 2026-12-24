@@ -51,26 +51,28 @@ export function SongSelectionEditor({
       }}
     >
       <input type="hidden" name="draft" value={title} readOnly />
-      <h4 className="text-xl font-bold sm:text-2xl">{title}</h4>
       <fieldset disabled={editor.busy} className="space-y-3">
-        {!match && (
-          <SongTitlePreview title={title} keepSpelling={keepSpelling} onKeepSpelling={setKeepSpelling} />
-        )}
         <SongEditorFields
           editor={editor}
           setlistId={setlistId}
           match={match}
           matches={matches}
+          smartFill={onSuggestedTitle && <SongSmartFill
+            url={editor.fields.url} title={title} artist={editor.fields.artist}
+            onApply={(suggested, artist) => {
+              const fields = { ...editor.fields, artist: artist || editor.fields.artist };
+              if (formatSongTitle(suggested).toLowerCase() !== formatSongTitle(title).toLowerCase()) {
+                onSuggestedTitle(suggested, fields);
+              } else if (artist) {
+                editor.change("artist", artist);
+              }
+            }} />}
+          title={<>
+            <h4 className="text-xl font-bold sm:text-2xl">{title}</h4>
+            {!match && <SongTitlePreview title={title} keepSpelling={keepSpelling}
+              onKeepSpelling={setKeepSpelling} />}
+          </>}
         />
-        {onSuggestedTitle && <SongSmartFill url={editor.fields.url} title={title} artist={editor.fields.artist}
-          onApply={(suggested, artist) => {
-            const fields = { ...editor.fields, artist: artist || editor.fields.artist };
-            if (formatSongTitle(suggested).toLowerCase() !== formatSongTitle(title).toLowerCase()) {
-              onSuggestedTitle(suggested, fields);
-            } else if (artist) {
-              editor.change("artist", artist);
-            }
-          }} />}
         {section && (
           <SongLeaderSelect
             setlistId={setlistId}
