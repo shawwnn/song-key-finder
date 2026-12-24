@@ -19,7 +19,8 @@ export default function Songs() {
   const [usage, setUsage] = useState<Map<string, string>>(new Map());
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
-  const [order, setOrder] = useState("newest");
+  const [sortBy, setSortBy] = useState("posted");
+  const [descending, setDescending] = useState(true);
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -31,12 +32,13 @@ export default function Songs() {
   const visible = useMemo(() => posts
     .filter((post) => tab === "all" || post.posterId === user?.id)
     .filter((post) => `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => order === "az" ? a.title.localeCompare(b.title) :
-      order === "za" ? b.title.localeCompare(a.title) :
-      order === "oldest" ? a.createdAt.localeCompare(b.createdAt) :
-      order === "used" || order === "unused" ? compareUsage(a, b, usage, order === "used") :
-      b.createdAt.localeCompare(a.createdAt)),
-  [posts, tab, user?.id, search, order, usage]);
+    .sort((a, b) => {
+      const result = sortBy === "title" ? a.title.localeCompare(b.title) :
+        sortBy === "used" ? compareUsage(a, b, usage, descending) :
+        a.createdAt.localeCompare(b.createdAt);
+      return descending ? -result : result;
+    }),
+  [posts, tab, user?.id, search, sortBy, descending, usage]);
   return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
     <h1 className="font-display text-3xl font-semibold">Songs</h1>
     <Tabs value={tab} onValueChange={setTab}>
@@ -46,15 +48,17 @@ export default function Songs() {
       onChange={(event) => setSearch(event.target.value)} />
     <div className="flex items-center gap-2">
       <label htmlFor="song-sort" className="text-sm">Sort</label>
-      <select id="song-sort" value={order === "oldest" ? "newest" : order === "za" ? "az" : order}
-        onChange={(event) => setOrder(event.target.value)}>
-        <option value="newest">Date posted</option><option value="az">Song title</option>
+      <select id="song-sort" value={sortBy} onChange={(event) => {
+        setSortBy(event.target.value);
+        setDescending(event.target.value !== "title");
+      }}>
+        <option value="posted">Date posted</option><option value="title">Song title</option>
         <option value="used">Date used</option>
       </select>
-      <button type="button" onClick={() => setOrder(({ newest: "oldest", oldest: "newest",
-        az: "za", za: "az", used: "unused", unused: "used" } as const)[order as
-          "newest" | "oldest" | "az" | "za" | "used" | "unused"])}
-        aria-label="Reverse sort order">↕</button>
+      <button type="button" onClick={() => setDescending((value) => !value)}
+        aria-label={descending ? "Reverse sort order" : "Restore sort order"}>
+        {descending ? "↓" : "↑"}
+      </button>
     </div>
     {error ? <p role="alert">Could not load Songs. Refresh to try again.</p> : null}
     {visible.length ? visible.map((post) => <SongPostRow key={post.id} post={post} owner={post.posterId === user?.id} lastUsedOn={usage.get(post.songId ?? "")} userId={user?.id} onChanged={() => setReload((value) => value + 1)} />)
