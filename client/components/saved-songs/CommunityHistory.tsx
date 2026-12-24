@@ -20,7 +20,7 @@ export function CommunityHistory({ postId }: { postId: string }) {
     {open && history.data && <ul className="space-y-1 text-sm text-muted-foreground">
       {history.data.map((entry, index) => <li key={index}>
         {entry.action} · {entry.actor?.name ?? entry.actor?.initial ?? "Anonymous"} · {entry.at}
-        {typeof entry.detail.key === "string" && ` · ${entry.detail.key}`}
+        {typeof entry.detail.key === "string" && ` · ${entry.detail.key} ${entry.detail.mode ?? ""}`}
       </li>)}
     </ul>}
   </div>;
