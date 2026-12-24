@@ -71,6 +71,12 @@ A song in the shared catalog that can be referenced by multiple setlists. Its id
 **Posted analysis**:
 A song analysis shared for others to view, with an identified poster responsible for its content.
 
+**Recording**:
+A particular recorded performance of a song or **Mashup / medley**. Different performances can have different keys and confirmations.
+
+**Mashup / medley**:
+A combined performance of multiple songs treated as one song entry, with the song titles separated by ` & `.
+
 **Setlist entry**:
 A song's placement in a particular service setlist, including its service key and source link when available.
 
