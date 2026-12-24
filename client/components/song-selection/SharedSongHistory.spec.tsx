@@ -29,7 +29,7 @@ it("opens read-only history without offering version changes", async () => {
       </SongHistoryProvider>
     </MemoryRouter>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "View previous versions" }));
+  fireEvent.click(screen.getByRole("button", { name: "View history for Amazing Grace" }));
   await screen.findByText("Kiro");
   expect(screen.queryByRole("button", { name: "Use this version" })).toBeNull();
 });

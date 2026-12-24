@@ -9,8 +9,7 @@ import { SongActionsMenu } from "./SongActionsMenu";
 import { SharedSongRemove } from "./SharedSongRemove";
 import { CompactSongSummary } from "./CompactSongSummary";
 import { SongHistoryBrowser } from "./SongHistoryBrowser";
-import { SongCardLayout } from "./SongCardLayout";
-import { getSongVideoId } from "@/lib/song-identity";
+import { SongRowLayout } from "./SongRowLayout";
 
 export function SharedSongSlot({
   setlistId, section, position, song, editable, suggestion, onSuggestionClose, onLinkSaved, onSaved,
@@ -44,24 +43,21 @@ export function SharedSongSlot({
       <Plus className="size-4" aria-hidden="true" /> Add song
     </Button>
   ) : <p className="text-sm text-muted-foreground">Empty slot</p>;
-  const videoId = song.youtubeUrl ? getSongVideoId(song.youtubeUrl) : null;
   const openHistory = history ? () => history.open({ setlistId, songId: song.songId, title: song.title }) : undefined;
   return (
-    <SongCardLayout title={song.title} url={song.youtubeUrl} heading={<>
-      <span className="text-xs text-muted-foreground">{String(position).padStart(2, "0")}</span>
-      <h4 className="break-words text-lg font-semibold">{song.title}</h4>
-    </>}>
-        <div className="min-w-0 flex-1">
-          <CompactSongSummary song={song} position={position} featured={Boolean(videoId)} hideTitle />
-        </div>
-        {editable ? (
-          <SongActionsMenu title={song.title} onEdit={() => changeEditing(true)} labeled={Boolean(videoId)}
-            onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)} onHistory={openHistory} />
-        ) : <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} />}
-        {editable && (
-          <SharedSongRemove setlistId={setlistId} song={song} onSaved={onSaved}
-            requestedOpen={removeOpen} onOpenChange={setRemoveOpen} />
-        )}
-    </SongCardLayout>
+    <SongRowLayout title={song.title} url={song.youtubeUrl}
+      heading={<h4 className="break-words text-base font-semibold">
+        <span className="mr-2 text-xs font-normal text-muted-foreground">{String(position).padStart(2, "0")}</span>{" "}
+        {song.title}
+      </h4>}
+      actions={editable ? (
+        <SongActionsMenu title={song.title} onEdit={() => changeEditing(true)}
+          onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)} onHistory={openHistory} />
+      ) : <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} compact />}
+    >
+      <CompactSongSummary song={song} position={position} featured hideTitle />
+      {editable && <SharedSongRemove setlistId={setlistId} song={song} onSaved={onSaved}
+        requestedOpen={removeOpen} onOpenChange={setRemoveOpen} />}
+    </SongRowLayout>
   );
 }

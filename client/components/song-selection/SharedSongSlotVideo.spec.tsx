@@ -7,19 +7,16 @@ afterEach(cleanup);
 const song = { songId: "joy", title: "Joy", key: "G" };
 const props = { setlistId: "week", section: "praise" as const, position: 1 as const, editable: true, onSaved: vi.fn() };
 
-it("features a linked song with a wide, clickable YouTube preview", () => {
+it("shows a leading clickable YouTube preview and a fallback if it fails", () => {
   const { container } = render(
     <SharedSongSlot {...props} song={{ ...song, youtubeUrl: "https://youtu.be/abcdefghijk" }} />,
   );
   const preview = screen.getByRole("link", { name: "Open YouTube video for Joy" });
   expect(preview.getAttribute("href")).toBe("https://www.youtube.com/watch?v=abcdefghijk");
-  const card = preview.closest(".grid");
-  expect(card?.className).toContain("minmax(0,1fr)_minmax(0,2fr)");
-  expect(card?.firstElementChild?.textContent).toContain("Actions");
-  expect(screen.queryByText("Open YouTube")).toBeNull();
-  const image = container.querySelector("img")!;
-  fireEvent.error(image);
-  expect(screen.getByText("Thumbnail unavailable")).toBeTruthy();
+  expect(preview.parentElement?.nextElementSibling?.textContent).toContain("Joy");
+  expect(screen.getByRole("button", { name: "Actions for Joy" })).toBeTruthy();
+  fireEvent.error(container.querySelector("img")!);
+  expect(screen.getByRole("link", { name: "Open YouTube" })).toBeTruthy();
 });
 
 it("keeps songs without a valid video compact", () => {
