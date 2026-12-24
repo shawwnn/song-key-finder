@@ -33,8 +33,8 @@ export function SongSelectionFields({
       {fieldInput("url", "YouTube link (optional)", 2048, "min-h-14 text-base")}
       {smartFill}
       {title}
-      {fieldInput("key", "Key (optional)", 12)}
       {fieldInput("artist", "Artist / channel (optional)", 200)}
+      {fieldInput("key", "Key (optional)", 12)}
     </div>
   );
 }
