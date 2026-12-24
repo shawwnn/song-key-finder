@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { Link } from "react-router-dom";
 import { SongPostRow } from "@/components/saved-songs/SongPostRow";
 import { listSongPosts, readVisibleSongUsage } from "@/lib/song-post-list";
 import type { SongPost } from "@/lib/song-post";
@@ -41,6 +42,7 @@ export default function Songs() {
   [posts, tab, user?.id, search, sortBy, descending, usage]);
   return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
     <h1 className="font-display text-3xl font-semibold">Songs</h1>
+    <Link to="/saved-songs" className="text-sm text-primary underline">Review older private saves</Link>
     <Tabs value={tab} onValueChange={setTab}>
       <TabsList><TabsTrigger value="all">All Songs</TabsTrigger><TabsTrigger value="mine">My Posts</TabsTrigger></TabsList>
     </Tabs>

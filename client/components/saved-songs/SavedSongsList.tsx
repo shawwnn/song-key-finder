@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { PublishLegacySavedSong } from "./PublishLegacySavedSong";
 import { ExternalLink, LoaderCircle, Pencil, RefreshCw, Trash2, WandSparkles } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -243,6 +244,7 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
           </TooltipTrigger>
           <TooltipContent>{titleQuery.isPending ? "Loading title…" : titleQuery.data ?? "Title unavailable"}</TooltipContent>
         </Tooltip> : null}
+        <PublishLegacySavedSong song={song} />
         <Button type="button" variant="secondary" size="sm" aria-label={`Edit ${song.songTitle}`} onClick={() => setIsEditing(true)}><Pencil aria-hidden="true" /> Edit</Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
