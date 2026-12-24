@@ -5,7 +5,9 @@ import { readPublishedBulletins } from "@/lib/bulletin-repository";
 import { BulletinList } from "./BulletinList";
 
 export function LatestBulletins() {
-  const query = useQuery({ queryKey: ["bulletins", "latest"], queryFn: () => readPublishedBulletins(0, 3) });
+  const query = useQuery({
+    queryKey: ["bulletins", "latest"], queryFn: () => readPublishedBulletins(0, 3), retry: false,
+  });
   return (
     <section aria-labelledby="whats-new" className="mx-auto w-full max-w-6xl px-5 pt-12 sm:px-8 sm:pt-16">
       <h1 id="whats-new" className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">What's New</h1>

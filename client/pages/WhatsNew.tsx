@@ -12,6 +12,7 @@ export default function WhatsNew() {
   const query = useQuery({
     queryKey: ["bulletins", "history", page],
     queryFn: () => readPublishedBulletins(page * pageSize, pageSize + 1),
+    retry: false,
   });
   return (
     <section className="mx-auto w-full max-w-6xl space-y-5 px-5 py-12 sm:px-8">
