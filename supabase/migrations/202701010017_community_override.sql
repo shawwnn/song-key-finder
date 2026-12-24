@@ -1,5 +1,6 @@
 begin;
-create function public.override_community_key(p_post uuid, p_suggestion uuid, p_clear boolean default false) returns void
+create function public.override_community_key(p_post uuid, p_suggestion uuid, p_clear boolean default false)
+returns void
 language plpgsql security definer set search_path = '' as $$
 declare recording uuid; chosen private.community_suggestions;
 begin

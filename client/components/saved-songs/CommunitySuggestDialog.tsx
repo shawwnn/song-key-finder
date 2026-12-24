@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader } from "@/components/ui/dialog";
+import { DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import type { CommunityAct } from "./CommunityReviewChoices";
 import type { KeyDraft } from "./CommunityKeyPicker";
 
