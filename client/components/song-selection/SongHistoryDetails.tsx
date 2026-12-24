@@ -1,5 +1,5 @@
 import type { SongHistoryEntry } from "@/lib/song-selection";
-import { SongVideoThumbnail } from "./SongVideoThumbnail";
+import { SongCardLayout } from "./SongCardLayout";
 import { SongLeaderLabel } from "./SongLeaderLabel";
 
 export function SongHistoryDetails({
@@ -10,8 +10,7 @@ export function SongHistoryDetails({
   title: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-      <SongVideoThumbnail url={entry?.youtubeUrl} title={title} />
+    <SongCardLayout title={title} url={entry?.youtubeUrl} heading={false}>
       {entry ? (
         <div className="space-y-1 text-sm text-muted-foreground">
           <p>
@@ -27,6 +26,6 @@ export function SongHistoryDetails({
           No team history recorded.
         </p>
       )}
-    </div>
+    </SongCardLayout>
   );
 }

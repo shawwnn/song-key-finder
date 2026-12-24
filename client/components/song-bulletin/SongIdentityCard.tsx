@@ -1,5 +1,4 @@
-import { VideoReference } from "./VideoReference";
-import { SongVideoThumbnail } from "@/components/song-selection/SongVideoThumbnail";
+import { SongCardLayout } from "@/components/song-selection/SongCardLayout";
 import type { DuplicatePreview } from "@/lib/song-bulletin";
 
 export function SongIdentityCard({
@@ -20,16 +19,12 @@ export function SongIdentityCard({
         <ul className="space-y-2 text-sm">
           {versions.map((version, index) => (
             <li key={index} className="rounded-md border border-border p-2">
+              <SongCardLayout title={song.title} url={version.url} heading={false}>
               <p>
                 Key {version.key || "Not set"} ·{" "}
                 {version.artist || "Artist not set"}
               </p>
-              {version.url && (
-                <>
-                  <SongVideoThumbnail url={version.url} title={song.title} />
-                  <VideoReference url={version.url} />
-                </>
-              )}
+              </SongCardLayout>
             </li>
           ))}
         </ul>
