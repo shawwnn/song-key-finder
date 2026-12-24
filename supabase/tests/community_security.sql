@@ -2,6 +2,9 @@
 do $$
 declare removed bigint;
 begin
+  if jsonb_array_length(public.admin_community_history(pg_temp.cid(5))) = 0 then
+    raise exception 'Admin history missing';
+  end if;
   if has_table_privilege('authenticated', 'private.community_confirmations', 'INSERT') then
     raise exception 'Direct confirmation writes allowed';
   end if;
