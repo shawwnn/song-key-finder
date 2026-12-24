@@ -34,7 +34,16 @@ const counts = `with ${expected} select json_build_object(
 const stage = `do $$ begin
   if (select enforced from private.app_access_settings where singleton) then raise exception 'Already enforced'; end if;
 end $$;
-insert into private.app_access_grants (email) values ${values} on conflict (email) do nothing;`;
+insert into private.app_access_grants (email) values ${values} on conflict (email) do nothing;
+update private.app_access_settings set
+  import_fingerprint = case when not exists (with ${expected}
+    select 1 from expected e left join private.app_access_grants g on g.email = e.email and g.active where g.email is null)
+    and not exists (with ${expected} select 1 from private.app_access_grants g
+      left join expected e on e.email = g.email where g.active and e.email is null)
+    then (select md5(string_agg(email, ',' order by email)) from private.app_access_grants where active)
+    else null end,
+  import_verified_at = now()
+where singleton;`;
 if (mode === "--activate" && process.env.APP_ACCESS_HOOK_VERIFIED !== "true") {
   process.stderr.write("Verify the hosted Data API hook before activation.\n");
   process.exit(1);
@@ -58,8 +67,8 @@ const activate = `do $$ begin
     where g.active and g.claimed_at is not null and a.revoked_at is null and a.role = 'admin') then
     raise exception 'A linked active admin is required'; end if;
 end $$;
-update private.app_access_settings set enforced = true where singleton;`;
-const sql = `begin;\nlock table private.app_access_grants in share row exclusive mode;\n${mode === "--stage" ? stage : mode === "--activate" ? activate : ""}\n${counts}\ncommit;`;
+select private.activate_app_access();`;
+const sql = `begin;\ndo $$ begin perform 1 from private.app_access_settings where singleton for update; end $$;\nlock table private.app_access_grants in share row exclusive mode;\n${mode === "--stage" ? stage : mode === "--activate" ? activate : ""}\n${counts}\ncommit;`;
 const env = { ...process.env,
   PGHOST: database.hostname, PGPORT: database.port || "5432", PGDATABASE: decodeURIComponent(database.pathname.slice(1)),
   PGUSER: decodeURIComponent(database.username), PGPASSWORD: decodeURIComponent(database.password),

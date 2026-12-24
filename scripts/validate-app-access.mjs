@@ -50,7 +50,9 @@ try {
   await user(member);
   assert.deepEqual(await scalar("select public.claim_app_access()"), { enforced: false, allowed: true });
   await db.exec("reset role");
-  await query("update private.app_access_settings set enforced = true");
+  await assert.rejects(() => query("select private.activate_app_access()"));
+  await db.exec("create role authenticator; alter role authenticator set pgrst.db_pre_request = 'public.check_app_access_request';");
+  await query("select private.activate_app_access()");
   await user(member);
   await request("/saved_songs", "GET");
   await db.exec("begin");
