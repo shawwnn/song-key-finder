@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { queueVideoThumbnailUrl } from "@shared/analysis-queue-request";
 import { useQueue } from "@/analysis/QueueProvider";
 import { parseQueueInput } from "@/analysis/queue-input";
 import { QueueRequestError } from "@/analysis/queue-api";
@@ -101,7 +100,6 @@ export function QueueSubmitForm() {
                 <QueueVideoPreview
                   title={item.metadata?.title}
                   url={item.url}
-                  thumbnailUrl={queueVideoThumbnailUrl(item.url)}
                 />
               </li>
             ))}

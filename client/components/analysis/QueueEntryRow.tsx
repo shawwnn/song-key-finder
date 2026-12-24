@@ -17,11 +17,12 @@ export function QueueEntryRow({ entry, onRetry, onViewPost }: {
 }) {
   return (
     <li className="space-y-3 border-b border-border py-4 last:border-0">
-      <QueueVideoPreview title={entry.title} url={entry.url} thumbnailUrl={entry.thumbnailUrl} />
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <QueueStatusIcon status={entry.status} />
-        {labels[entry.status]}
-      </p>
+      <QueueVideoPreview title={entry.title} url={entry.url}>
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <QueueStatusIcon status={entry.status} />
+          {labels[entry.status]}
+        </p>
+      </QueueVideoPreview>
       {entry.status === "complete" && <QueueResultCard entry={entry} onViewPost={onViewPost} />}
       {entry.status === "waiting_to_retry" && (
         <p className="text-xs text-muted-foreground">Retry after {new Date(entry.retryAt).toLocaleTimeString()}.</p>
