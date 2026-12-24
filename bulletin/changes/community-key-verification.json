@@ -1,0 +1,7 @@
+{
+  "id": "community-key-verification",
+  "feature": "songs",
+  "kind": "new",
+  "title": "Community key confirmations",
+  "description": "See reviewer confirmations on shared songs and suggest corrections to their keys."
+}
