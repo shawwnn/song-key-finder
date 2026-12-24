@@ -1,17 +1,17 @@
 # Community Verification Data and Permission Design
 
-Status: Phase 3 permission and confirmation rules accepted. Access migration is staged locally with enforcement disabled. Identity and retention details remain open. Hosted migration requires owner approval.
+Status: Local implementation and owner-approved design are recorded in the execution summaries.
+Community migrations and UI still require a separately approved hosted rollout.
 
 ## Dependencies
 
-The shared posts plan remains unimplemented in the inspected repository. The existing `songs` table
-identifies catalog songs, and team setlist keys have their own meaning. A song ID alone cannot identify
-the recording being reviewed. Resolve the song uniqueness work and the identity of individual songs
-within a medley before enabling verification. Never match recordings solely by title or video ID.
+Shared posts and the application access registry are present on the selected main baseline.
+Catalog song IDs and setlist keys have separate meanings. Verification uses an independent
+recording identity linked explicitly to posts. Never match solely by title or video ID.
 
 Owner decision — Keep confirmations separate for different recordings of the same song, including
 versions in different keys. Each recording has its own displayed key, confirmation count and reviewer
-avatars. Sharing confirmations across posts requires an explicit match to the same recording or segment.
+avatars. Sharing confirmations across posts requires an explicit match to the same recording.
 For a different YouTube link, suggest possible matches and require the poster to select the existing
 recording explicitly before sharing its confirmations.
 
@@ -31,7 +31,7 @@ confirmations remain attached to the same user identity. An admin must verify an
 new email before the reviewer can act again.
 
 Owner decision — An unmatched post starts with its analyzed key and zero confirmations, labeled
- Unconfirmed. If analysis found no key, show Select key instead. Do not infer approval from analysis.
+ Unconfirmed. Do not infer approval from analysis. The current posting contract requires a key.
 
 ## Recommended design
 
@@ -64,9 +64,8 @@ confirmed key represents community agreement. It does not establish musical cert
 - Return only display names, permitted photo URLs or a single uppercase email initial. Never return
   email addresses in confirmation lists. Review photo availability and privacy before release.
 
-The existing app checks `AUTH_ALLOWED_EMAILS` through Express. A browser check alone does not restrict
-direct Supabase access. Define and enforce the eligible-user rule at the database boundary as well
-before granting access to shared data. The precise source for that rule remains a review decision.
+The active Supabase app access registry defines eligibility. Community functions check the registry
+at the database boundary. Reviewer grants remain separate from application access.
 
 ## Access migration pipeline
 

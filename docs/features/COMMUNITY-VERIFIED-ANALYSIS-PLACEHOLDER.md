@@ -1,6 +1,7 @@
 # Community-Verified Song Analysis
 
-Status: Phase 2 preview direction accepted. Phase 3A access migration is staged locally. Community verification implementation awaits recording identity decisions and owner approval.
+Status: Community verification is implemented on the local feature branch. See the execution
+summaries and release checklist. Hosted migration and release require separate approval.
 
 ## Agreed experience
 
@@ -42,7 +43,7 @@ Review the outcome of the song uniqueness work. Define how to identify the same 
 
 Review the inline song row in Dark Studio at desktop and mobile sizes. Include the key control, Minor checkbox, avatar stack, overflow count, confirmation details, pending corrections and missing key state. Review keyboard access, focus, screen reader labels and long titles. Exit when the owner approves the wireframes and interaction states.
 
-A development preview is available at `/community-verification-preview` when running `pnpm dev`. It uses fictional profiles and local sample state. The preview does not publish changes or connect to Supabase. Review the interactions and responsive layout before approving this phase.
+The local interface was reviewed with a temporary preview. The production route uses the Songs page.
 
 Use the existing theme tokens. Their approximate colors are background `#0b0c0f`, card `#111318`, text `#eff1f5`, primary `#808efa`, muted text `#969eb0` and border `#272c34`. Use Space Grotesk for headings and Inter for controls and body text. The key and confirmation count carry the emphasis.
 
@@ -78,8 +79,7 @@ the registry after parity checks. Retain the Render variable for rollback until 
 switch is approved and verified. Supabase Auth accounts and reviewer privileges remain separate.
 See the [access migration pipeline](./COMMUNITY-VERIFICATION-DATA-DESIGN.md#access-migration-pipeline).
 The [access migration runbook](./APP-ACCESS-MIGRATION-RUNBOOK.md) covers staging, comparison,
-activation and rollback. Isolated PostgreSQL checks passed. Enforcement starts disabled and hosted
-verification and production approval remain pending.
+activation and rollback. The selected main baseline includes the access registry.
 
 ### Phase 4 — Implementation and validation
 
