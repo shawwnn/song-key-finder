@@ -10,6 +10,9 @@
 - [Song uniqueness release checklist](./SONG-UNIQUENESS-RELEASE-CHECKLIST.md) — local verification and release steps.
 - [Shared song integration summary](./SONG-UNIQUENESS-SHARED-INTEGRATION-SUMMARY.md) — connected commits and test evidence.
 
+- [Community key verification](./COMMUNITY-VERIFICATION-EXECUTION.md) — local execution and group summaries.
+- [Community verification release checklist](./COMMUNITY-VERIFICATION-RELEASE.md) — rollout and rollback gates.
+
 ## Supporting records
 
 - [Flexible service setlists](./FLEXIBLE-SERVICE-SETLISTS.md) — service categories, admin creation, and weekly navigation.
