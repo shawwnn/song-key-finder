@@ -4,6 +4,7 @@ import { AdminServiceCreator } from "@/components/weekly-setlist/AdminServiceCre
 import { ServicePicker } from "@/components/weekly-setlist/ServicePicker";
 
 import { Card } from "@/components/ui/card";
+import { AdminCommunityReviewers } from "@/components/auth/AdminCommunityReviewers";
 import { AppAccessAdmin } from "@/components/auth/AppAccessAdmin";
 import { AdminBulletin } from "@/components/bulletin/AdminBulletin";
 import { useAuth } from "@/auth/AuthProvider";
@@ -61,6 +62,7 @@ export default function Admin() {
         <h1 className="font-display text-3xl font-semibold">Admin</h1>
       </div>
       <AppAccessAdmin />
+      <AdminCommunityReviewers />
       <AdminBulletin />
       <div className="grid gap-4 sm:grid-cols-2">
         {tools.map(([title, description, hash]) => (
