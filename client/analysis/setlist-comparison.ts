@@ -1,5 +1,6 @@
 import type { AnalysisKey } from "@shared/api";
 import type { SetlistComparison } from "@shared/setlist-comparison";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
 const pitches: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -22,8 +23,9 @@ export function equivalentKey(entered: string | null, detected: AnalysisKey): bo
 export function comparisonDifferences(comparison: SetlistComparison) {
   const { entry, current, metadata } = comparison;
   const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+  const suggestion = metadata ? suggestYouTubeSong(metadata.title, metadata.author) : null;
   return {
-    title: Boolean(metadata && normalize(metadata.title) !== normalize(current.title)),
+    title: Boolean(suggestion && !suggestion.needsReview && normalize(suggestion.title) !== normalize(current.title)),
     key: entry.status === "complete" && !equivalentKey(current.key, entry.key),
   };
 }

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { formatSongTitle } from "@shared/song-title";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 import type { SetlistComparison } from "@shared/setlist-comparison";
 import { comparisonDifferences, comparisonKeyOptions } from "@/analysis/setlist-comparison";
 
@@ -11,7 +11,8 @@ export function SetlistReviewChoices({ comparison, useTitle, keyChoice, onTitle,
   const differences = comparisonDifferences(comparison);
   const options = comparisonKeyOptions(comparison);
   const sourceTitle = comparison.metadata?.title;
-  const formatted = sourceTitle ? formatSongTitle(sourceTitle) : "";
+  const suggestion = sourceTitle ? suggestYouTubeSong(sourceTitle, comparison.metadata?.author) : null;
+  const formatted = suggestion?.title ?? "";
   return <div className="space-y-5">
     {differences.title && sourceTitle && <fieldset className="space-y-2">
       <legend className="font-semibold">Song title</legend>
@@ -22,6 +23,9 @@ export function SetlistReviewChoices({ comparison, useTitle, keyChoice, onTitle,
       {formatted !== sourceTitle &&
         <p className="text-sm text-muted-foreground">YouTube title · {sourceTitle}</p>}
     </fieldset>}
+    {suggestion?.needsReview && <p className="text-sm text-muted-foreground">
+      Check the video title and edit the song manually if needed.
+    </p>}
     {options.length > 0 && <fieldset className="space-y-2">
       <legend className="font-semibold">Service key</legend>
       <label className="flex gap-2"><input type="radio" name={id + "-key"}

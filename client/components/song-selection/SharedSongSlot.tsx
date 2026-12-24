@@ -31,7 +31,7 @@ export function SharedSongSlot({
   if (editable && (editing || suggestion)) return (
     <SharedSongPicker setlistId={setlistId} section={section} position={position} song={song}
       initialQuery={suggestion?.title} expectedSlot={suggestion}
-      initialDraft={suggestion ? { key: suggestion.key, url: suggestion.url } : undefined}
+      initialDraft={suggestion ? { key: suggestion.key, url: suggestion.url, artist: suggestion.artist ?? "" } : undefined}
       onLinkSaved={onLinkSaved} onSaved={onSaved} onClose={() => {
         changeEditing(false);
         onSuggestionClose?.();

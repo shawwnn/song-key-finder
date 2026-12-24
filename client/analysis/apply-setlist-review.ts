@@ -1,9 +1,10 @@
 import type { SetlistComparison } from "@shared/setlist-comparison";
 import { queueApi } from "./queue-api";
 import { sameSnapshot } from "./setlist-comparison";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
 export type ReviewTitleChoice = {
-  title: string; key: string; url: string; itemId: string; versionId: string | null;
+  title: string; artist?: string; key: string; url: string; itemId: string; versionId: string | null;
 };
 type ReviewResult =
   | { kind: "changed"; comparison: SetlistComparison | null }
@@ -23,9 +24,12 @@ export async function applySetlistReview(
     return { kind: "changed", comparison: fresh };
   }
   if (useTitle && fresh.metadata) {
+    const suggestion = suggestYouTubeSong(fresh.metadata.title, fresh.metadata.author);
+    if (suggestion.needsReview) return { kind: "changed", comparison: fresh };
     return { kind: "title", choice: {
       itemId: fresh.current.itemId, versionId: fresh.current.versionId,
-      title: fresh.metadata.title, key: key ?? fresh.current.key ?? "", url: fresh.current.url ?? "",
+      title: suggestion.title, artist: suggestion.artist ?? undefined,
+      key: key ?? fresh.current.key ?? "", url: fresh.current.url ?? "",
     } };
   }
   if (!key) return { kind: "done" };
