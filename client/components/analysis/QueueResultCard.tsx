@@ -1,8 +1,11 @@
+import { useAuth } from "@/auth/AuthProvider";
+import { PublishAnalysis } from "./PublishAnalysis";
 import type { QueueEntry } from "@shared/analysis-queue";
 import { savedSongInputSchema } from "@/lib/saved-song";
 import { SaveAnalysisResult } from "./SaveAnalysisResult";
 
 export function QueueResultCard({ entry }: { entry: Extract<QueueEntry, { status: "complete" }> }) {
+  const { user } = useAuth();
   const parsed = savedSongInputSchema.safeParse({
     songTitle: "Result",
     keyTonic: entry.key.tonic,
@@ -20,11 +23,15 @@ export function QueueResultCard({ entry }: { entry: Extract<QueueEntry, { status
           Alternatives · {entry.alternatives.map((key) => `${key.tonic} ${key.mode}`).join(", ")}
         </p>
       ) : null}
-      {parsed.success && (
+      {parsed.success && user ? (
+        <PublishAnalysis key={entry.id} userId={user.id} song={{
+          keyTonic: parsed.data.keyTonic, mode: parsed.data.mode, sourceUrl: parsed.data.sourceUrl,
+        }} />
+      ) : parsed.success ? (
         <SaveAnalysisResult song={{
           keyTonic: parsed.data.keyTonic, mode: parsed.data.mode, sourceUrl: parsed.data.sourceUrl,
         }} />
-      )}
+      ) : null}
     </div>
   );
 }
