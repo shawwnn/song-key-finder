@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { validateSongUrl } from "@/lib/validate-song-url";
 
-export function SongPostRow({ post, owner, userId, onChanged }: { post: SongPost; owner: boolean; userId?: string; onChanged: () => void }) {
+export function SongPostRow({ post, owner, userId, lastUsedOn, onChanged }: { post: SongPost; owner: boolean; userId?: string; lastUsedOn?: string; onChanged: () => void }) {
   const [imageFailed, setImageFailed] = useState(false);
   const source = post.sourceUrl ? validateSongUrl(post.sourceUrl) : null;
   const videoId = source?.status === "valid" ? source.videoId : null;
@@ -20,6 +20,7 @@ export function SongPostRow({ post, owner, userId, onChanged }: { post: SongPost
       {post.artist && <p className="text-sm text-muted-foreground">{post.artist}</p>}
       <p className="font-display text-lg font-semibold text-primary">{post.keyTonic} {post.mode}</p>
       <p className="text-xs text-muted-foreground">{owner ? "Your post" : "Community post"}</p>
+      <p className="text-xs text-muted-foreground">{lastUsedOn ? `Last used ${lastUsedOn}` : "No recorded use"}</p>
       {owner && userId && <div className="col-span-3 flex gap-2">
         <EditSongPostDialog post={post} userId={userId} onSaved={onChanged} />
         <AlertDialog><AlertDialogTrigger asChild>
