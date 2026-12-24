@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { RequestHandler } from "express";
 
 import type { AuthAccessResponse } from "@shared/api";
-import { allowedEmails, isAllowedEmail } from "../auth/access-policy";
+import { checkAppAccess } from "../auth/app-access";
 
 export const handleAuthAccess: RequestHandler = async (req, res) => {
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
@@ -17,7 +17,7 @@ export const handleAuthAccess: RequestHandler = async (req, res) => {
       .status(status)
       .json({ allowed: false, code } satisfies AuthAccessResponse);
   };
-  if (!supabaseUrl || !supabaseKey || allowedEmails().size === 0) {
+  if (!supabaseUrl || !supabaseKey) {
     respond(503, "AUTH_NOT_CONFIGURED");
     return;
   }
@@ -49,7 +49,12 @@ export const handleAuthAccess: RequestHandler = async (req, res) => {
       respond(401, "AUTH_UNAUTHORIZED");
       return;
     }
-    if (!isAllowedEmail(data.user.email)) {
+    const decision = await checkAppAccess(token, data.user);
+    if (decision === "unavailable") {
+      respond(503, "AUTH_UNAVAILABLE");
+      return;
+    }
+    if (decision !== "allowed") {
       respond(403, "AUTH_FORBIDDEN");
       return;
     }

@@ -18,7 +18,7 @@ export async function resolveQueueOwner(
   verify = verifyRequestUser,
 ): Promise<OwnerResolution> {
   const auth = await verify(req);
-  if (auth.status === "invalid") return { status: "unauthorized" };
+  if (auth.status !== "anonymous" && auth.status !== "authenticated") return { status: "unauthorized" };
   if (auth.status === "authenticated") return { status: "ready", owner: { userId: auth.user.id } };
 
   const supplied = req.header("x-analysis-guest");

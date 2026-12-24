@@ -10,7 +10,6 @@ import type {
   SetlistView,
 } from "@shared/weekly-setlist-edit";
 import { validateSongUrl } from "../../shared/validate-song-url";
-import { allowedEmails, isAllowedEmail } from "../auth/access-policy";
 import { verifyRequestUser } from "../auth/verify-user";
 import { parseSharedSlotOrder } from "./setlist-swap";
 
@@ -134,20 +133,23 @@ export function authorized(handler: AuthorizedHandler): RequestHandler {
     if (
       !url ||
       !key ||
-      !process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-      !allowedEmails().size
+      !process.env.VITE_SUPABASE_PUBLISHABLE_KEY
     ) {
       res.status(503).json({ code: "SETLISTS_NOT_CONFIGURED" });
       return;
     }
     try {
       const identity = await verifyRequestUser(req);
-      if (identity.status !== "authenticated") {
-        res.status(401).json({ code: "AUTH_UNAUTHORIZED" });
+      if (identity.status === "forbidden") {
+        res.status(403).json({ code: "AUTH_FORBIDDEN" });
         return;
       }
-      if (!isAllowedEmail(identity.user.email)) {
-        res.status(403).json({ code: "AUTH_FORBIDDEN" });
+      if (identity.status === "unavailable") {
+        res.status(503).json({ code: "SETLISTS_UNAVAILABLE" });
+        return;
+      }
+      if (identity.status !== "authenticated") {
+        res.status(401).json({ code: "AUTH_UNAUTHORIZED" });
         return;
       }
       const db = createClient(url, key, {

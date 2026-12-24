@@ -39,7 +39,7 @@ it("uses the verified actor and rejects client-supplied actors", async () => {
 });
 
 it("blocks unapproved accounts before accessing the database", async () => {
-  mocks.verify.mockResolvedValue({ status: "authenticated", user: { id: actor, email: "other@example.com" } });
+  mocks.verify.mockResolvedValue({ status: "forbidden" });
   expect((await call()).status).toHaveBeenCalledWith(403);
   expect(mocks.rpc).not.toHaveBeenCalled();
 });

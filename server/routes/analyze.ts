@@ -100,7 +100,7 @@ export function createAnalyzeHandlers(
     }
 
     const auth = await verifyUser(req);
-    if (auth.status === "invalid") return authError(res);
+    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res);
     const ownerUserId = auth.status === "authenticated" ? auth.user.id : null;
     if (ownerUserId && !tokens.reserveUser(ownerUserId)) {
       return sendError(
@@ -137,7 +137,7 @@ export function createAnalyzeHandlers(
         "The analysis is no longer available.",
       );
     const auth = await verifyUser(req);
-    if (auth.status === "invalid") return authError(res);
+    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res);
     if (!ownerMatches(auth, record.ownerUserId)) {
       return sendError(
         res,
@@ -190,7 +190,7 @@ export function createAnalyzeHandlers(
         "The analysis is no longer available.",
       );
     const auth = await verifyUser(req);
-    if (auth.status === "invalid") return authError(res);
+    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res);
     if (!ownerMatches(auth, record.ownerUserId)) {
       return sendError(
         res,

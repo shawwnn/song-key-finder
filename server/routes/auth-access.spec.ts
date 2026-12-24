@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ getUser: vi.fn(), createClient: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getUser: vi.fn(), createClient: vi.fn(), rpc: vi.fn() }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
 import { handleAuthAccess } from "./auth-access";
 
@@ -8,7 +8,8 @@ beforeEach(() => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "public-test");
   vi.stubEnv("AUTH_ALLOWED_EMAILS", "approved@example.com");
-  mocks.createClient.mockReturnValue({ auth: { getUser: mocks.getUser } });
+  mocks.createClient.mockReturnValue({ auth: { getUser: mocks.getUser }, rpc: mocks.rpc });
+  mocks.rpc.mockResolvedValue({ data: null, error: { code: "PGRST202" } });
 });
 afterEach(() => {
   vi.clearAllMocks();
@@ -65,10 +66,7 @@ describe("auth access", () => {
   it("fails closed when configuration or authorization is missing", async () => {
     expect((await call("")).status).toHaveBeenCalledWith(401);
     vi.stubEnv("AUTH_ALLOWED_EMAILS", "");
-    expect((await call()).json).toHaveBeenCalledWith({
-      allowed: false,
-      code: "AUTH_NOT_CONFIGURED",
-    });
-    expect(mocks.getUser).not.toHaveBeenCalled();
+    mocks.getUser.mockResolvedValueOnce({ data: { user: { email: "approved@example.com" } }, error: null });
+    expect((await call()).json).toHaveBeenCalledWith({ allowed: false, code: "AUTH_UNAVAILABLE" });
   });
 });

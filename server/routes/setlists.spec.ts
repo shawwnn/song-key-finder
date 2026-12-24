@@ -166,8 +166,7 @@ describe("shared setlist authorization and edits", () => {
     mocks.verify.mockResolvedValueOnce({ status: "invalid" });
     expect((await call()).status).toHaveBeenCalledWith(401);
     mocks.verify.mockResolvedValueOnce({
-      status: "authenticated",
-      user: { id: actor, email: "other@example.com" },
+      status: "forbidden",
     });
     expect((await call()).status).toHaveBeenCalledWith(403);
     expect(mocks.createClient).not.toHaveBeenCalled();
@@ -262,8 +261,7 @@ describe("upcoming service browsing", () => {
     );
     expect(res.status).toHaveBeenCalledWith(400);
     mocks.verify.mockResolvedValueOnce({
-      status: "authenticated",
-      user: { id: actor, email: "other@example.com" },
+      status: "forbidden",
     });
     const denied = response();
     await listSetlists(
