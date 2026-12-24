@@ -13,7 +13,8 @@ export default function Songs() {
   const [search, setSearch] = useState("");
   const [order, setOrder] = useState("newest");
   const [error, setError] = useState(false);
-  useEffect(() => { void listSongPosts().then(setPosts).catch(() => setError(true)); }, []);
+  const [reload, setReload] = useState(0);
+  useEffect(() => { void listSongPosts().then(setPosts).catch(() => setError(true)); }, [reload]);
   const visible = useMemo(() => posts
     .filter((post) => tab === "all" || post.posterId === user?.id)
     .filter((post) => `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
@@ -38,7 +39,7 @@ export default function Songs() {
         aria-label="Reverse sort order">↕</button>
     </div>
     {error ? <p role="alert">Could not load Songs. Refresh to try again.</p> : null}
-    {visible.length ? visible.map((post) => <SongPostRow key={post.id} post={post} owner={post.posterId === user?.id} />)
+    {visible.length ? visible.map((post) => <SongPostRow key={post.id} post={post} owner={post.posterId === user?.id} userId={user?.id} onChanged={() => setReload((value) => value + 1)} />)
       : <p className="text-sm text-muted-foreground">No songs found.</p>}
   </main>;
 }

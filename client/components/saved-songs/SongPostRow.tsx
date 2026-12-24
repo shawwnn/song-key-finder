@@ -1,8 +1,16 @@
 import { useState } from "react";
 import type { SongPost } from "@/lib/song-post";
+import { EditSongPostDialog } from "./EditSongPostDialog";
+import { deleteSongPost } from "@/lib/song-post-repository";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { validateSongUrl } from "@/lib/validate-song-url";
 
-export function SongPostRow({ post, owner }: { post: SongPost; owner: boolean }) {
+export function SongPostRow({ post, owner, userId, onChanged }: { post: SongPost; owner: boolean; userId?: string; onChanged: () => void }) {
   const [imageFailed, setImageFailed] = useState(false);
   const source = post.sourceUrl ? validateSongUrl(post.sourceUrl) : null;
   const videoId = source?.status === "valid" ? source.videoId : null;
@@ -12,6 +20,19 @@ export function SongPostRow({ post, owner }: { post: SongPost; owner: boolean })
       {post.artist && <p className="text-sm text-muted-foreground">{post.artist}</p>}
       <p className="font-display text-lg font-semibold text-primary">{post.keyTonic} {post.mode}</p>
       <p className="text-xs text-muted-foreground">{owner ? "Your post" : "Community post"}</p>
+      {owner && userId && <div className="col-span-3 flex gap-2">
+        <EditSongPostDialog post={post} userId={userId} onSaved={onChanged} />
+        <AlertDialog><AlertDialogTrigger asChild>
+          <Button size="sm" variant="destructive">Delete</Button>
+        </AlertDialogTrigger><AlertDialogContent><AlertDialogHeader>
+          <AlertDialogTitle>Delete this post?</AlertDialogTitle>
+          <AlertDialogDescription>Setlists using this song stay unchanged.</AlertDialogDescription>
+        </AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={async () => { await deleteSongPost(post.id, userId); onChanged(); }}>
+            Delete post
+          </AlertDialogAction>
+        </AlertDialogFooter></AlertDialogContent></AlertDialog>
+      </div>}
     </div>
     {videoId && <a href={post.sourceUrl!} target="_blank" rel="noreferrer"
       className="col-span-2 self-start focus-visible:outline-2 focus-visible:outline-ring">
