@@ -4,6 +4,7 @@ import { DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { CommunityContext, CommunitySummary } from "@/lib/community-types";
 import type { SongPost } from "@/lib/song-post";
+import { CommunityHistory } from "./CommunityHistory";
 import { CommunityAvatars } from "./CommunityAvatars";
 import { CommunityMatchControls } from "./CommunityMatchControls";
 import { CommunityReviewChoices, type CommunityAct } from "./CommunityReviewChoices";
@@ -43,6 +44,7 @@ export function CommunityReviewDialog({ post, posts, owner, summary, context, ac
       {context?.admin && summary.recordingId && <Button variant="outline" disabled={busy}
         onClick={() => void act({ name: "unlink_community_recording", args: { p_post: post.id } })}>
         Unlink post</Button>}
+      {context?.admin && <CommunityHistory postId={post.id} />}
       <p role="status" className="text-sm text-muted-foreground">{message}</p>
     </DialogContent>
   </Dialog>;
