@@ -15,11 +15,6 @@ import { exampleMatch as match } from "./song-picker-fixtures";
 vi.mock("@/lib/use-song-matches", () => ({
   useSongMatches: () => ({ matches: [match], loading: false, error: "" }),
 }));
-vi.mock("@/lib/song-selection-repository", () => ({
-  readSongHistory: async () => [
-    { ...match.preview!, itemId: "two", versionId: "v2", key: "A" },
-  ],
-}));
 vi.mock("@/lib/song-version-match", () => ({
   matchSongVersion: async () => [],
 }));
@@ -37,27 +32,15 @@ it("saves edited details under the selected song", async () => {
   }));
 });
 
-it("preserves edited fields when returning from history", async () => {
-  render(
-    <SongHistoryTestRouter>
-      <SongPicker setlistId="list" onSave={vi.fn()} />
-    </SongHistoryTestRouter>,
-  );
+it("returns to the title search without saving when going back", () => {
+  const save = vi.fn();
+  render(<SongHistoryTestRouter><SongPicker setlistId="list" initialQuery="Amazing Grace"
+    onSave={save} /></SongHistoryTestRouter>);
   fireEvent.click(screen.getByRole("button", { name: /Use this song/ }));
-  fireEvent.change(screen.getByLabelText("Key (optional)"), {
-    target: { value: "D" },
-  });
-  fireEvent.click(
-    screen.getByRole("button", { name: "View previous versions" }),
-  );
-  await screen.findByRole("heading", { name: "Amazing Grace", level: 1 });
-  fireEvent.click(screen.getByRole("button", { name: /Back to setlist/ }));
-  await waitFor(() =>
-    expect(screen.getByLabelText("Key (optional)")).toHaveProperty(
-      "value",
-      "D",
-    ),
-  );
+  fireEvent.change(screen.getByLabelText("Key (optional)"), { target: { value: "D" } });
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(screen.getByLabelText("Song title")).toHaveProperty("value", "Amazing Grace");
+  expect(save).not.toHaveBeenCalled();
 });
 
 it("starts the existing song search with a suggested title", () => {
