@@ -9,7 +9,7 @@ cleanup_session() { local status=$?
 }
 trap cleanup_session EXIT
 sql() { docker exec -i "$name" psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1 "$@"; }
-session() { docker exec -i -e "PGAPPNAME=$1" "$name" psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1; }
+session() { local app=$1; shift; docker exec -i -e "PGAPPNAME=$app" "$name" psql -U postgres -d postgres -X -q -v ON_ERROR_STOP=1 "$@"; }
 wait_event() {
   local app=$1 event=$2 i
   for ((i=0; i<100; i++)); do

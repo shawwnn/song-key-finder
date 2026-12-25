@@ -1,5 +1,5 @@
 -- Legacy implementation checks run as the database owner with a simulated actor.
-update public.setlists set service_date = current_date - 1 where id = pg_temp.audit_id(7);
+update public.setlists set service_date = private.active_setlist_service_date(now()) - 14 where id = pg_temp.audit_id(7);
 select set_config('request.jwt.claim.sub', pg_temp.audit_id(1)::text, true);
 do $$ begin
   perform public.update_setlist_song_leader(pg_temp.audit_id(6), pg_temp.audit_id(9), 'manual', pg_temp.audit_id(11));

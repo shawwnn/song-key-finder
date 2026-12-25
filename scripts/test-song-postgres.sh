@@ -67,3 +67,5 @@ fi
 echo 'Community verification checks passed'
 bash scripts/test-song-postgres-saves.sh "$name"
 bash scripts/test-song-postgres-merge.sh "$name"
+
+bash scripts/test-song-postgres-community.sh "$name"

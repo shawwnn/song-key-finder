@@ -8,7 +8,7 @@ begin
     raise exception 'Foreign setlist was editable';
   exception when insufficient_privilege then null;
   end;
-  update public.setlists set service_date = current_date - 1 where id = pg_temp.audit_id(6);
+  update public.setlists set service_date = private.active_setlist_service_date(now()) - 14 where id = pg_temp.audit_id(6);
   begin
     perform private.lock_editable_setlist(pg_temp.audit_id(6));
     raise exception 'Past setlist was editable';
