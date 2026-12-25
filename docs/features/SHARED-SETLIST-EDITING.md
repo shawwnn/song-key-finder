@@ -33,3 +33,7 @@ The hosted rollout and its read-only verification are recorded in the
 Role-specific live edits, warning and cancellation, and recency still need manual verification with approved
 accounts. Coordinate future migrations with the app release because old direct-write clients stop working after
 the migration. Retain audit data during any rollback.
+
+Setlist analysis uses the same shared service week rules as the shared writer.
+Approved app users can analyze links in the active service week. Past weeks require admin access.
+The server verifies the actor before invoking the analysis functions.
