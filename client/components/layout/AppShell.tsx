@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
@@ -72,7 +72,6 @@ function PrimaryNavLink({
   onNavigate,
   className,
   badge,
-  adminAlert,
 }: {
   to: string;
   label: string;
@@ -80,7 +79,6 @@ function PrimaryNavLink({
   onNavigate?: () => void;
   className?: string;
   badge?: boolean;
-  adminAlert?: boolean;
 }) {
   return (
     <NavLink
@@ -99,13 +97,6 @@ function PrimaryNavLink({
     >
       <Icon className="size-4 shrink-0" aria-hidden="true" />
       {label}
-      {adminAlert && (
-        <CircleAlert
-          className="size-4 text-warning"
-          aria-label="Unresolved song duplicates"
-          role="img"
-        />
-      )}
       {badge ? (
         <span
           className="inline-flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground"
@@ -165,6 +156,7 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
   const { status, isAdmin, authError, retryAuth } = useAuth();
   const activeAnalysis = useActiveAnalysis();
   const bulletinCount = useSongBulletinCount(status === "signedIn" && isAdmin);
@@ -178,6 +170,8 @@ function Header() {
   const visibleLinks = accessDenied
     ? allLinks.filter((link) => link.to !== "/songs")
     : allLinks;
+
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -198,8 +192,8 @@ function Header() {
             focusRing,
           )}
         >
-          <BrandMark className="size-7" />
-          <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
+          <BrandMark className="size-7 shrink-0 max-[380px]:hidden" />
+          <span className="font-display text-sm font-semibold tracking-tight sm:text-lg">
             SongKey<span className="text-primary">Finder</span>
           </span>
         </Link>
@@ -212,7 +206,6 @@ function Header() {
             <PrimaryNavLink
               key={link.to}
               {...link}
-              adminAlert={link.to === "/admin" && bulletinCount > 0}
               badge={
                 !queue?.enabled && link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
@@ -221,44 +214,48 @@ function Header() {
           ))}
           {accessDenied ? null : <AuthControl />}
         </nav>
+        <div className="flex shrink-0 items-center gap-2">
         <QueueActivityPanel />
+        {bulletinCount > 0 && (
+          <Link
+            to="/admin/song-duplicates"
+            aria-label={`Song duplicates, ${bulletinCount} to review`}
+            title="Review song duplicates"
+            onClick={() => setMenuOpen(false)}
+            className={cn(
+              "inline-flex min-h-10 items-center gap-1.5 rounded-md border border-warning/40 bg-warning/10 px-2 text-xs font-medium text-warning hover:bg-warning/20 sm:px-3 sm:text-sm",
+              focusRing,
+            )}
+          >
+            <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
+            Song duplicates
+          </Link>
+        )}
         <button
           type="button"
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          aria-label={
-            menuOpen
-              ? "Close menu"
-              : bulletinCount > 0
-                ? "Open menu, unresolved song duplicates"
-                : "Open menu"
-          }
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 lg:hidden",
+            "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20",
             focusRing,
           )}
         >
           <MenuIcon open={menuOpen} />
-          {bulletinCount > 0 && (
-            <CircleAlert
-              className="absolute -right-1 -top-1 size-4 text-warning"
-              aria-hidden="true"
-            />
-          )}
         </button>
+        </div>
       </div>
       {menuOpen ? (
         <nav
           id="mobile-menu"
-          aria-label="Mobile"
-          className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md lg:hidden"
+          aria-label="Menu navigation"
+          className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md lg:left-auto lg:right-8 lg:w-64 lg:rounded-b-lg lg:border-x"
         >
           {visibleLinks.map((link) => (
             <PrimaryNavLink
               key={link.to}
               {...link}
-              adminAlert={link.to === "/admin" && bulletinCount > 0}
               badge={
                 !queue?.enabled && link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
