@@ -1,6 +1,11 @@
 # YouTube Analysis Queue and Setlist Integration
 
-Status — Product discovery recorded. Ready for detailed planning after the open decisions below are resolved.
+## Follow-up order
+
+First verify the [guest batch visibility fix](./YOUTUBE-QUEUE-GUEST-VISIBILITY-FIX.md).
+Then restore the Analyze form and Smart Fill. Plan richer setlist form integration last.
+
+Status — Groups 1 through 3 prepared. Production rollout awaits owner approval.
 
 Branch — codex/youtube-analysis-queue-planning
 
@@ -45,6 +50,15 @@ This is the master planning record. Use it when breaking the work into smaller p
 - Guests can analyze in their current browser session. Guest access does not provide account sync.
 - When a guest signs in, offer to transfer their current results to their account. Transfer only with consent and preserve the original expiry.
 - Shared capacity does not grant access to another user's private video links or results. The panel may show the overall occupied count without revealing private details.
+
+### Video previews and result navigation
+
+- Before adding links from Analyze to the queue, fetch each public video's title and show a review card. Place the title and link in a vertical stack on the left two-thirds; place the thumbnail in the right third.
+- Keep the queue usable when YouTube metadata cannot be read. Label the title as unavailable and retain the validated link and derived thumbnail.
+- Persist detected titles with queue entries so refreshes and signed-in cross-device views keep the same label. Derive thumbnails from the validated YouTube video ID.
+- Show the same two-thirds/one-third title, link and thumbnail layout for queue entries, including the active processing item.
+- “View post” closes the activity panel and opens the matching shared post under Songs. Highlight and scroll to the requested post.
+- “View results” remains an eight-second notification action. Unexpired results remain available under Analyze for 24 hours.
 
 ## Current repository behavior
 
@@ -168,15 +182,21 @@ Review privacy, provider authorization, operational costs, hosting limits, obser
 
 ## Major subgroups
 
-1. [Architecture and queue processing](./YOUTUBE-QUEUE-GROUP-1.md) — phases 1 and 2.
-2. [Analyze and setlists](./YOUTUBE-QUEUE-GROUP-2.md) — phases 3 and 4.
-3. [Release preparation](./YOUTUBE-QUEUE-GROUP-3.md) — phase 5.
+1. [Architecture and queue processing](./YOUTUBE-QUEUE-GROUP-1.md) — phases 1 and 2, [complete](./YOUTUBE-QUEUE-GROUP-1-SUMMARY.md).
+2. [Analyze and setlists](./YOUTUBE-QUEUE-GROUP-2.md) — phases 3 and 4, [summary](./YOUTUBE-QUEUE-GROUP-2-SUMMARY.md).
+3. [Release preparation](./YOUTUBE-QUEUE-GROUP-3.md) — phase 5, [summary](./YOUTUBE-QUEUE-GROUP-3-SUMMARY.md).
 
 The group plans contain proposed subphases. File names and boundaries can be refined after architecture decisions. Each group has its own summary record.
 
 ## Handoff checklist
 
 Each breakout plan should identify its owner, affected files, dependencies, acceptance criteria, failure cases and evidence required for completion. Link it from this document and record decisions that change the approved behavior.
+
+### Setlist form implementation update
+
+The approved YouTube-first setlist form and Smart Fill decisions are implemented on the local
+`codex/setlist-smart-fill` branch. See the [implementation summary](./SETLIST-ANALYZE-FORM-INTEGRATION-IMPLEMENTATION.md)
+for scope, verification and the linked subphase commits. This branch has not been pushed or deployed.
 
 The architecture plan comes first. Queue processing and the shared interface depend on its contracts. Setlist integration depends on working queue behavior and verified setlist permissions. Release preparation depends on evidence from all earlier plans.
 

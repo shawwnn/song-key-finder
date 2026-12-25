@@ -50,3 +50,16 @@ describe("AddSavedSongForm", () => {
     expect(toastMocks.success).toHaveBeenCalledWith("Test song added");
   });
 });
+
+it("saves an explicitly selected title spelling", async () => {
+  repositoryMocks.createSavedSong.mockResolvedValue({});
+  render(<AddSavedSongForm userId="00000000-0000-4000-8000-000000000001" />);
+  fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "i LOVE grace" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "Keep my spelling" }));
+  fireEvent.change(screen.getByLabelText("Key"), { target: { value: "C" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save song" }));
+  await waitFor(() => expect(repositoryMocks.createSavedSong).toHaveBeenCalledWith(
+    expect.objectContaining({ songTitle: "i LOVE grace", titleSpellingOverride: true }),
+    expect.any(String), expect.any(String),
+  ));
+});

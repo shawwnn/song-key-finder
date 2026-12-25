@@ -20,6 +20,7 @@ import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import { deleteSavedSongAsAdmin } from "@/lib/admin-saved-songs-repository";
 import type { AdminSavedSong } from "@/lib/saved-song";
 import { AdminSavedSongEditForm } from "@/components/saved-songs/AdminSavedSongEditForm";
+import { SongCardLayout } from "@/components/song-selection/SongCardLayout";
 
 export function AdminSavedSongRow({ song }: { song: AdminSavedSong }) {
   const queryClient = useQueryClient();
@@ -53,16 +54,13 @@ export function AdminSavedSongRow({ song }: { song: AdminSavedSong }) {
   }
 
   return (
-    <li
-      className="flex flex-col gap-4 border-b border-border py-5 last:border-b-0
-        lg:flex-row lg:items-center lg:justify-between"
-    >
+    <li className="border-b border-border py-5 last:border-b-0">
+      <SongCardLayout title={song.songTitle} url={song.sourceUrl}>
       <div className="min-w-0">
         <div className="flex items-baseline gap-3">
           <span className="font-display text-2xl font-semibold text-primary">{song.keyTonic}</span>
           <span className="text-sm font-medium text-primary">{song.mode}</span>
         </div>
-        <p className="mt-1 break-words font-medium text-foreground">{song.songTitle}</p>
         {song.artist ? <p className="break-words text-sm text-muted-foreground">{song.artist}</p> : null}
         <div className="mt-3 rounded-lg border border-border/70 bg-background/40 px-3 py-2">
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Owner</p>
@@ -113,6 +111,7 @@ export function AdminSavedSongRow({ song }: { song: AdminSavedSong }) {
           {feedback}
         </p>
       ) : null}
+      </SongCardLayout>
     </li>
   );
 }

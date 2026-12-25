@@ -1,28 +1,33 @@
 import {
   AudioLines,
-  Bookmark,
+  Music2,
   CalendarDays,
   ExternalLink,
   History,
+  ListChecks,
   ShieldCheck,
   WifiOff,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
+import { useKeyReviewerAccess } from "@/lib/use-key-reviewer-access";
 import { AuthControl } from "@/components/auth/AuthControl";
+import { useQueue } from "@/analysis/QueueProvider";
+import { QueueActivityPanel } from "@/components/analysis/QueueActivityPanel";
 import { ActiveAnalysisStrip } from "@/components/analysis/ActiveAnalysisStrip";
 import { useActiveAnalysis } from "@/analysis/AnalysisProvider";
 import { cn } from "@/lib/utils";
+import { AdminAttention } from "@/components/admin/AdminAttention";
 
 const focusRing =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const primaryLinks = [
   { to: "/analyze", label: "Analyze", Icon: AudioLines },
-  { to: "/saved-songs", label: "Saved Songs", Icon: Bookmark },
+  { to: "/songs", label: "Songs", Icon: Music2 },
 ] as const;
 
 const teamLinks = [
@@ -152,17 +157,24 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { status, isAdmin } = useAuth();
+  const { pathname } = useLocation();
+  const { status, isAdmin, authError, retryAuth } = useAuth();
+  const reviewerAccess = useKeyReviewerAccess();
   const activeAnalysis = useActiveAnalysis();
+  const queue = useQueue();
   const accessDenied = status === "accessDenied";
   const allLinks = [
     ...primaryLinks,
     ...(status === "signedIn" ? teamLinks : []),
     ...(isAdmin ? [adminLink] : []),
+    ...(status === "signedIn" && reviewerAccess.data?.reviewer
+      ? [{ to: "/key-reviews", label: "Key Reviews", Icon: ListChecks }] : []),
   ];
   const visibleLinks = accessDenied
-    ? allLinks.filter((link) => link.to !== "/saved-songs")
+    ? allLinks.filter((link) => link.to !== "/songs")
     : allLinks;
+
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -183,8 +195,8 @@ function Header() {
             focusRing,
           )}
         >
-          <BrandMark className="size-7" />
-          <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
+          <BrandMark className="size-7 shrink-0 max-[380px]:hidden" />
+          <span className="font-display text-sm font-semibold tracking-tight sm:text-lg">
             SongKey<span className="text-primary">Finder</span>
           </span>
         </Link>
@@ -198,13 +210,16 @@ function Header() {
               key={link.to}
               {...link}
               badge={
-                link.to === "/analyze" && activeAnalysis?.status === "complete"
+                !queue?.enabled && link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
               className="px-2 py-2 sm:px-3"
             />
           ))}
           {accessDenied ? null : <AuthControl />}
         </nav>
+        <div className="flex shrink-0 items-center gap-2">
+        <QueueActivityPanel />
+        <AdminAttention enabled={status === "signedIn" && isAdmin} />
         <button
           type="button"
           aria-expanded={menuOpen}
@@ -212,25 +227,26 @@ function Header() {
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20 lg:hidden",
+            "flex size-10 items-center justify-center rounded-md border border-primary/40 bg-primary/10 transition-colors hover:bg-primary/20",
             focusRing,
           )}
         >
           <MenuIcon open={menuOpen} />
         </button>
+        </div>
       </div>
       {menuOpen ? (
         <nav
           id="mobile-menu"
-          aria-label="Mobile"
-          className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md lg:hidden"
+          aria-label="Menu navigation"
+          className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-primary/30 bg-card/95 px-5 py-4 shadow-lg backdrop-blur-md lg:left-auto lg:right-8 lg:w-64 lg:rounded-b-lg lg:border-x"
         >
           {visibleLinks.map((link) => (
             <PrimaryNavLink
               key={link.to}
               {...link}
               badge={
-                link.to === "/analyze" && activeAnalysis?.status === "complete"
+                !queue?.enabled && link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
               className="px-3 py-3 text-base"
               onNavigate={() => setMenuOpen(false)}
@@ -243,6 +259,22 @@ function Header() {
           )}
         </nav>
       ) : null}
+      {authError && (
+        <div className="border-t border-destructive/20 bg-destructive/5 px-4 py-3">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+            <p role="alert" className="text-sm text-destructive">
+              {authError}
+            </p>
+            <button
+              type="button"
+              onClick={retryAuth}
+              className="rounded-md border border-border px-3 py-1 text-sm"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
       {accessDenied ? <AccessDeniedBanner /> : null}
     </header>
   );
@@ -316,6 +348,7 @@ function OfflineNotice() {
 }
 
 export default function AppShell() {
+  const queue = useQueue();
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -328,7 +361,7 @@ export default function AppShell() {
         Skip to content
       </a>
       <Header />
-      <ActiveAnalysisStrip />
+      {!queue?.enabled && <ActiveAnalysisStrip />}
       <OfflineNotice />
       <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col">
         <Outlet />

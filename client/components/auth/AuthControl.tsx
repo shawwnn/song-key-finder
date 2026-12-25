@@ -18,7 +18,7 @@ export function AuthControl() {
   async function handleSignIn() {
     setIsSubmitting(true);
     setError(null);
-    void warmApi();
+    await warmApi();
     const result = await signInWithGoogle(returnPath);
     if (result.error) {
       setError(result.error);

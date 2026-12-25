@@ -49,6 +49,7 @@ describe("Analyze pending save restoration", () => {
         </MemoryRouter>
       </AnalysisProvider>,
     );
-    expect(await screen.findByText("Restored F Minor")).toBeInTheDocument();
+    expect(await screen.findByText("F Minor")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Publish to Songs" })).toBeInTheDocument();
   });
 });

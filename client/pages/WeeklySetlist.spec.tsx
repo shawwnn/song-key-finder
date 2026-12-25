@@ -46,23 +46,36 @@ it("fills the open slot and copies the whole setlist in service order", async ()
   const swappedSlots = screen
     .getAllByRole("list", { name: /songs/ })
     .flatMap((list) => within(list).getAllByRole("listitem"));
-  expect(swappedSlots).toEqual([
-    slots[1],
-    slots[0],
-    ...slots.slice(2),
-  ]);
+  expect(swappedSlots).toEqual([slots[1], slots[0], ...slots.slice(2)]);
   const copy = screen.getByRole("button", { name: "Copy setlist" });
   fireEvent.click(copy);
   await screen.findByText("Setlist copied.");
   expect(writeText).toHaveBeenCalledWith(
     [
-      `Sunday Song — ${url}`,
-      "Lift Our Voices — Am",
-      "Quiet in Your Presence — G — https://youtu.be/abc123def45",
-      "Your Faithfulness — D",
+      "Sample setlist",
+      "Sunday celebration",
+      "December 13, 2026",
+      "",
+      "PRAISE",
+      "Leader: Rara",
+      `1. Sunday Song\n   ${url}`,
+      "2. Lift Our Voices — Am",
+      "",
+      "WORSHIP",
+      "Leader: Kiro",
+      "1. Quiet in Your Presence — G",
+      "   https://youtu.be/abc123def45",
+      "2. Your Faithfulness — D",
     ].join("\n"),
   );
   writeText.mockRejectedValueOnce(new Error("Permission denied"));
   fireEvent.click(copy);
-  await screen.findByText(/could not copy/i);
+  await screen.findByText(/clipboard unavailable/i);
+  expect(
+    (
+      screen.getByLabelText(
+        "Setlist text for manual copying",
+      ) as HTMLTextAreaElement
+    ).value,
+  ).toContain("Leader: Rara");
 });

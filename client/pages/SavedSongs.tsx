@@ -3,6 +3,7 @@ import { AuthControl } from "@/components/auth/AuthControl";
 import { AddSavedSongForm } from "@/components/saved-songs/AddSavedSongForm";
 import { SavedSongsList } from "@/components/saved-songs/SavedSongsList";
 import { useQueryClient } from "@tanstack/react-query";
+import { posterDisplayName } from "@/lib/poster-name";
 
 export default function SavedSongs() {
   const { status, user } = useAuth();
@@ -38,7 +39,7 @@ export default function SavedSongs() {
       description: "Your saved song keys will appear here.",
       action: user ? (
         <>
-          <SavedSongsList userId={user.id} />
+          <SavedSongsList userId={user.id} posterName={posterDisplayName(user)} />
           <AddSavedSongForm
             userId={user.id}
             onSaved={() => void queryClient.invalidateQueries({ queryKey: ["saved-songs", user.id] })}

@@ -64,6 +64,7 @@ const rawSavedSongInputSchema = z.object({
   keyTonic: z.enum(KEY_TONICS, { error: "Choose a valid musical key." }),
   mode: z.enum(KEY_MODES, { error: "Choose Major or Minor." }),
   sourceUrl: z.unknown().optional(),
+  titleSpellingOverride: z.boolean().optional(),
 });
 
 export const savedSongInputSchema = rawSavedSongInputSchema
@@ -84,6 +85,7 @@ export const savedSongInputSchema = rawSavedSongInputSchema
     keyTonic: value.keyTonic,
     mode: value.mode,
     sourceUrl: normalizeYouTubeReference(value.sourceUrl),
+    ...(value.titleSpellingOverride === undefined ? {} : { titleSpellingOverride: value.titleSpellingOverride }),
   }));
 
 export type SavedSongInput = z.output<typeof savedSongInputSchema>;
@@ -92,6 +94,7 @@ export interface SavedSong {
   id: string;
   userId: string;
   songTitle: string;
+  titleSpellingOverride?: boolean;
   artist: string | null;
   keyTonic: KeyTonic;
   mode: KeyMode;
@@ -104,6 +107,7 @@ export interface SavedSongRow {
   id: string;
   user_id: string;
   song_title: string;
+  title_spelling_override?: boolean;
   artist: string | null;
   key_tonic: KeyTonic;
   mode: KeyMode;
@@ -135,6 +139,7 @@ export function fromSavedSongRow(row: SavedSongRow): SavedSong {
     id: row.id,
     userId: row.user_id,
     songTitle: row.song_title,
+    ...(row.title_spelling_override === undefined ? {} : { titleSpellingOverride: row.title_spelling_override }),
     artist: row.artist,
     keyTonic: row.key_tonic,
     mode: row.mode,

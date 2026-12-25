@@ -1,4 +1,5 @@
 import type { WeeklySetlist } from "@/lib/weekly-setlist";
+import type { SongLeaderChoice } from "@/lib/song-leader";
 import { supabase } from "@/lib/supabase";
 
 export function fromWeeklySetlistRow(row: any): WeeklySetlist {
@@ -10,6 +11,8 @@ export function fromWeeklySetlistRow(row: any): WeeklySetlist {
     slots: [1, 2].map((position) => {
       const item = row.setlist_items?.find((entry: any) => entry.section === name && entry.position === position);
       return item?.song ? { songId: item.song.id, title: item.song.title,
+        ...(item.id ? { slotId: item.id, songLeader: { memberId: item.song_leader_member_id ?? null,
+          name: item.song_leader?.display_name ?? null, source: item.song_leader_source ?? null } } : {}),
         ...(item.service_key ? { key: item.service_key } : {}),
         ...(item.youtube_url ? { youtubeUrl: item.youtube_url } : {}) } : null;
     }) as unknown as WeeklySetlist["praise"]["slots"],
@@ -35,6 +38,7 @@ export async function readWeeklySetlist(): Promise<WeeklySetlist | null> {
   const { data, error } = await supabase
     .from("setlists")
     .select(SETLIST_SELECT)
+    .is("deleted_at", null)
     .order("service_date", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -146,50 +150,62 @@ export async function setTeamRepertoireMembership(
   if (error) throw new Error("Team repertoire could not be saved.");
 }
 
-// prettier-ignore
-export async function saveWeeklySetlistItem(setlistId: string, section: "praise" | "worship", position: 1 | 2, title: string): Promise<void> {
+export async function saveWeeklySetlistItem(
+  setlistId: string,
+  section: "praise" | "worship",
+  position: 1 | 2,
+  title: string,
+  selection: {
+    songId?: string;
+    versionId?: string;
+    key?: string;
+    youtubeUrl?: string;
+    artist?: string;
+    createNew?: boolean;
+    leader?: SongLeaderChoice;
+  } = {},
+): Promise<void> {
   if (!supabase) return;
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error("Sign in to save the setlist.");
-  const { data: existing, error: lookupError } = await supabase
-    .from("songs")
-    .select("id")
-    .eq("title", title)
-    .order("id")
-    .limit(1)
-    .maybeSingle();
-  if (lookupError) throw new Error("Song lookup failed.");
-  const { data: song, error } = existing
-    ? { data: existing, error: null }
-    : await supabase.from("songs").insert({ title }).select("id").single();
-  if (error || !song) throw new Error("Song could not be saved.");
-  const { error: itemError } = await supabase.from("setlist_items").upsert(
-    { setlist_id: setlistId, section, position, song_id: song.id, entered_by: user.id },
-    { onConflict: "setlist_id,section,position" });
-  if (itemError) throw new Error("Setlist item could not be saved.");
+  const { error } = await supabase.rpc(selection.leader ? "save_setlist_song_with_leader" : "save_setlist_song", {
+    p_setlist: setlistId,
+    p_section: section,
+    p_position: position,
+    p_song: selection.songId ?? null,
+    p_title: title,
+    p_key: selection.key ?? null,
+    p_url: selection.youtubeUrl ?? null,
+    p_artist: selection.artist ?? null,
+    p_version: selection.versionId ?? null,
+    p_create_new: selection.createNew ?? false,
+    ...(selection.leader ? {
+      p_source: selection.leader.source,
+      p_leader: selection.leader.source === "manual" ? selection.leader.memberId : null,
+    } : {}),
+  });
+  if (error) throw new Error("Setlist item could not be saved.");
 }
 
 export async function updateWeeklySetlistItem(
   setlistId: string,
   section: "praise" | "worship",
   position: 1 | 2,
-  details: { key?: string; youtubeUrl?: string },
+  details: { key?: string | null; youtubeUrl?: string | null },
 ): Promise<void> {
   if (!supabase) return;
-  const { data, error } = await supabase
-    .from("setlist_items")
-    .update({
-      ...(details.key !== undefined ? { service_key: details.key } : {}),
-      ...(details.youtubeUrl !== undefined
-        ? { youtube_url: details.youtubeUrl }
-        : {}),
-    })
-    .eq("setlist_id", setlistId)
-    .eq("section", section)
-    .eq("position", position)
-    .select("id")
-    .maybeSingle();
-  if (error || !data) throw new Error("Setlist details could not be saved.");
+  const { error } = await supabase.rpc("update_setlist_song_details", {
+    p_setlist: setlistId,
+    p_section: section,
+    p_position: position,
+    p_key: details.key ?? null,
+    p_url: details.youtubeUrl ?? null,
+    p_set_key: details.key !== undefined,
+    p_set_url: details.youtubeUrl !== undefined,
+  });
+  if (error) throw new Error("Setlist details could not be saved.");
 }
 
 export async function applyWeeklySetlistCorrection(input: {
@@ -354,4 +370,5 @@ const SETLIST_SELECT =
   "id,team_id,service_date,praise_leader_id,worship_leader_id," +
   "praise_leader_member:setlist_roster_members!setlists_praise_leader_member_id_fkey(id,display_name)," +
   "worship_leader_member:setlist_roster_members!setlists_worship_leader_member_id_fkey(id,display_name)," +
-  "setlist_items(position,section,service_key,youtube_url,song:songs(id,title))";
+  "setlist_items(id,position,section,service_key,youtube_url,song_leader_member_id,song_leader_source," +
+  "song_leader:setlist_roster_members!setlist_items_song_leader_member_id_fkey(display_name),song:songs(id,title))";

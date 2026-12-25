@@ -2,11 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { Card } from "@/components/ui/card";
 import { TeamRecencyCard } from "@/components/weekly-setlist/TeamRecencyCard";
-import {
-  listWeeklySetlistCorrectionMembers,
-  readPersonalSongRecency,
-  readWeeklySetlist,
-} from "@/lib/weekly-setlist-repository";
+import { readPersonalSongRecency } from "@/lib/weekly-setlist-repository";
+import { getSetlist } from "@/lib/setlist-edit-api";
 
 // prettier-ignore
 export default function SongRecency() {
@@ -17,13 +14,14 @@ export default function SongRecency() {
   const [songs, setSongs] = useState<Awaited<ReturnType<typeof readPersonalSongRecency>>>([]);
   const [status, setStatus] = useState("");
   useEffect(() => {
-    void readWeeklySetlist()
-      .then((setlist) => {
-        setTeamId(setlist?.teamId ?? "");
-        if (!isAdmin) { setMemberId(user?.id ?? ""); return []; }
-        return setlist?.id ? listWeeklySetlistCorrectionMembers(setlist.id) : [];
+    if (!user?.id) return;
+    void getSetlist()
+      .then(({ setlist, members: next }) => {
+        setTeamId(setlist.teamId);
+        if (!isAdmin) { setMemberId(user.id); return; }
+        setMembers(next);
+        setMemberId(next[0]?.id ?? "");
       })
-      .then((next) => { if (isAdmin) { setMembers(next); setMemberId(next[0]?.id ?? ""); } })
       .catch(() => setStatus("Could not load singers."));
   }, [isAdmin, user?.id]);
   useEffect(() => {
@@ -40,10 +38,13 @@ export default function SongRecency() {
           <option value="">Choose singer</option>
           {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
         </select></> : <p className="text-sm">My history</p>}
+      <p className="text-sm text-muted-foreground">
+        Weekly assignments, with section leaders used for older entries.
+      </p>
       <p className="text-sm text-muted-foreground">Longest gap first</p>
       {oldestFirst.length ? <ol className="space-y-1 text-sm">{oldestFirst.map((song) => <li key={song.songId}>
         {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
-      </li>)}</ol> : <p className="text-sm text-muted-foreground">{status || "No past performances recorded."}</p>}
+      </li>)}</ol> : <p className="text-sm text-muted-foreground">{status || "No past assignments recorded."}</p>}
     </Card><TeamRecencyCard teamId={teamId} />
   </main>);
 }

@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { KeyResult } from "@/components/analysis/KeyResult";
+import { LatestBulletins } from "@/components/bulletin/LatestBulletins";
 import { buttonVariants } from "@/components/ui/button";
 import { SAMPLE_KEY, SAMPLE_SOURCE_LABEL } from "@/lib/mock-analysis";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ const STEPS = [
 export default function Index() {
   return (
     <>
+      <LatestBulletins />
       <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pb-24 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pt-32">
         <div className="space-y-7">
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
@@ -41,9 +43,14 @@ export default function Index() {
             />
             Personal music-analysis prototype
           </p>
-          <h1 className="font-display text-5xl font-semibold leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-            Catch up on this week&apos;s bulletin.
-          </h1>
+          <h2
+            className={cn(
+              "font-display text-5xl font-semibold leading-[1.02] tracking-tight text-foreground",
+              "sm:text-6xl lg:text-7xl",
+            )}
+          >
+            Find the key of a song.
+          </h2>
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
             Paste a link to a supported YouTube video to see its key and mode, a
             clear starting point for transposing, practicing, or playing along.

@@ -1,280 +1,35 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { ServicePicker } from "@/components/weekly-setlist/ServicePicker";
+import { AdminWeeklyTools } from "@/components/weekly-setlist/AdminWeeklyTools";
+import SetlistEditor from "@/components/weekly-setlist/SetlistEditor";
+import { AuthControl } from "@/components/auth/AuthControl";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import SetlistProgress from "@/components/weekly-setlist/SetlistProgress";
-import RepertoireForm from "@/components/weekly-setlist/RepertoireForm";
 import { MOCK_WEEKLY_SETLIST } from "@/lib/mock-weekly-setlist";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
-import { formatSetlistMessage } from "@/lib/setlist-message";
 import { formatServiceDate } from "@/lib/service-date";
+import { formatSetlistMessage, hasSetlistContent } from "@/lib/setlist-message";
 import { cn } from "@/lib/utils";
-import {
-  applyWeeklySetlistCorrection,
-  applyWeeklySetlistIdentityCorrection,
-  assignWeeklySetlistLeaders,
-  listWeeklySetlistCorrectionMembers,
-  listWeeklySetlistCorrectionSongs,
-  readWeeklySetlist,
-  readPersonalSongRecency,
-  readTeamRepertoire,
-  readWeeklySetlistChanges,
-  saveWeeklySetlistRosterMember,
-  saveWeeklySetlistItem,
-  updateWeeklySetlistItem,
-} from "@/lib/weekly-setlist-repository";
 
 const sections = ["praise", "worship"] as const;
-type CorrectionField = "song" | "singer" | "key" | "youtube_url";
 
-export function CorrectionForm({
-  setlistId,
-  onApplied,
-}: {
-  setlistId: string;
-  onApplied: () => void;
-}) {
-  const [status, setStatus] = useState("");
-  const [field, setField] = useState<CorrectionField>("key");
-  const [songs, setSongs] = useState<{ id: string; title: string }[]>([]);
-  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
-  const [changes, setChanges] = useState<
-    Awaited<ReturnType<typeof readWeeklySetlistChanges>>
-  >([]);
-  useEffect(() => {
-    void Promise.all([
-      listWeeklySetlistCorrectionSongs(),
-      listWeeklySetlistCorrectionMembers(setlistId),
-      readWeeklySetlistChanges(setlistId),
-    ]).then(([songChoices, memberChoices, history]) => {
-      setSongs(songChoices);
-      setMembers(memberChoices);
-      setChanges(history);
-    });
-  }, [setlistId]);
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    try {
-      const replacement = event.currentTarget.elements.namedItem(
-        "nextId",
-      ) as HTMLSelectElement | null;
-      const nextValue =
-        replacement?.selectedOptions[0]?.textContent?.trim() ??
-        String(data.get("next") ?? "").trim();
-      const common = {
-        setlistId,
-        section: String(data.get("section")) as (typeof sections)[number],
-        position: Number(data.get("position")) as 1 | 2,
-        previousValue: String(data.get("previous") ?? "").trim() || undefined,
-        nextValue,
-        note: String(data.get("note") ?? "").trim() || undefined,
-      };
-      if (field === "song" || field === "singer")
-        await applyWeeklySetlistIdentityCorrection({
-          ...common,
-          field,
-          nextId: replacement?.value ?? "",
-        });
-      else await applyWeeklySetlistCorrection({ ...common, field });
-      setStatus("Correction applied.");
-      void readWeeklySetlistChanges(setlistId).then(setChanges).then(onApplied);
-    } catch {
-      setStatus("Could not apply correction.");
-    }
-  }
-  // prettier-ignore
-  return (<form className="mt-6 space-y-3 border-t pt-4" onSubmit={submit}>
-    <h2 className="font-semibold">Admin correction</h2>
-    <select name="section" aria-label="Correction section" defaultValue="praise">
-      <option value="praise">Praise</option><option value="worship">Worship</option>
-    </select>
-    <select name="position" aria-label="Correction slot" defaultValue="1">
-      <option value="1">Slot 1</option><option value="2">Slot 2</option>
-    </select>
-    <select name="field" aria-label="Field" value={field} onChange={e => setField(e.target.value as CorrectionField)}>
-      <option value="song">Song</option><option value="singer">Singer</option>
-      <option value="key">Key</option><option value="youtube_url">YouTube link</option>
-    </select>
-    <Input name="previous" aria-label="Previous value" placeholder="Previous value" />
-    {field === "song" || field === "singer" ? (
-      <select name="nextId" aria-label="Replacement identity" required>
-        <option value="">Choose replacement</option>
-        {field === "song"
-          ? songs.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)
-          : members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-      </select>
-    ) : <Input name="next" aria-label="New value" placeholder="New value" required />}
-    <Input name="note" aria-label="Correction note" placeholder="Optional note" />
-    <Button type="submit">Apply correction</Button>
-    <p role="status" className="text-sm text-muted-foreground">{status}</p>
-    {changes.length > 0 && <details className="text-sm"><summary>Original lineup history</summary>
-      <ul className="mt-2 space-y-1">{changes.map((change, index) => <li key={`${change.field}-${index}`}>
-        {change.field}: {change.previousValue ?? "empty"} → {change.nextValue ?? "empty"}
-      </li>)}</ul>
-    </details>}
-  </form>);
-}
-
-export function RosterForm({
-  teamId,
-  setlistId,
-}: {
-  teamId: string;
-  setlistId: string;
-}) {
-  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
-  const [status, setStatus] = useState("");
-  useEffect(() => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers), [setlistId]);
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    try {
-      const memberId = String(data.get("memberId") ?? "").trim() || undefined;
-      await saveWeeklySetlistRosterMember({
-        teamId,
-        memberId,
-        displayName: String(data.get("displayName") ?? "").trim(),
-        authEmail: String(data.get("authEmail") ?? "").trim() || undefined,
-      });
-      setStatus("Roster saved.");
-      void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers);
-    } catch {
-      setStatus("Could not save roster.");
-    }
-  }
-  // prettier-ignore
-  return (<form className="mt-6 space-y-3 border-t pt-4" onSubmit={submit}>
-    <h2 className="font-semibold">Manage roster</h2>
-    <select name="memberId" aria-label="Existing roster member" defaultValue="">
-      <option value="">New member</option>
-      {members.map((member) => (
-        <option key={member.id} value={member.id}>{member.name}</option>
-      ))}
-    </select>
-    <Input name="displayName" aria-label="Roster name" placeholder="True name" required />
-    <Input name="authEmail" aria-label="Approved account email" placeholder="Optional approved account email" />
-    <Button type="submit">Save roster member</Button>
-    <p role="status" className="text-sm text-muted-foreground">{status}</p>
-  </form>);
-}
-
-export function LeaderAssignmentForm({
-  setlistId,
-  currentPraise,
-  currentWorship,
-  onAssigned,
-}: {
-  setlistId: string;
-  currentPraise?: string;
-  currentWorship?: string;
-  onAssigned: () => void;
-}) {
-  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
-  const [praise, setPraise] = useState(currentPraise ?? "");
-  const [worship, setWorship] = useState(currentWorship ?? "");
-  const [status, setStatus] = useState("");
-  useEffect(
-    () => void listWeeklySetlistCorrectionMembers(setlistId).then(setMembers),
-    [setlistId],
-  );
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    try {
-      await assignWeeklySetlistLeaders(setlistId, praise || undefined, worship || undefined);
-      setStatus("Leaders assigned.");
-      onAssigned();
-    } catch {
-      setStatus("Could not assign leaders.");
-    }
-  }
-  return (<form className="mt-6 space-y-3 border-t pt-4" onSubmit={submit}>
-    <h2 className="font-semibold">Assign song leaders</h2>
-    <select aria-label="Praise leader" value={praise} onChange={(event) => setPraise(event.target.value)}>
-      <option value="">Praise: Open slot</option>
-      {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-    </select>
-    <select aria-label="Worship leader" value={worship} onChange={(event) => setWorship(event.target.value)}>
-      <option value="">Worship: Open slot</option>
-      {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-    </select>
-    <Button type="submit">Save assignments</Button>
-    <p role="status" className="text-sm text-muted-foreground">{status}</p>
-  </form>);
-}
-
-function RecencyBulletin({
-  member,
-  teamId,
-}: {
-  member: { id: string; name: string };
-  teamId: string;
-}) {
-  const [songs, setSongs] = useState<
-    Awaited<ReturnType<typeof readPersonalSongRecency>>
-  >([]);
-  const [repertoire, setRepertoire] = useState<
-    Awaited<ReturnType<typeof readTeamRepertoire>>
-  >([]);
-  const [status, setStatus] = useState("");
-  useEffect(() => {
-    void Promise.all([
-      readPersonalSongRecency(member.id),
-      readTeamRepertoire(teamId),
-    ])
-      .then(([history, available]) => {
-        setSongs(history);
-        setRepertoire(available);
-      })
-      .catch(() => setStatus("Recency unavailable."));
-  }, [member.id, teamId]);
-  const oldestFirst = [...songs].sort((left, right) =>
-    left.lastPerformedOn.localeCompare(right.lastPerformedOn),
-  );
-  const noHistory = repertoire.filter(
-    (song) => !songs.some((item) => item.songId === song.songId),
-  );
-  // prettier-ignore
-  return (<Card className="mt-4 p-4"><h2 className="font-semibold">Song recency · {member.name}</h2>
-    {oldestFirst.length ? (
-      <><p className="mt-2 text-sm text-muted-foreground">Longest gap first</p>
-        <ol className="mt-2 space-y-1 text-sm">{oldestFirst.map((song) => <li key={song.songId}>
-          {song.title} · last {song.lastPerformedOn.slice(0, 10)} · {song.timesPerformed} times
-        </li>)}</ol>
-      </>
-    ) : <p className="mt-2 text-sm text-muted-foreground">
-      {status || "No past performances recorded."}
-    </p>}
-    {noHistory.length > 0 && <p className="mt-3 text-sm text-muted-foreground">
-      No history: {noHistory.map((song) => song.title).join(", ")}
-    </p>}
-  </Card>);
-}
-
-export default function WeeklySetlist() {
-  const { isAdmin } = useAuth();
-  const [sample, setSample] = useState(MOCK_WEEKLY_SETLIST);
-  const refresh = () =>
-    void readWeeklySetlist().then((value) => value && setSample(value));
-  // prettier-ignore
-  useEffect(refresh, []);
+function WeeklySetlistPreview() {
+  const sample = MOCK_WEEKLY_SETLIST;
   const [titles, setTitles] = useState<Record<string, string>>({});
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [links, setLinks] = useState<Record<string, string>>({});
   const [copyStatus, setCopyStatus] = useState("");
+  const [manualCopy, setManualCopy] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
-  const leaders =
-    sample.id && sample.teamId
-      ? [sample.praise.leader, sample.worship.leader].filter(
-          (member): member is NonNullable<typeof member> => Boolean(member),
-        )
-      : [];
   const songCount = sections.reduce(
     (count, section) =>
       count +
       sample[section].slots.filter(Boolean).length +
-      Object.keys(titles).filter((slot) => slot.startsWith(`${section}-`)).length,
+      Object.keys(titles).filter((slot) => slot.startsWith(`${section}-`))
+        .length,
     0,
   );
 
@@ -285,40 +40,37 @@ export default function WeeklySetlist() {
     const order = sample[section].slots.map((_, index) => index);
     return reversed[section] ? order.reverse() : order;
   };
-  const persistDetails = (
-    section: (typeof sections)[number],
-    position: number,
-    details: { key?: string; youtubeUrl?: string },
-  ) => {
-    if (sample.id)
-      void updateWeeklySetlistItem(
-        sample.id,
-        section,
-        (position + 1) as 1 | 2,
-        details,
-      ).catch(() => setCopyStatus("Could not save setlist details."));
+  const messageSection = (section: (typeof sections)[number]) => ({
+    leader: sample[section].leader,
+    slots: positions(section).map((position) => {
+      const slot = `${section}-${position}`;
+      const song = sample[section].slots[position];
+      const title = song?.title ?? titles[slot];
+      return title ? {
+        title,
+        key: song?.key ?? keys[slot],
+        youtubeUrl: song?.youtubeUrl ?? links[slot],
+      } : null;
+    }),
+  });
+  const message = {
+    serviceDate: sample.serviceDate,
+    serviceLabel: "Sunday celebration",
+    sample: true,
+    praise: messageSection("praise"),
+    worship: messageSection("worship"),
   };
-
   async function copySetlist() {
-    const songs = sections.flatMap((section) =>
-      positions(section).map((position) => {
-        const song = sample[section].slots[position];
-        const title = titles[`${section}-${position}`];
-        const key = keys[`${section}-${position}`];
-        const youtubeUrl = song?.youtubeUrl ?? links[`${section}-${position}`];
-        return song
-          ? { ...song, key: song.key ?? key, youtubeUrl }
-          : title
-            ? { title, key, youtubeUrl }
-            : null;
-      }),
-    );
+    if (!hasSetlistContent(message)) return;
+    const text = formatSetlistMessage(message);
     setCopyStatus("");
+    setManualCopy("");
     try {
-      await navigator.clipboard.writeText(formatSetlistMessage(songs));
+      await navigator.clipboard.writeText(text);
       setCopyStatus("Setlist copied.");
     } catch {
-      setCopyStatus("Could not copy the setlist. Check clipboard permissions.");
+      setManualCopy(text);
+      setCopyStatus("Clipboard unavailable. Select and copy the text below.");
     }
   }
 
@@ -341,7 +93,10 @@ export default function WeeklySetlist() {
             <p className="text-sm text-muted-foreground">
               {sample[section].leader?.name ?? "Open slot"}
             </p>
-            <ol aria-label={`${section} songs`} className="mt-3 divide-y border-t">
+            <ol
+              aria-label={`${section} songs`}
+              className="mt-3 divide-y border-t"
+            >
               {positions(section).map((position) => {
                 const song = sample[section].slots[position];
                 const slot = `${section}-${position}`;
@@ -361,17 +116,6 @@ export default function WeeklySetlist() {
                           const data = new FormData(event.currentTarget);
                           const title = String(data.get("title") ?? "").trim();
                           if (title) {
-                            if (sample.id)
-                              void saveWeeklySetlistItem(
-                                sample.id,
-                                section,
-                                (position + 1) as 1 | 2,
-                                title,
-                              ).catch(() =>
-                                setCopyStatus(
-                                  "Could not save the approved song.",
-                                ),
-                              );
                             setTitles({ ...titles, [slot]: title });
                           }
                         }}
@@ -416,7 +160,6 @@ export default function WeeklySetlist() {
                           const value = String(data.get("key") ?? "").trim();
                           if (value) {
                             setKeys({ ...keys, [slot]: value });
-                            persistDetails(section, position, { key: value });
                           }
                         }}
                       >
@@ -450,9 +193,6 @@ export default function WeeklySetlist() {
                               );
                               if (url) {
                                 setLinks({ ...links, [slot]: url });
-                                persistDetails(section, position, {
-                                  youtubeUrl: url,
-                                });
                               }
                             } catch {
                               input.setCustomValidity(
@@ -502,13 +242,57 @@ export default function WeeklySetlist() {
           "sm:backdrop-blur-none",
         )}
       >
-        <Button className="w-full sm:w-auto" type="button" onClick={copySetlist}>
+        <Button
+          className="w-full sm:w-auto"
+          type="button"
+          onClick={copySetlist}
+          disabled={!hasSetlistContent(message)}
+        >
           Copy setlist
         </Button>
       </div>
       <p role="status" className="text-sm text-muted-foreground">
         {copyStatus}
       </p>
+      {manualCopy && (
+        <label className="mt-3 block space-y-2">
+          <span>Setlist text for manual copying</span>
+          <textarea
+            className="min-h-48 w-full rounded-md border border-input bg-background p-3"
+            readOnly
+            value={manualCopy}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </label>
+      )}
     </section>
   );
+}
+
+export default function WeeklySetlist({ serviceId }: { serviceId?: string }) {
+  const { status, isAdmin } = useAuth();
+  const id = serviceId;
+  const [currentId, setCurrentId] = useState<string>();
+  if (status === "signedIn")
+    return (
+      <>
+        <ServicePicker currentId={id ?? currentId} />
+        <SetlistEditor serviceId={serviceId} onCurrentId={setCurrentId} />
+        {isAdmin && <AdminWeeklyTools serviceId={id ?? currentId} />}
+      </>
+    );
+  if (status === "loading")
+    return (
+      <p role="status" className="p-4">
+        Checking sign-in…
+      </p>
+    );
+  if (status === "accessDenied")
+    return (
+      <section className="p-4">
+        <p>Approved account required.</p>
+        <AuthControl />
+      </section>
+    );
+  return <WeeklySetlistPreview />;
 }

@@ -1,6 +1,6 @@
 # Group 1 — Architecture and queue processing
 
-Status — Phase 1 contracts complete. Storage and execution approval is pending.
+Status — Group 1 implementation complete. See the [group summary](./YOUTUBE-QUEUE-GROUP-1-SUMMARY.md).
 
 ## Phase 1 — Architecture and contracts
 
@@ -45,8 +45,8 @@ aligned with the approved architecture.
 | 1.2 | 5aadeda | URL validation added. Eight focused tests and typecheck passed. |
 | 1.3 | dba629a | Scoped activity response types added. Typecheck passed. |
 
-The contracts are not connected to a route yet. Phase 2 starts after the owner chooses
-the storage and execution approach. The group summary commit is due when Group 1 finishes.
+The owner approved Supabase storage and Express processing. The opt-in routes and processor
+are connected. See the group summary for later commits and verification.
 
 ## Group completion
 

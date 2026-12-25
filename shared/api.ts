@@ -13,7 +13,11 @@ export interface DemoResponse {
 
 export interface AuthAccessResponse {
   allowed: boolean;
-  code?: "AUTH_NOT_CONFIGURED" | "AUTH_UNAUTHORIZED" | "AUTH_FORBIDDEN";
+  code?:
+    | "AUTH_NOT_CONFIGURED"
+    | "AUTH_UNAUTHORIZED"
+    | "AUTH_FORBIDDEN"
+    | "AUTH_UNAVAILABLE";
 }
 
 export interface AnalyzeRequest {

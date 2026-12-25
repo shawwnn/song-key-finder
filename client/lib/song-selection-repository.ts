@@ -1,0 +1,69 @@
+import { readSharedSongTool } from "./shared-song-tool";
+import type { SongHistoryEntry, SongMatch } from "./song-selection";
+
+type HistoryRow = {
+  item_id: string;
+  song_id: string;
+  version_id: string | null;
+  service_date: string;
+  section: "praise" | "worship";
+  section_leader: string | null;
+  song_leader: string | null;
+  service_key: string | null;
+  youtube_url: string | null;
+  artist: string | null;
+};
+
+function historyEntry(row: HistoryRow): SongHistoryEntry {
+  return {
+    itemId: row.item_id,
+    songId: row.song_id,
+    versionId: row.version_id,
+    serviceDate: row.service_date,
+    section: row.section,
+    sectionLeader: row.section_leader,
+    songLeader: row.song_leader ?? null,
+    key: row.service_key,
+    youtubeUrl: row.youtube_url,
+    artist: row.artist,
+  };
+}
+
+export async function searchSongMatches(
+  setlistId: string,
+  query: string,
+): Promise<SongMatch[]> {
+  const data = await readSharedSongTool<{ song_id: string; title: string; match_kind: SongMatch["kind"] }[]>(
+    setlistId, { action: "search", query },
+  );
+  const rows = (data ?? []) as {
+    song_id: string;
+    title: string;
+    match_kind: SongMatch["kind"];
+  }[];
+  if (!rows.length) return [];
+  const previews = await readSharedSongTool<HistoryRow[]>(setlistId, {
+    action: "preview", songs: rows.map((row) => row.song_id),
+  });
+  const bySong = new Map(
+    ((previews as HistoryRow[] | null) ?? []).map((row) => [
+      row.song_id,
+      historyEntry(row),
+    ]),
+  );
+  return rows.map((row) => ({
+    songId: row.song_id,
+    title: row.title,
+    kind: row.match_kind,
+    preview: bySong.get(row.song_id) ?? null,
+  }));
+}
+
+export async function readSongHistory(
+  setlistId: string,
+  songId: string,
+  offset = 0,
+): Promise<SongHistoryEntry[]> {
+  const data = await readSharedSongTool<HistoryRow[]>(setlistId, { action: "history", song: songId, offset });
+  return ((data ?? []) as HistoryRow[]).map(historyEntry);
+}

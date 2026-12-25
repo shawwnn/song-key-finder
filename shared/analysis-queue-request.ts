@@ -22,4 +22,13 @@ export function queueVideoId(value: string): string | null {
 
 export const queueRequestSchema = z.object({
   url: z.string().max(2048).refine((value) => queueVideoId(value) !== null, "Invalid YouTube video URL"),
+  metadata: z.object({
+    title: z.string().trim().min(1).max(500),
+    author: z.string().trim().max(200).nullable(),
+  }).nullable().optional(),
 });
+
+export function queueVideoThumbnailUrl(value: string): string | undefined {
+  const id = queueVideoId(value);
+  return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : undefined;
+}

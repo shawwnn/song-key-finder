@@ -10,6 +10,8 @@ import {
   type AnalysisSongToSave,
 } from "@/components/analysis/SaveAnalysisResult";
 import { UrlInput } from "@/components/analysis/UrlInput";
+import { PublishGuestAnalysis } from "@/components/analysis/PublishGuestAnalysis";
+import { PublishAnalysis } from "@/components/analysis/PublishAnalysis";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -287,11 +289,8 @@ export default function Analyze() {
           )}
           {restoredPendingSong ? (
             <div className="mt-8 max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-8">
-              <SaveAnalysisResult
-                song={restoredPendingSong}
-                restored
-                onCancelRestored={() => setRestoredPendingSong(undefined)}
-              />
+              {user && <PublishGuestAnalysis userId={user.id} song={restoredPendingSong}
+                onCancel={() => { clearPendingSavedSong(); setRestoredPendingSong(undefined); }} />}
             </div>
           ) : null}
           {pendingSaveFeedback ? (
@@ -445,7 +444,10 @@ export default function Analyze() {
             </div>
           ) : null}
           <p className="text-sm text-muted-foreground">{DETECTION_NOTE}</p>
-          {resultSong ? (
+          {resultSong && status === "signedIn" && user ? (
+            <PublishAnalysis key={`${user.id}:${url}:${resultSong.keyTonic}:${resultSong.mode}`}
+              userId={user.id} posterName={user.user_metadata.full_name ?? "Community member"} song={resultSong} />
+          ) : resultSong ? (
             <SaveAnalysisResult
               song={resultSong}
               onOpenChange={setIsSaveFormOpen}

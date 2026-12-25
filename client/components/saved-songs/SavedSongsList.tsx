@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { ExternalLink, LoaderCircle, Pencil, RefreshCw, Trash2, WandSparkles } from "lucide-react";
+import { PublishLegacySavedSong } from "./PublishLegacySavedSong";
+import { LoaderCircle, Pencil, RefreshCw, Trash2, WandSparkles } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { SongCardLayout } from "@/components/song-selection/SongCardLayout";
 
 import {
   AlertDialog,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SongTitlePreview } from "@/components/song-selection/SongTitlePreview";
 import { Label } from "@/components/ui/label";
 import { KEY_MODES, KEY_TONICS, savedSongInputSchema, type SavedSong } from "@/lib/saved-song";
 import { savedSongErrorFeedback } from "@/lib/saved-song-error";
@@ -25,8 +27,9 @@ import {
   listSavedSongs,
   updateSavedSong,
 } from "@/lib/saved-songs-repository";
-import { fetchYouTubeMetadata, fetchYouTubeTitle } from "@/lib/youtube-title";
+import { fetchYouTubeMetadata } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
 interface FormValues {
   songTitle: string;
@@ -51,6 +54,7 @@ function formValues(song: SavedSong): FormValues {
 function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [values, setValues] = useState<FormValues>(() => formValues(song));
+  const [keepSpelling, setKeepSpelling] = useState(Boolean(song.titleSpellingOverride));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -76,10 +80,13 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
       const metadata = await fetchYouTubeMetadata(values.sourceUrl);
       const remaining = Math.max(0, 1000 - (Date.now() - startedAt));
       if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
+      const suggestion = suggestYouTubeSong(metadata.title, metadata.author_name);
+      if (suggestion.needsReview) setFeedback("Check the suggested song title before saving.");
+      setKeepSpelling(false);
       setValues((current) => ({
         ...current,
-        songTitle: metadata.title,
-        artist: metadata.author_name || current.artist,
+        songTitle: suggestion.title,
+        artist: suggestion.artist || current.artist,
       }));
     } catch {
       setFeedback("We could not read the YouTube title. Try again or enter the details manually.");
@@ -98,7 +105,10 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = savedSongInputSchema.safeParse(values);
+    const parsed = savedSongInputSchema.safeParse({
+      ...values,
+      ...(keepSpelling || song.titleSpellingOverride !== undefined ? { titleSpellingOverride: keepSpelling } : {}),
+    });
     if (!parsed.success) {
       const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -129,6 +139,10 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
         <Label htmlFor={`song-title-${song.id}`}>Song title</Label>
         <Input id={`song-title-${song.id}`} value={values.songTitle} onChange={(event) => updateValue("songTitle", event.target.value)} aria-invalid={Boolean(errors.songTitle)} className="mt-2" maxLength={200} autoComplete="off" />
         {errors.songTitle ? <p className="mt-2 text-sm text-destructive">{errors.songTitle}</p> : null}
+        <div className="mt-2">
+          <SongTitlePreview title={values.songTitle} keepSpelling={keepSpelling} onKeepSpelling={setKeepSpelling}
+            unchanged={values.songTitle === song.songTitle && keepSpelling === Boolean(song.titleSpellingOverride)} />
+        </div>
       </div>
       <div className="sm:col-span-2">
         <Label htmlFor={`artist-${song.id}`}>Artist <span className="text-muted-foreground">(optional)</span></Label>
@@ -174,20 +188,15 @@ function EditSongForm({ song, onDone }: { song: SavedSong; onDone: () => void })
   );
 }
 
-function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
+function SongRow({ song, userId, posterName }: {
+  song: SavedSong;
+  userId: string;
+  posterName: string;
+}) {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const youtubeValidation = song.sourceUrl ? validateSongUrl(song.sourceUrl) : null;
-  const titleQuery = useQuery({
-    queryKey: ["youtube-title", youtubeValidation?.status === "valid" ? youtubeValidation.videoId : null],
-    queryFn: () => fetchYouTubeTitle(song.sourceUrl!),
-    enabled: youtubeValidation?.status === "valid",
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-  });
 
   async function handleDelete() {
     setIsDeleting(true);
@@ -210,7 +219,8 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
   const modeLabel = song.mode === "Major" ? "Maj" : "Min";
 
   return (
-    <li className="flex flex-col gap-3 border-b border-border py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <li className="border-b border-border py-5 last:border-b-0">
+      <SongCardLayout title={song.songTitle} url={song.sourceUrl}>
       <div className="flex min-w-0 items-center gap-4">
         <span className="flex shrink-0 items-baseline gap-2" aria-label={`${song.keyTonic} ${song.mode}`}>
           <span className="font-display text-2xl font-semibold leading-none tracking-tight text-primary">
@@ -219,20 +229,10 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
           </span>
           <span className="font-display text-lg font-medium text-primary">{modeLabel}</span>
         </span>
-        <div className="min-w-0">
-          <div className="min-w-0">
-            <p className="break-words font-medium text-foreground">{song.songTitle}</p>
-            {song.artist ? <p className="break-words text-sm text-muted-foreground">{song.artist}</p> : null}
-          </div>
-        </div>
       </div>
+      {song.artist && <p className="break-words text-sm text-muted-foreground">{song.artist}</p>}
       <div className="flex shrink-0 flex-wrap gap-2">
-        {song.sourceUrl ? <Tooltip>
-          <TooltipTrigger asChild>
-            <a href={song.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">YouTube <ExternalLink className="size-3" aria-hidden="true" /><span className="sr-only">link (opens in a new tab)</span></a>
-          </TooltipTrigger>
-          <TooltipContent>{titleQuery.isPending ? "Loading title…" : titleQuery.data ?? "Title unavailable"}</TooltipContent>
-        </Tooltip> : null}
+        <PublishLegacySavedSong song={song} userId={userId} posterName={posterName} />
         <Button type="button" variant="secondary" size="sm" aria-label={`Edit ${song.songTitle}`} onClick={() => setIsEditing(true)}><Pencil aria-hidden="true" /> Edit</Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
@@ -251,14 +251,34 @@ function SongRow({ song, userId }: { song: SavedSong; userId: string }) {
         </AlertDialog>
       </div>
       {deleteError ? <p role="status" className="text-sm text-destructive sm:col-span-2">{deleteError}</p> : null}
+      </SongCardLayout>
     </li>
   );
 }
 
-export function SavedSongsList({ userId }: { userId: string }) {
+export function SavedSongsList({ userId, posterName = "Community member" }: {
+  userId: string;
+  posterName?: string;
+}) {
   const query = useQuery({ queryKey: ["saved-songs", userId], queryFn: listSavedSongs, retry: false });
   if (query.isPending) return <p className="mt-10 text-sm text-muted-foreground">Loading your saved songs…</p>;
   if (query.isError) return <div className="mt-10 rounded-2xl border border-destructive/40 bg-card p-5 sm:p-6"><p className="font-medium text-foreground">We could not load your saved songs.</p><p className="mt-2 text-sm leading-6 text-muted-foreground">Your existing songs are unchanged. Try again when you are ready.</p><Button variant="secondary" size="sm" className="mt-4" onClick={() => void query.refetch()}><RefreshCw aria-hidden="true" /> Retry</Button></div>;
   if (!query.data.length) return <div className="mt-10 rounded-2xl border border-border bg-card p-5 sm:p-8"><h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">No saved songs yet</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Add a song manually to start your personal key library.</p></div>;
-  return <section className="mt-10 max-w-2xl" aria-labelledby="saved-songs-heading"><div><p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">Your songs</p><h2 id="saved-songs-heading" className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground">Saved keys</h2></div><ul className="mt-4 rounded-2xl border border-border bg-card px-5 sm:px-8">{query.data.map((song) => <SongRow key={song.id} song={song} userId={userId} />)}</ul></section>;
+  return (
+    <section className="mt-10 max-w-2xl" aria-labelledby="saved-songs-heading">
+      <div>
+        <p className="text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          Your songs
+        </p>
+        <h2 id="saved-songs-heading" className="mt-2 font-display text-2xl font-semibold">
+          Saved keys
+        </h2>
+      </div>
+      <ul className="mt-4 rounded-2xl border border-border bg-card px-5 sm:px-8">
+        {query.data.map((song) => (
+          <SongRow key={song.id} song={song} userId={userId} posterName={posterName} />
+        ))}
+      </ul>
+    </section>
+  );
 }

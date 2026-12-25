@@ -1,5 +1,11 @@
+import type { SlotSongLeader } from "./song-leader";
+
 interface ApprovedSetlistSong {
+  itemId?: string;
+  keyIsEstimated?: boolean;
   songId: string;
+  slotId?: string;
+  songLeader?: SlotSongLeader;
   title: string;
   key?: string;
   youtubeUrl?: string;

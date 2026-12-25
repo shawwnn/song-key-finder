@@ -30,6 +30,7 @@ import {
 import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import { createSavedSong } from "@/lib/saved-songs-repository";
 import { fetchYouTubeMetadata } from "@/lib/youtube-title";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 import { validateSongUrl } from "@/lib/validate-song-url";
 
 export interface AnalysisSongToSave {
@@ -159,8 +160,10 @@ export function SaveAnalysisResult({
     setFeedback(null);
     try {
       const metadata = await fetchYouTubeMetadata(song.sourceUrl);
-      setTitle(metadata.title);
-      setArtist(metadata.author_name ?? "");
+      const suggestion = suggestYouTubeSong(metadata.title, metadata.author_name);
+      setTitle(suggestion.title);
+      if (suggestion.artist) setArtist(suggestion.artist);
+      if (suggestion.needsReview) setFeedback("Check the suggested song title before saving.");
     } catch {
       setFeedback(
         "We could not read the YouTube title. Try again or enter it manually.",

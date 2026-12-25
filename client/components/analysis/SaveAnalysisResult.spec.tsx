@@ -55,11 +55,31 @@ afterEach(() => {
   cleanup();
   sessionStorage.clear();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
   authMocks.value = {
     status: "signedIn",
     user: { id: "00000000-0000-4000-8000-000000000001" },
     signInWithGoogle: vi.fn(),
   };
+});
+
+it("keeps Analyze Smart fill available and asks before replacing a title", async () => {
+  const fetch = vi.fn().mockResolvedValue({
+    ok: true, json: async () => ({ title: "Channel - YouTube Song", author_name: "Channel" }),
+  });
+  vi.stubGlobal("fetch", fetch);
+  renderSave();
+  fireEvent.click(screen.getByRole("button", { name: "Save key" }));
+  fireEvent.change(screen.getByLabelText("Song title"), { target: { value: "My Song" } });
+  fireEvent.click(screen.getByRole("button", { name: "Smart fill" }));
+  fireEvent.click(screen.getByRole("button", { name: "Keep my title" }));
+  expect(fetch).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("Song title")).toHaveValue("My Song");
+  fireEvent.click(screen.getByRole("button", { name: "Smart fill" }));
+  fireEvent.click(screen.getByRole("button", { name: "Replace with Smart fill" }));
+  await waitFor(() => expect(screen.getByLabelText("Song title")).toHaveValue("YouTube Song"));
+  expect(screen.getByLabelText("Artist")).toHaveValue("Channel");
+  expect(repositoryMocks.createSavedSong).not.toHaveBeenCalled();
 });
 
 describe("SaveAnalysisResult", () => {

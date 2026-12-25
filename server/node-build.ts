@@ -1,5 +1,6 @@
 import path from "node:path";
 import { createServer } from "./index";
+import { runRenderAccessRollout } from "./auth/render-access-rollout";
 import * as express from "express";
 
 const app = createServer();
@@ -26,6 +27,7 @@ app.listen(port, "0.0.0.0", () => {
   console.log(`🚀 SongKeyFinder server running on port ${port}`);
   console.log(`📱 Frontend: http://localhost:${port}`);
   console.log(`🔧 API: http://localhost:${port}/api`);
+  void runRenderAccessRollout().then((message) => { if (message) console.log(message); });
 });
 
 // Graceful shutdown

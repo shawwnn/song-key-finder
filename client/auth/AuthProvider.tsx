@@ -14,8 +14,10 @@ import { supabase } from "@/lib/supabase";
 import { apiUrl } from "@/lib/api-url";
 import type { AuthAccessResponse } from "@shared/api";
 import { buildAuthRedirectUrl } from "./auth-redirect";
+import { consumeAuthCallbackError } from "./auth-callback-error";
 
-export type AuthStatus = "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied";
+export type AuthStatus =
+  "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied";
 
 interface AuthActionResult {
   error?: string;
@@ -25,6 +27,8 @@ interface AuthContextValue {
   status: AuthStatus;
   user: User | null;
   isAdmin: boolean;
+  authError: string | null;
+  retryAuth: () => void;
   signInWithGoogle: (returnPath?: string) => Promise<AuthActionResult>;
   signOut: () => Promise<AuthActionResult>;
 }
@@ -43,7 +47,9 @@ function stateFromSession(
 async function readAdminStatus(): Promise<boolean> {
   if (!supabase || typeof supabase.rpc !== "function") return false;
   try {
-    const { data, error } = await supabase.rpc("current_user_is_saved_song_admin");
+    const { data, error } = await supabase.rpc(
+      "current_user_is_saved_song_admin",
+    );
     return !error && data === true;
   } catch {
     return false;
@@ -54,7 +60,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const previousUserId = useRef<string | null>(null);
   const deniedSession = useRef(false);
-  const [authState, setAuthState] = useState<Pick<AuthContextValue, "status" | "user" | "isAdmin">>(
+  const retryRef = useRef<() => void>(() => {});
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authState, setAuthState] = useState<
+    Pick<AuthContextValue, "status" | "user" | "isAdmin">
+  >(
     supabase
       ? { status: "loading", user: null, isAdmin: false }
       : { status: "unconfigured", user: null, isAdmin: false },
@@ -63,72 +73,129 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
+    let revision = 0;
+    let hasSession = false;
+    const url = new URL(window.location.href);
+    const isAuthReturn =
+      url.searchParams.has("code") ||
+      new URLSearchParams(url.hash.slice(1)).has("access_token");
+    const callbackError = consumeAuthCallbackError();
+    if (callbackError) setAuthError(callbackError);
 
     const applySession = async (session: Session | null) => {
+      const request = ++revision;
       if (!active) return;
+      hasSession = Boolean(session?.user);
       const nextUserId = session?.user?.id ?? null;
       if (previousUserId.current !== nextUserId) {
         queryClient.removeQueries({ queryKey: ["saved-songs"] });
+        queryClient.removeQueries({ queryKey: ["community-verification"] });
+        queryClient.removeQueries({ queryKey: ["key-reviews"] });
         previousUserId.current = nextUserId;
       }
       if (!session?.user) {
-        if (deniedSession.current) {
-          setAuthState({ status: "accessDenied", user: null, isAdmin: false });
-          return;
-        }
-        setAuthState({ status: "signedOut", user: null, isAdmin: false });
+        setAuthState(
+          deniedSession.current
+            ? { status: "accessDenied", user: null, isAdmin: false }
+            : { status: "signedOut", user: null, isAdmin: false },
+        );
         return;
       }
+      setAuthError(null);
       setAuthState({ status: "loading", user: null, isAdmin: false });
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 65_000);
       try {
         const response = await fetch(apiUrl("/api/auth/access"), {
           headers: { authorization: `Bearer ${session.access_token}` },
+          signal: controller.signal,
         });
         const access = (await response.json()) as AuthAccessResponse;
-        if (!active) return;
-        if (access.allowed) {
+        if (!active || request !== revision) return;
+        if (response.ok !== false && access.allowed === true) {
+          // Admin lookup must not block a verified user's sign-in.
+          setAuthState(stateFromSession(session));
           const isAdmin = await readAdminStatus();
-          if (active) setAuthState(stateFromSession(session, isAdmin));
-        } else {
+          if (active && request === revision)
+            setAuthState(stateFromSession(session, isAdmin));
+        } else if (
+          response.status === 403 &&
+          access.code === "AUTH_FORBIDDEN"
+        ) {
           deniedSession.current = true;
           setAuthState({ status: "accessDenied", user: null, isAdmin: false });
           try {
-            await supabase.auth.signOut();
+            await supabase.auth.signOut({ scope: "local" });
           } catch {
-            // Keep the access-denied state visible even if Safari interrupts sign-out.
+            // Keep the access-denied state visible.
           }
+        } else {
+          setAuthState({ status: "signedOut", user: null, isAdmin: false });
+          setAuthError(
+            response.status === 401
+              ? "Your session could not be verified. Sign in again or retry."
+              : "The sign-in service is unavailable. Please retry.",
+          );
         }
       } catch {
-        if (active) {
-          setAuthState(
-            deniedSession.current
-              ? { status: "accessDenied", user: null, isAdmin: false }
-              : { status: "signedOut", user: null, isAdmin: false },
+        if (active && request === revision) {
+          setAuthState({ status: "signedOut", user: null, isAdmin: false });
+          setAuthError(
+            "The sign-in service could not be reached. Please retry.",
+          );
+        }
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    };
+
+    const restore = async () => {
+      const request = revision;
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (!active || request !== revision) return;
+        if (error) throw error;
+        await applySession(data.session);
+      } catch {
+        if (active && request === revision) {
+          setAuthState({ status: "signedOut", user: null, isAdmin: false });
+          setAuthError(
+            "Your session could not be restored. Please retry or sign in again.",
           );
         }
       }
     };
-
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        if (active) {
-          setAuthState(
-            deniedSession.current
-              ? { status: "accessDenied", user: null, isAdmin: false }
-              : { status: "signedOut", user: null, isAdmin: false },
-          );
-        }
-        return;
-      }
-      void applySession(data.session);
-    });
-
+    // getSession() can return an empty session after a failed OAuth exchange.
+    // Inspect the SDK initialization result on a callback to surface that failure.
+    if (isAuthReturn && !callbackError) {
+      void supabase.auth
+        .initialize()
+        .then(({ error }) => {
+          if (active && error && !hasSession) {
+            setAuthError(
+              "Google sign-in could not be completed. Please try again.",
+            );
+          }
+        })
+        .catch(() => {
+          if (active && !hasSession) {
+            setAuthError(
+              "Google sign-in could not be completed. Please try again.",
+            );
+          }
+        });
+    }
+    retryRef.current = () => {
+      void restore();
+    };
+    void restore();
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       void applySession(session);
     });
-
     return () => {
       active = false;
+      revision++;
+      retryRef.current = () => {};
       data.subscription.unsubscribe();
     };
   }, [queryClient]);
@@ -136,29 +203,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       ...authState,
+      authError,
+      retryAuth: () => retryRef.current(),
       async signInWithGoogle(returnPath = "/saved-songs") {
-        if (!supabase) return { error: "Google sign-in is not configured yet." };
+        if (!supabase)
+          return { error: "Google sign-in is not configured yet." };
         deniedSession.current = false;
         const redirectTo = buildAuthRedirectUrl(
           returnPath,
           window.location.origin,
         );
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo,
-            queryParams: { prompt: "select_account" },
-          },
-        });
-        return error ? { error: "Google sign-in could not be started." } : {};
+        setAuthError(null);
+        try {
+          const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo, queryParams: { prompt: "select_account" } },
+          });
+          return error ? { error: "Google sign-in could not be started." } : {};
+        } catch {
+          return {
+            error: "Google sign-in could not be started. Please try again.",
+          };
+        }
       },
       async signOut() {
-        if (!supabase) return { error: "Google sign-in is not configured yet." };
-        const { error } = await supabase.auth.signOut();
-        return error ? { error: "Sign out could not be completed." } : {};
+        if (!supabase)
+          return { error: "Google sign-in is not configured yet." };
+        try {
+          const { error } = await supabase.auth.signOut();
+          if (!error) setAuthError(null);
+          return error ? { error: "Sign out could not be completed." } : {};
+        } catch {
+          return {
+            error: "Sign out could not be completed. Please try again.",
+          };
+        }
       },
     }),
-    [authState],
+    [authState, authError],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

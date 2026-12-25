@@ -1,80 +1,84 @@
-import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-
-import { Card } from "@/components/ui/card";
 import { useAuth } from "@/auth/AuthProvider";
 import { AuthControl } from "@/components/auth/AuthControl";
-import AdminSetlistTools from "@/components/weekly-setlist/AdminSetlistTools";
-import { readWeeklySetlist } from "@/lib/weekly-setlist-repository";
-
-const tools = [
-  [
-    "Team members",
-    "Manage the singers available for weekly assignments.",
-    "#team-members",
-  ],
-  [
-    "Leader assignments",
-    "Choose the Praise and Worship leaders for the saved week.",
-    "#leader-assignments",
-  ],
-  [
-    "Repertoire",
-    "Manage the official songs available to the team.",
-    "#repertoire",
-  ],
-  ["Corrections", "Record what changed after the service.", "#corrections"],
-] as const;
+import { AdminSection } from "@/components/admin/AdminSection";
+import { AdminCommunityReviewers } from "@/components/auth/AdminCommunityReviewers";
+import { AppAccessAdmin } from "@/components/auth/AppAccessAdmin";
+import { AdminBulletin } from "@/components/bulletin/AdminBulletin";
 
 export default function Admin() {
   const { status, isAdmin } = useAuth();
-  const [setlist, setSetlist] =
-    useState<Awaited<ReturnType<typeof readWeeklySetlist>>>(null);
-  useEffect(() => void readWeeklySetlist().then(setSetlist), []);
+
   if (status === "signedOut")
     return (
       <section className="mx-auto max-w-3xl px-5 py-16">
         <AuthControl />
       </section>
     );
-  if (status !== "signedIn" || !isAdmin) {
+
+  if (status !== "signedIn" || !isAdmin)
     return (
       <section className="mx-auto max-w-3xl px-5 py-16">
         <h1 className="text-3xl font-semibold">Admin access required</h1>
       </section>
     );
-  }
+
   return (
-    <section className="mx-auto w-full max-w-4xl space-y-6 px-5 py-12 sm:px-8">
-      <div>
-        <p className="text-sm text-primary">Administration</p>
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-5 py-10 sm:px-8">
+      <header className="space-y-2">
         <h1 className="font-display text-3xl font-semibold">Admin</h1>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {tools.map(([title, description, hash]) => (
-          <Link key={title} to={`/admin${hash}`}>
-            <Card className="h-full p-5 hover:border-primary/60">
-              <h2 className="font-semibold">{title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {description}
-              </p>
-            </Card>
-          </Link>
-        ))}
-      </div>
-      <Link className="text-sm text-primary underline" to="/admin/saved-songs">
-        Saved-song administration
-      </Link>
-      {setlist?.id && setlist.teamId ? (
-        <AdminSetlistTools
-          setlist={setlist}
-          onRefresh={() => void readWeeklySetlist().then(setSetlist)}
-        />
-      ) : (
         <p className="text-sm text-muted-foreground">
-          Open a saved weekly setlist before managing its admin tools.
+          Manage reviews and access.
         </p>
-      )}
-    </section>
+      </header>
+      <div className="space-y-3">
+        <Link
+          id="song-duplicates"
+          to="/admin/song-duplicates"
+          className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <span>
+            <span className="block font-display text-lg font-semibold">
+              Song duplicates
+            </span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Review possible duplicate songs and their history.
+            </span>
+          </span>
+          <ArrowUpRight
+            className="size-5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </Link>
+        <AdminSection
+          id="application-access"
+          title="Application access"
+          description="Manage who can sign in."
+        >
+          <AppAccessAdmin />
+        </AdminSection>
+        <AdminSection
+          id="key-reviewers"
+          title="Key reviewers"
+          description="Manage who can confirm musical keys."
+        >
+          <AdminCommunityReviewers />
+        </AdminSection>
+        <AdminSection
+          id="bulletin-review"
+          title="Bulletin review"
+          description="Approve updates for What's New."
+        >
+          <AdminBulletin />
+        </AdminSection>
+      </div>
+      <Link
+        to="/admin/advanced"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+      >
+        Advanced tools <ArrowUpRight className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
   );
 }

@@ -1,12 +1,15 @@
 import { createClient, type User } from "@supabase/supabase-js";
 import type { Request } from "express";
+import { checkAppAccess } from "./app-access";
 
 export type AuthenticatedUser = Pick<User, "id" | "email">;
 
 export type UserVerification =
   | { status: "anonymous" }
   | { status: "authenticated"; user: AuthenticatedUser }
-  | { status: "invalid" };
+  | { status: "invalid" }
+  | { status: "forbidden" }
+  | { status: "unavailable" };
 
 export async function verifyRequestUser(
   req: Request,
@@ -26,6 +29,9 @@ export async function verifyRequestUser(
   });
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user?.id) return { status: "invalid" };
+  const access = await checkAppAccess(token, data.user);
+  if (access === "denied") return { status: "forbidden" };
+  if (access === "unavailable") return { status: "unavailable" };
   return {
     status: "authenticated",
     user: { id: data.user.id, email: data.user.email },

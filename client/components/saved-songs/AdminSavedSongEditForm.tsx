@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SongTitlePreview } from "@/components/song-selection/SongTitlePreview";
 import { Label } from "@/components/ui/label";
 import { createIdempotencyKey } from "@/lib/idempotency";
 import { KEY_MODES, KEY_TONICS, savedSongInputSchema, type SavedSong } from "@/lib/saved-song";
@@ -34,6 +35,7 @@ export function AdminSavedSongEditForm({ song, onDone }: { song: SavedSong; onDo
   const queryClient = useQueryClient();
   const operationId = useRef<string | null>(null);
   const [values, setValues] = useState(() => valuesFromSong(song));
+  const [keepSpelling, setKeepSpelling] = useState(Boolean(song.titleSpellingOverride));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -46,7 +48,10 @@ export function AdminSavedSongEditForm({ song, onDone }: { song: SavedSong; onDo
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const parsed = savedSongInputSchema.safeParse(values);
+    const parsed = savedSongInputSchema.safeParse({
+      ...values,
+      ...(keepSpelling || song.titleSpellingOverride !== undefined ? { titleSpellingOverride: keepSpelling } : {}),
+    });
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -89,6 +94,10 @@ export function AdminSavedSongEditForm({ song, onDone }: { song: SavedSong; onDo
           className="mt-2"
         />
         {errors.songTitle ? <p className="mt-2 text-sm text-destructive">{errors.songTitle}</p> : null}
+        <div className="mt-2">
+          <SongTitlePreview title={values.songTitle} keepSpelling={keepSpelling} onKeepSpelling={setKeepSpelling}
+            unchanged={values.songTitle === song.songTitle && keepSpelling === Boolean(song.titleSpellingOverride)} />
+        </div>
       </div>
       <div className="sm:col-span-2">
         <Label htmlFor={`admin-artist-${song.id}`}>Artist</Label>

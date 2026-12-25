@@ -2,10 +2,17 @@ import type { AnalysisCandidate, AnalysisKey } from "./api";
 
 export type QueueEntryStatus = "queued" | "processing" | "waiting_to_retry" | "complete" | "failed";
 
+export interface QueueSourceMetadata {
+  title: string;
+  author: string | null;
+}
+
 export type QueueEntry = {
   id: string;
   url: string;
   createdAt: number;
+  title?: string;
+  thumbnailUrl?: string;
 } & (
   | { status: "queued" }
   | { status: "processing"; startedAt: number }

@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import { SongTitlePreview } from "@/components/song-selection/SongTitlePreview";
 import { Label } from "@/components/ui/label";
 import { KEY_MODES, KEY_TONICS, savedSongInputSchema } from "@/lib/saved-song";
 import { createIdempotencyKey } from "@/lib/idempotency";
@@ -21,6 +22,7 @@ import { savedSongErrorFeedback } from "@/lib/saved-song-error";
 import { createSavedSong } from "@/lib/saved-songs-repository";
 import { fetchYouTubeMetadata } from "@/lib/youtube-title";
 import { validateSongUrl } from "@/lib/validate-song-url";
+import { suggestYouTubeSong } from "@shared/youtube-song-suggestion";
 
 interface FormValues {
   songTitle: string;
@@ -53,6 +55,7 @@ export function AddSavedSongForm({
 }: AddSavedSongFormProps) {
   const idempotencyKey = useRef(createIdempotencyKey());
   const [values, setValues] = useState<FormValues>(initialValues);
+  const [keepSpelling, setKeepSpelling] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -78,7 +81,9 @@ export function AddSavedSongForm({
       const metadata = await fetchYouTubeMetadata(values.sourceUrl);
       const remaining = Math.max(0, 1000 - (Date.now() - startedAt));
       if (remaining) await new Promise((resolve) => setTimeout(resolve, remaining));
-      const next = { title: metadata.title, artist: metadata.author_name ?? "" };
+      const next = suggestYouTubeSong(metadata.title, metadata.author_name);
+      if (next.needsReview) setFeedback("Check the suggested song title before saving.");
+      setKeepSpelling(false);
       setValues((current) => {
         const nextValues = { ...current };
         nextValues.songTitle = next.title;
@@ -104,7 +109,9 @@ export function AddSavedSongForm({
     event.preventDefault();
     setFeedback(null);
 
-    const parsed = savedSongInputSchema.safeParse(values);
+    const parsed = savedSongInputSchema.safeParse({
+      ...values, ...(keepSpelling ? { titleSpellingOverride: true } : {}),
+    });
     if (!parsed.success) {
       const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -119,6 +126,7 @@ export function AddSavedSongForm({
     try {
       await createSong(parsed.data, userId, idempotencyKey.current);
       setValues(initialValues);
+      setKeepSpelling(false);
       idempotencyKey.current = createIdempotencyKey();
       setErrors({});
       setFeedback("Song saved to your library.");
@@ -161,6 +169,9 @@ export function AddSavedSongForm({
             autoComplete="off"
           />
           {errors.songTitle ? <p id="song-title-error" className="mt-2 text-sm text-destructive">{errors.songTitle}</p> : null}
+          <div className="mt-2">
+            <SongTitlePreview title={values.songTitle} keepSpelling={keepSpelling} onKeepSpelling={setKeepSpelling} />
+          </div>
         </div>
 
         <div className="sm:col-span-2">

@@ -1,6 +1,6 @@
 # Group 3 — Release preparation
 
-Status — Proposed execution plan. Start after Group 2 is complete and reviewed.
+Status — Release preparation complete. See the [summary](./YOUTUBE-QUEUE-GROUP-3-SUMMARY.md).
 
 ## Phase 5 — Release
 

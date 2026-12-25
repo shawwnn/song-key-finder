@@ -73,6 +73,20 @@ describe("AuthControl", () => {
     });
   });
 
+  it("waits for a fresh API warm-up before starting Google sign-in", async () => {
+    let finishWarmup: ((ready: boolean) => void) | undefined;
+    readinessMocks.warmApi.mockImplementationOnce(
+      () => new Promise<boolean>((resolve) => { finishWarmup = resolve; }),
+    );
+    authMocks.signInWithGoogle.mockResolvedValue({});
+    renderControl();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(authMocks.signInWithGoogle).not.toHaveBeenCalled();
+    finishWarmup?.(true);
+    await waitFor(() => expect(authMocks.signInWithGoogle).toHaveBeenCalledOnce());
+  });
+
   it("disables sign-in while the backend readiness ping is pending", () => {
     readinessMocks.state = "warming";
     renderControl();
