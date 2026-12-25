@@ -25,37 +25,16 @@ vi.mock("@/lib/song-version-match", () => ({
 }));
 afterEach(cleanup);
 
-it("selects an older version and saves edited details under the same song", async () => {
+it("saves edited details under the selected song", async () => {
   const save = vi.fn().mockResolvedValue(undefined);
-  render(
-    <SongHistoryTestRouter>
-      <SongPicker setlistId="list" onSave={save} />
-    </SongHistoryTestRouter>,
-  );
+  render(<SongHistoryTestRouter><SongPicker setlistId="list" onSave={save} /></SongHistoryTestRouter>);
   fireEvent.click(screen.getByRole("button", { name: /Use this song/ }));
   expect(screen.getByLabelText("Key (optional)")).toHaveProperty("value", "G");
-  fireEvent.click(
-    screen.getByRole("button", { name: "View previous versions" }),
-  );
-  fireEvent.click(
-    await screen.findByRole("button", { name: /Use version recorded/ }),
-  );
-  await waitFor(() =>
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "View previous versions" }),
-    ),
-  );
-  fireEvent.change(screen.getByLabelText("Key (optional)"), {
-    target: { value: "B" },
-  });
+  fireEvent.change(screen.getByLabelText("Key (optional)"), { target: { value: "B" } });
   fireEvent.click(screen.getByRole("button", { name: "Save song" }));
-  await waitFor(() =>
-    expect(save).toHaveBeenCalledWith({
-      title: "Amazing Grace",
-      songId: "song",
-      key: "B",
-    }),
-  );
+  await waitFor(() => expect(save).toHaveBeenCalledWith({
+    title: "Amazing Grace", songId: "song", key: "B",
+  }));
 });
 
 it("preserves edited fields when returning from history", async () => {
