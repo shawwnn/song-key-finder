@@ -40,5 +40,11 @@ confirmed access enforcement remains enabled, the community recording table exis
 and the confirmation RPC is executable by authenticated users and denied to anonymous users.
 
 No reviewer grants or application deployment were performed in this migration.
-The full Docker PostgreSQL and simultaneous-confirmation checks remain outstanding.
-Arrange daily audit cleanup and complete the application rollout checks before activation.
+## Release verification
+
+The isolated Docker PostgreSQL suite passed 49 SQL checks, the community checks,
+concurrent saves and merges, and concurrent community confirmations with duplicate
+prevention. Typecheck, security scan, production build and all 366 Vitest tests passed.
+Existing test fixtures were updated for the current service-week cutoff and Smart Fill UI.
+
+Arrange daily audit cleanup and complete the application rollout checks after deployment.
