@@ -65,6 +65,11 @@ if ! { cat supabase/tests/community_fixture.sql
   echo 'Community verification checks failed'; tail -30 "$tmp/log"; exit 1
 fi
 echo 'Community verification checks passed'
+if ! { cat supabase/tests/community_fixture.sql supabase/tests/community_review_freshness.sql
+  printf '\nrollback;\n'; } | sql > "$tmp/log" 2>&1; then
+  echo 'Community review freshness checks failed'; tail -30 "$tmp/log"; exit 1
+fi
+echo 'Community review freshness checks passed'
 bash scripts/test-song-postgres-saves.sh "$name"
 bash scripts/test-song-postgres-merge.sh "$name"
 

@@ -9,8 +9,8 @@ vi.mock("@/auth/AuthProvider", () => ({ useAuth: () => ({ isAdmin: false }) }));
 vi.mock("@/analysis/QueueProvider", () => ({ useQueue: () => ({ enabled: true }) }));
 vi.mock("./SetlistQueueStatus", () => ({
   SetlistQueueStatus: ({ disabled, renderDetails }: {
-    disabled: boolean; renderDetails: () => ReactNode;
-  }) => <><button disabled={disabled}>Review suggestions</button>{renderDetails()}</>,
+    disabled: boolean; renderDetails: (locked: boolean, request: number, analyze: ReactNode) => ReactNode;
+  }) => <><button disabled={disabled}>Review suggestions</button>{renderDetails(false, 0, null)}</>,
 }));
 vi.mock("@/lib/setlist-edit-api", () => ({
   getSetlist: async () => ({
@@ -28,8 +28,8 @@ afterEach(cleanup);
 it("keeps review disabled while a field draft is open", async () => {
   render(<MemoryRouter><SetlistEditor /></MemoryRouter>);
   const review = await screen.findByRole("button", { name: "Review suggestions" });
-  fireEvent.click(screen.getByText("Additional details"));
-  fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
+  fireEvent.keyDown(screen.getByRole("button", { name: "Actions for Original" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("menuitem", { name: "Edit key" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Key" }), { target: { value: "G" } });
   expect((review as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));

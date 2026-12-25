@@ -13,6 +13,7 @@ export const communitySummary = z.object({
   postId: z.string(), recordingId: z.string().nullable(), key: z.string(), mode: communityMode,
   count: z.number(), avatars: z.array(communityAvatar), suggestions: z.array(communitySuggestion),
   keyChanges: z.boolean(), adminOverride: z.boolean(), mySuggestion: z.string().nullable(),
+  needsReview: z.boolean().optional(),
 });
 export const communityContext = z.object({ reviewer: z.boolean(), admin: z.boolean() });
 export type CommunitySummary = z.infer<typeof communitySummary>;

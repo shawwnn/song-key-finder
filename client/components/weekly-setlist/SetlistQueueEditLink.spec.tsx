@@ -12,10 +12,10 @@ vi.mock("@/analysis/use-setlist-analysis", () => ({
 afterEach(cleanup);
 
 it("opens the slot details and requests link editing", () => {
+  const renderDetails = vi.fn((_locked: boolean, request: number) => <p>Request {request}</p>);
   render(<SetlistQueueStatus item="item" url="link" hasKey automatic={false} disabled={false}
-    onComplete={vi.fn()} onTitle={vi.fn()} renderDetails={(_locked, request, ref) =>
-      <details ref={ref}><summary>Details</summary><p>Request {request}</p></details>} />);
+    onComplete={vi.fn()} onTitle={vi.fn()} renderDetails={renderDetails} />);
   fireEvent.click(screen.getByRole("button", { name: "Edit link" }));
   expect(screen.getByText("Request 1")).toBeTruthy();
-  expect(screen.getByText("Details").closest("details")?.open).toBe(true);
+  expect(renderDetails).toHaveBeenLastCalledWith(false, 1, null);
 });
