@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { ServicePicker } from "@/components/weekly-setlist/ServicePicker";
+import { AdminWeeklyTools } from "@/components/weekly-setlist/AdminWeeklyTools";
 import SetlistEditor from "@/components/weekly-setlist/SetlistEditor";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { Button } from "@/components/ui/button";
@@ -269,7 +270,7 @@ function WeeklySetlistPreview() {
 }
 
 export default function WeeklySetlist({ serviceId }: { serviceId?: string }) {
-  const { status } = useAuth();
+  const { status, isAdmin } = useAuth();
   const id = serviceId;
   const [currentId, setCurrentId] = useState<string>();
   if (status === "signedIn")
@@ -277,6 +278,7 @@ export default function WeeklySetlist({ serviceId }: { serviceId?: string }) {
       <>
         <ServicePicker currentId={id ?? currentId} />
         <SetlistEditor serviceId={serviceId} onCurrentId={setCurrentId} />
+        {isAdmin && <AdminWeeklyTools serviceId={id ?? currentId} />}
       </>
     );
   if (status === "loading")

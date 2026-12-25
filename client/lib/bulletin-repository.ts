@@ -28,3 +28,10 @@ export async function updateBulletin(id: string, changes: Partial<Pick<BulletinE
   const { error } = await database().from("bulletin_entries").update(changes).eq("id", id).select("id").single();
   if (error) throw new Error("The bulletin could not be updated.");
 }
+
+export async function readBulletinDraftCount(): Promise<number> {
+  const { count, error } = await database().from("bulletin_entries")
+    .select("id", { count: "exact", head: true }).eq("status", "draft");
+  if (error) throw new Error("Bulletin drafts could not be counted.");
+  return count ?? 0;
+}

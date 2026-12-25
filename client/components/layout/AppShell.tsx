@@ -2,7 +2,6 @@ import {
   AudioLines,
   Music2,
   CalendarDays,
-  CircleAlert,
   ExternalLink,
   History,
   ShieldCheck,
@@ -19,7 +18,7 @@ import { QueueActivityPanel } from "@/components/analysis/QueueActivityPanel";
 import { ActiveAnalysisStrip } from "@/components/analysis/ActiveAnalysisStrip";
 import { useActiveAnalysis } from "@/analysis/AnalysisProvider";
 import { cn } from "@/lib/utils";
-import { useSongBulletinCount } from "@/lib/use-song-bulletin-count";
+import { AdminAttention } from "@/components/admin/AdminAttention";
 
 const focusRing =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -159,7 +158,6 @@ function Header() {
   const { pathname } = useLocation();
   const { status, isAdmin, authError, retryAuth } = useAuth();
   const activeAnalysis = useActiveAnalysis();
-  const bulletinCount = useSongBulletinCount(status === "signedIn" && isAdmin);
   const queue = useQueue();
   const accessDenied = status === "accessDenied";
   const allLinks = [
@@ -216,21 +214,7 @@ function Header() {
         </nav>
         <div className="flex shrink-0 items-center gap-2">
         <QueueActivityPanel />
-        {bulletinCount > 0 && (
-          <Link
-            to="/admin/song-duplicates"
-            aria-label={`Song duplicates, ${bulletinCount} to review`}
-            title="Review song duplicates"
-            onClick={() => setMenuOpen(false)}
-            className={cn(
-              "inline-flex min-h-10 items-center gap-1.5 rounded-md border border-warning/40 bg-warning/10 px-2 text-xs font-medium text-warning hover:bg-warning/20 sm:px-3 sm:text-sm",
-              focusRing,
-            )}
-          >
-            <CircleAlert className="size-4 shrink-0" aria-hidden="true" />
-            Song duplicates
-          </Link>
-        )}
+        <AdminAttention enabled={status === "signedIn" && isAdmin} />
         <button
           type="button"
           aria-expanded={menuOpen}

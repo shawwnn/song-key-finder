@@ -1,26 +1,44 @@
 import { ChevronDown } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 
 export function AdminSection({
   title,
   description,
   children,
+  id,
   initiallyOpen = false,
 }: {
   title: string;
   description: string;
   children: ReactNode;
+  id?: string;
   initiallyOpen?: boolean;
 }) {
-  const [visited, setVisited] = useState(initiallyOpen);
+  const { hash, key } = useLocation();
+  const targeted = Boolean(id && hash === `#${id}`);
+  const [open, setOpen] = useState(initiallyOpen || targeted);
+  const [visited, setVisited] = useState(initiallyOpen || targeted);
+  const element = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (!targeted) return;
+    setOpen(true);
+    setVisited(true);
+    element.current?.scrollIntoView({ block: "start" });
+  }, [targeted, key]);
 
   return (
     <details
-      open={initiallyOpen}
+      id={id}
+      ref={element}
+      open={open}
       onToggle={(event) => {
-        if (event.currentTarget.open) setVisited(true);
+        const next = event.currentTarget.open;
+        setOpen(next);
+        if (next) setVisited(true);
       }}
-      className="group rounded-xl border border-border bg-card"
+      className="group scroll-mt-20 rounded-xl border border-border bg-card"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-ring sm:p-5 [&::-webkit-details-marker]:hidden">
         <span>

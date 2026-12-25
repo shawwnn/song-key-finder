@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { BulletinEntry } from "@shared/bulletin";
 import { readAdminBulletins, updateBulletin } from "./bulletin-repository";
+import { bulletinDraftCountKey } from "./use-bulletin-draft-count";
 
 export function useBulletinReview() {
+  const queryClient = useQueryClient();
   const [entries, setEntries] = useState<BulletinEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -25,6 +28,7 @@ export function useBulletinReview() {
     setError("");
     try {
       await updateBulletin(id, changes);
+      await queryClient.invalidateQueries({ queryKey: bulletinDraftCountKey });
       await reload();
       return true;
     } catch {
