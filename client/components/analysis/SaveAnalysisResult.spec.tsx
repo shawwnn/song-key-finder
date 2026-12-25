@@ -65,7 +65,7 @@ afterEach(() => {
 
 it("keeps Analyze Smart fill available and asks before replacing a title", async () => {
   const fetch = vi.fn().mockResolvedValue({
-    ok: true, json: async () => ({ title: "YouTube Song", author_name: "Channel" }),
+    ok: true, json: async () => ({ title: "Channel - YouTube Song", author_name: "Channel" }),
   });
   vi.stubGlobal("fetch", fetch);
   renderSave();
