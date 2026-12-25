@@ -13,12 +13,13 @@ import { SongRowLayout } from "./SongRowLayout";
 
 export function SharedSongSlot({
   setlistId, section, position, song, editable, suggestion, onSuggestionClose, onLinkSaved, onSaved,
-  onEditingChange,
+  onEditingChange, onKey, onLink, onLeader,
 }: {
   setlistId: string; section: SetlistSection; position: 1 | 2; song: SetlistSong | null;
   suggestion?: ReviewTitleChoice; onSuggestionClose?: () => void;
   editable: boolean; onLinkSaved?: (url: string) => void; onSaved: () => void;
   onEditingChange?: (editing: boolean) => void;
+  onKey?: () => void; onLink?: () => void; onLeader?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
@@ -52,7 +53,8 @@ export function SharedSongSlot({
       </h4>}
       actions={editable ? (
         <SongActionsMenu title={song.title} onEdit={() => changeEditing(true)}
-          onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)} onHistory={openHistory} />
+          onRemove={() => setRemoveOpen(true)} canRemove={Boolean(song.slotId)} onHistory={openHistory}
+          onKey={onKey} onLink={onLink} onLeader={song.slotId ? onLeader : undefined} />
       ) : <SongHistoryBrowser setlistId={setlistId} songId={song.songId} title={song.title} compact />}
     >
       <CompactSongSummary song={song} position={position} featured hideTitle />

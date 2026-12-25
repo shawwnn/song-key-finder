@@ -33,7 +33,6 @@ import { getSetlist, saveSetlistEdit } from "@/lib/setlist-edit-api";
 import { normalizeYouTubeReference } from "@/lib/saved-song";
 import { SharedSongSlot } from "@/components/song-selection/SharedSongSlot";
 import { SharedSongLeaderEditor } from "@/components/song-selection/SharedSongLeaderEditor";
-import { SharedSongHistory } from "@/components/song-selection/SharedSongHistory";
 import { SectionLeaderConfirmation } from "./SectionLeaderConfirmation";
 import { useSectionLeaderConfirmation } from "@/lib/use-section-leader-confirmation";
 import type {
@@ -74,6 +73,7 @@ function FieldEditor({
   disabled,
   compact = false,
   openRequest = 0,
+  menuOnly = false,
 }: {
   label: string;
   value: string | null;
@@ -85,6 +85,7 @@ function FieldEditor({
   disabled?: boolean;
   compact?: boolean;
   openRequest?: number;
+  menuOnly?: boolean;
 }) {
   const context = useContext(EditorContext)!;
   const id = useId();
@@ -126,7 +127,7 @@ function FieldEditor({
   }
   return (
     <div className="space-y-3">
-      {!open && (
+      {!open && !menuOnly && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="min-w-0 break-words text-sm">
             <span className="text-muted-foreground">{label} · </span>
@@ -244,6 +245,15 @@ function SectionCard({
     setlistId: string; position: number; choice: ReviewTitleChoice;
   } | null>(null);
   const [requested, setRequested] = useState<Record<number, string | null>>({});
+  const [editRequests, setEditRequests] = useState<Record<string, number>>({});
+  const [linkLocks, setLinkLocks] = useState<Record<number, boolean>>({});
+  function requestEdit(position: number, field: string) {
+    const id = `${position}:${field}`;
+    setEditRequests((old) => ({ ...old, [id]: (old[id] ?? 0) + 1 }));
+  }
+  function editRequest(position: number, field: string) {
+    return editRequests[`${position}:${field}`] ?? 0;
+  }
   const leaderChange = useSectionLeaderConfirmation(data, (value) => save({
     field: "singer", section, position: null, value, expected: data.leader?.id ?? null,
   }));
@@ -273,7 +283,7 @@ function SectionCard({
         if (!song && data.slots.slice(0, index).some((slot) => !slot)) return null;
         const position = (index + 1) as 1 | 2;
         const renderLink = (locked: boolean, openRequest = 0) => (
-          <FieldEditor label="YouTube link" openRequest={openRequest} value={song?.youtubeUrl ?? null}
+          <FieldEditor label="YouTube link" menuOnly openRequest={openRequest + editRequest(position, "link")} value={song?.youtubeUrl ?? null}
             type="url" maxLength={2048} disabled={busy || locked}
             onSave={async (value) => {
               const saved = await save({ field: "youtube_url", section, position, value,
@@ -290,6 +300,9 @@ function SectionCard({
           >
             <SharedSongSlot setlistId={view.id} section={section} position={position} song={song}
               editable={!busy} onSaved={onSaved}
+              onKey={() => requestEdit(position, "key")}
+              onLink={linkLocks[position] ? undefined : () => requestEdit(position, "link")}
+              onLeader={() => requestEdit(position, "leader")}
               onEditingChange={(editing) => setEditingSlots((old) => ({ ...old, [position]: editing }))}
               suggestion={suggestion?.setlistId === view.id && suggestion.position === position
                 ? suggestion.choice : undefined}
@@ -303,36 +316,22 @@ function SectionCard({
                 )}
                 onTitle={(choice) => setSuggestion({ setlistId: view.id, position, choice })}
                 automatic={Boolean(queue?.enabled && song.youtubeUrl && requested[position] === song.youtubeUrl)}
-                onComplete={onSaved} renderDetails={(locked, openRequest, detailsRef, analyze) => (
-              <details ref={detailsRef} className="mt-1">
-                <summary className="cursor-pointer text-xs text-muted-foreground">Additional details</summary>
-                <div className="mt-3 space-y-3">
-                  {!busy && (
-                    <SharedSongHistory setlistId={view.id} section={section} position={position}
-                      song={song} onSaved={onSaved} />
-                  )}
-                  {!busy && song.slotId && (
-                    <SharedSongLeaderEditor setlistId={view.id} section={section} song={song} onSaved={onSaved} />
-                  )}
-                <FieldEditor
-                  label="Key"
-                  value={song.key ?? null}
-                  maxLength={12}
-                  disabled={busy}
-                  onSave={(value) =>
-                    save({
-                      field: "key",
-                      section,
-                      position,
-                      value,
-                      expected: song.key ?? null,
-                    })
-                  }
-                />
+                onLinkLockChange={(locked) => setLinkLocks((old) =>
+                  old[position] === locked ? old : { ...old, [position]: locked })}
+                onComplete={onSaved} renderDetails={(locked, openRequest, analyze) => (
+              <>
+                {!busy && song.slotId && (
+                  <SharedSongLeaderEditor setlistId={view.id} section={section} song={song}
+                    onSaved={onSaved} menuOnly openRequest={editRequest(position, "leader")} />
+                )}
+                <FieldEditor label="Key" menuOnly openRequest={editRequest(position, "key")}
+                  value={song.key ?? null} maxLength={12} disabled={busy}
+                  onSave={(value) => save({
+                    field: "key", section, position, value, expected: song.key ?? null,
+                  })} />
                 {renderLink(locked, openRequest)}
                 {analyze}
-                </div>
-              </details>
+              </>
                 )} />
             )}
           </div>
