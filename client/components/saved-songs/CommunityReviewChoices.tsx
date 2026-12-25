@@ -16,7 +16,7 @@ export function CommunityReviewChoices({ postId, summary, context, act, busy }: 
         {choice.key} {choice.mode} · {choice.count} confirmed
         {choice.mine && " · Your suggestion"}
       </span>
-      {context?.reviewer && !choice.mine && (choice.id === null || summary.mySuggestion !== choice.id) &&
+      {context?.reviewer && !choice.mine && (choice.id === null || summary.mySuggestion !== choice.id || summary.needsReview === true) &&
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void act({
           name: "confirm_community_key", args: { p_post: postId, p_suggestion: choice.id },
         })}>Confirm key</Button>}

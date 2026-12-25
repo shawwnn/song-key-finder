@@ -13,6 +13,7 @@ import Index from "./pages/Index";
 import WhatsNew from "./pages/WhatsNew";
 import NotFound from "./pages/NotFound";
 import Songs from "./pages/Songs";
+import KeyReviews from "./pages/KeyReviews";
 import SavedSongs from "./pages/SavedSongs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
 import Admin from "./pages/Admin";
@@ -51,6 +52,7 @@ const App = () => {
                   <Route path="/whats-new" element={<WhatsNew />} />
                   <Route path="/analyze" element={<Analyze />} />
                   <Route path="/songs" element={<Songs />} />
+                  <Route path="/key-reviews" element={<KeyReviews />} />
                   <Route path="/saved-songs" element={<SavedSongs />} />
                   <Route
                     path="/admin/saved-songs"

@@ -38,9 +38,12 @@ beforeEach(() => {
     rolloverInMs: 604800000,
   });
 });
+function openKeyField() {
+  fireEvent.keyDown(screen.getByRole("button", { name: "Actions for Original" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("menuitem", { name: "Edit key" }));
+}
 function openKeyEditor() {
-  const button = screen.getByRole("button", { name: "Edit Key" });
-  fireEvent.click(button);
+  openKeyField();
   fireEvent.change(screen.getByRole("textbox", { name: "Key" }), {
     target: { value: "G" },
   });
@@ -100,23 +103,23 @@ it("opens one field at a time and keeps drafts when switching", async () => {
     </MemoryRouter>,
   );
   await screen.findByText("Original", { exact: false });
-  fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
+  openKeyField();
   const song = screen.getByRole("textbox", { name: "Key" });
   expect(document.activeElement).toBe(song);
   fireEvent.change(song, { target: { value: "Draft title" } });
 
-  fireEvent.click(screen.getAllByRole("button", { name: "Edit Section Leader" })[1]);
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit Section Leader" })[0]);
   const leader = screen.getByRole("combobox", { name: "Section Leader" });
   expect(document.activeElement).toBe(leader);
   expect(screen.queryByRole("textbox", { name: "Key" })).toBeNull();
 
-  fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
+  openKeyField();
   expect(
     (screen.getByRole("textbox", { name: "Key" }) as HTMLInputElement).value,
   ).toBe("Draft title");
   expect(screen.queryByRole("combobox", { name: "Section Leader" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  fireEvent.click(screen.getByRole("button", { name: "Edit Key" }));
+  openKeyField();
   expect(
     (screen.getByRole("textbox", { name: "Key" }) as HTMLInputElement).value,
   ).toBe("");

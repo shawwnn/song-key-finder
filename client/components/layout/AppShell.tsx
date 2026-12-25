@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ExternalLink,
   History,
+  ListChecks,
   ShieldCheck,
   WifiOff,
   type LucideIcon,
@@ -12,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthProvider";
+import { useKeyReviewerAccess } from "@/lib/use-key-reviewer-access";
 import { AuthControl } from "@/components/auth/AuthControl";
 import { useQueue } from "@/analysis/QueueProvider";
 import { QueueActivityPanel } from "@/components/analysis/QueueActivityPanel";
@@ -157,6 +159,7 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const { status, isAdmin, authError, retryAuth } = useAuth();
+  const reviewerAccess = useKeyReviewerAccess();
   const activeAnalysis = useActiveAnalysis();
   const queue = useQueue();
   const accessDenied = status === "accessDenied";
@@ -164,6 +167,8 @@ function Header() {
     ...primaryLinks,
     ...(status === "signedIn" ? teamLinks : []),
     ...(isAdmin ? [adminLink] : []),
+    ...(status === "signedIn" && reviewerAccess.data?.reviewer
+      ? [{ to: "/key-reviews", label: "Key Reviews", Icon: ListChecks }] : []),
   ];
   const visibleLinks = accessDenied
     ? allLinks.filter((link) => link.to !== "/songs")

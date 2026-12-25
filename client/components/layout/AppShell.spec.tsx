@@ -8,7 +8,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const authMocks = vi.hoisted(() => ({
   status: "accessDenied" as "accessDenied" | "signedOut" | "signedIn",
   isAdmin: false,
+  reviewer: false,
 }));
+
+vi.mock("@/lib/use-key-reviewer-access", () => ({ useKeyReviewerAccess: () => ({ data: { reviewer: authMocks.reviewer } }) }));
+
+vi.mock("@/components/admin/AdminAttention", () => ({ AdminAttention: () => null }));
 
 vi.mock("@/auth/AuthProvider", () => ({
   useAuth: () => ({
@@ -34,6 +39,7 @@ afterEach(() => {
   cleanup();
   authMocks.status = "accessDenied";
   authMocks.isAdmin = false;
+  authMocks.reviewer = false;
 });
 
 describe("AppShell navigation access", () => {
@@ -54,8 +60,19 @@ describe("AppShell navigation access", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     for (const label of ["Weekly Setlist", "Song Recency"]) {
-      expect(screen.getByRole("navigation", { name: "Mobile" })).toHaveTextContent(label);
+      expect(screen.getByRole("navigation", { name: "Menu navigation" })).toHaveTextContent(label);
     }
+  });
+
+  it("shows Key Reviews only to signed-in reviewers", () => {
+    authMocks.status = "signedIn";
+    authMocks.reviewer = true;
+    render(<MemoryRouter><Routes><Route element={<AppShell />}>
+      <Route path="*" element={<Outlet />} />
+    </Route></Routes></MemoryRouter>);
+    expect(screen.getByRole("navigation", { name: "Primary" })).toHaveTextContent("Key Reviews");
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getByRole("navigation", { name: "Menu navigation" })).toHaveTextContent("Key Reviews");
   });
 
   it("keeps Analyze visible and hides Saved Songs in desktop and mobile navigation", () => {
@@ -71,7 +88,7 @@ describe("AppShell navigation access", () => {
 
     expect(screen.getAllByRole("link", { name: "Analyze" })).toHaveLength(1);
     expect(
-      screen.queryByRole("link", { name: "Saved Songs" }),
+      screen.queryByRole("link", { name: "Songs" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Weekly Setlist" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Song Recency" })).not.toBeInTheDocument();
@@ -80,7 +97,7 @@ describe("AppShell navigation access", () => {
 
     expect(screen.getAllByRole("link", { name: "Analyze" })).toHaveLength(2);
     expect(
-      screen.queryByRole("link", { name: "Saved Songs" }),
+      screen.queryByRole("link", { name: "Songs" }),
     ).not.toBeInTheDocument();
   });
 });
