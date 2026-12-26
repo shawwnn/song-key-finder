@@ -4,7 +4,7 @@
 
 Preserve three distinct experiences while reducing obsolete code and ensuring owners and reviewers
 can find and act on the right recordings. Keep the existing React, Supabase and Express architecture.
-This plan covers local work only. Hosted migrations and deployment require separate approval.
+The local implementation and the separately approved production rollout are recorded below.
 
 ## Phase 0 — Baseline and regression coverage
 
@@ -132,8 +132,8 @@ socket. Docker itself was unavailable, so its container wrapper remains unverifi
 Keep the existing review interface focused on confirmation, correction and acknowledgment.
 Withdrawal and key-change controls remain unexposed. Restoring them would require an explicit
 scope decision and a review of how withdrawing a confirmation affects personal history.
-Authenticated hosted walkthroughs and production performance remain pending. No hosted
-migrations or deployment were performed.
+Authenticated hosted walkthroughs and production performance measurements remain pending.
+The approved migration and application deployment are recorded under production rollout.
 
 The isolated verification replayed 218 migrations and passed 49 song audit SQL checks, the
 community checks, personal review checks and song-view checks. A separate upgrade check
@@ -141,10 +141,19 @@ verified a linked post with a stale video ID. A local PGlite sample of 1,003 pos
 9–18 ms for an owner search and title-sorted page over five runs. These timings do not
 represent hosted PostgreSQL or network latency.
 
-### Rollout prerequisites
+### Production rollout
 
-After approval, apply the reviewed migration before deploying the matching client. The
-migration derives video IDs from existing URLs and may stop on invalid URLs or duplicate
-active detection keys. Inspect affected rows and resolve conflicts through an approved
-data correction before retrying. Verify the RPC with approved non-production accounts
-and run the Docker concurrency suite before requesting a production release.
+The product owner approved the hosted migration and deployment. The production preflight
+found two posts, zero stale video IDs and zero invalid source URLs. Migration
+`202701020012_song_view_paging.sql` was applied to the SongKeyFinder Supabase project before
+the application push. The migration history records `202701020012`. Read-only checks
+confirmed the RPC and video synchronization trigger exist, authenticated users can execute
+the RPC, and anonymous users cannot.
+
+Commit `7ed0a24` was pushed to `origin/main`. Render reported that commit live on both the
+`song-key-finder-portfolio` web service and the `song-key-finder-ui` static site, each through
+auto-deploy. The portfolio `/api/ping` endpoint returned `{"message":"ping"}`.
+
+The authenticated production UI walkthrough and hosted performance measurements remain open.
+The Docker wrapper was unavailable locally; the equivalent SQL and concurrency checks ran
+against isolated native PostgreSQL 18.6 with adapted connection helpers.
