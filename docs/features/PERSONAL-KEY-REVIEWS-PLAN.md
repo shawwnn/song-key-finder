@@ -51,6 +51,9 @@ See the [Group 1 summary](./PERSONAL-KEY-REVIEWS-GROUP-1-SUMMARY.md).
 | 2.3 | Order and page the personal queue | Unconfirmed entries come first, then oldest pending reviews. |
 | 2.4 | Expose reviewed history and search | Reviewer access and pagination are verified. |
 
+Group 2 migrations are committed locally. See the [Group 2 summary](./PERSONAL-KEY-REVIEWS-GROUP-2-SUMMARY.md).
+Database verification remains pending.
+
 ## Group 3 — Key Reviews interface
 
 | Subphase | Scope | Exit check |
