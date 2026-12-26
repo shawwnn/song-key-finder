@@ -43,5 +43,7 @@ deployment are part of this implementation.
 
 ## Local validation
 
-TypeScript validation passed for the current interface changes. The new migrations and RPC still
-need database execution and permission checks. No hosted migration or deployment was performed.
+TypeScript validation, the production build and 375 Vitest tests passed. All 217 migrations replayed
+in isolated PGlite, and focused personal queue checks passed. A fixture browser preview covered
+confirmation and the Reviewed view. Docker and hosted authenticated checks remain pending.
+No hosted migration or deployment was performed.
