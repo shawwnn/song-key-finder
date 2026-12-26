@@ -3,6 +3,7 @@ import {
   Music2,
   CalendarDays,
   ExternalLink,
+  FileMusic,
   History,
   ListChecks,
   ShieldCheck,
@@ -165,7 +166,7 @@ function Header() {
   const accessDenied = status === "accessDenied";
   const allLinks = [
     ...primaryLinks,
-    ...(status === "signedIn" ? teamLinks : []),
+    ...(status === "signedIn" ? [{ to: "/my-posts", label: "My Posts", Icon: FileMusic }, ...teamLinks] : []),
     ...(isAdmin ? [adminLink] : []),
     ...(status === "signedIn" && reviewerAccess.data?.reviewer
       ? [{ to: "/key-reviews", label: "Key Reviews", Icon: ListChecks }] : []),

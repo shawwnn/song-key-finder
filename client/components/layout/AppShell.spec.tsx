@@ -43,6 +43,16 @@ afterEach(() => {
 });
 
 describe("AppShell navigation access", () => {
+  it("links signed-in users to My Posts in both navigation views", () => {
+    authMocks.status = "signedIn";
+    render(<MemoryRouter><Routes><Route element={<AppShell />}>
+      <Route path="*" element={<Outlet />} />
+    </Route></Routes></MemoryRouter>);
+    expect(screen.getByRole("navigation", { name: "Primary" })).toHaveTextContent("My Posts");
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getByRole("navigation", { name: "Menu navigation" })).toHaveTextContent("My Posts");
+  });
+
   it("shows both team pages in signed-in desktop and mobile navigation", () => {
     authMocks.status = "signedIn";
     render(
