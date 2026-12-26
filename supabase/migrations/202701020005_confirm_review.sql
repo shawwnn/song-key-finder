@@ -4,6 +4,7 @@ create or replace function public.confirm_community_key(p_post uuid, p_suggestio
 language plpgsql security definer set search_path = '' as $$
 declare recording uuid; author uuid;
 begin
+  perform 1 from private.community_reviewers where user_id = auth.uid() for share;
   recording := private.community_ensure_recording(p_post);
   perform 1 from private.community_recordings where id = recording for update;
   perform private.community_require_independent_review(recording);

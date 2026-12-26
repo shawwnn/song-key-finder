@@ -4,6 +4,7 @@ create or replace function public.suggest_community_key(p_post uuid, p_key text,
 language plpgsql security definer set search_path = '' as $$
 declare recording uuid; suggestion uuid; v_tonic private.community_tonic;
 begin
+  perform 1 from private.community_reviewers where user_id = auth.uid() for share;
   recording := private.community_ensure_recording(p_post);
   perform 1 from private.community_recordings where id = recording for update;
   v_tonic := private.community_tonic(p_key);
