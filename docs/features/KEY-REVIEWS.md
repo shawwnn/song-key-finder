@@ -17,6 +17,8 @@ own submissions are excluded. Search, pagination and a Reviewed view are availab
 
 Songs shows recordings with at least one active confirmation of the displayed key. Admin approval
 alone does not qualify. My Posts at /my-posts lets owners manage submissions before and after review.
+Signed-in users can open My Posts from the main navigation or menu. Each post shows Awaiting review
+or Confirmed when confirmation data is available. Confirmed posts appear in Songs.
 Songs and My Posts allow correction suggestions. Reviewers confirm keys in Key Reviews.
 
 Reviewers can complete a review by confirming a key, submitting a correction or acknowledging a new

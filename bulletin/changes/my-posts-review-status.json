@@ -1,0 +1,7 @@
+{
+  "id": "my-posts-review-status",
+  "feature": "songs",
+  "kind": "improved",
+  "title": "Find My Posts and track review status",
+  "description": "Open My Posts from navigation and see which of your songs are awaiting review or confirmed."
+}
