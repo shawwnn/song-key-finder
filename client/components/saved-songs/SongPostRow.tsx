@@ -3,9 +3,11 @@ import type { SongPost } from "@/lib/song-post";
 import { SongRowLayout } from "@/components/song-selection/SongRowLayout";
 import { SongPostActions } from "./SongPostActions";
 
-export function SongPostRow({ post, owner, userId, lastUsedOn, onChanged, highlighted = false, verification }: {
+export function SongPostRow({
+  post, owner, userId, lastUsedOn, onChanged, highlighted = false, verification, awaitingReview,
+}: {
   verification?: ReactNode; post: SongPost; owner: boolean; userId?: string;
-  lastUsedOn?: string; onChanged: () => void; highlighted?: boolean;
+  lastUsedOn?: string; onChanged: () => void; highlighted?: boolean; awaitingReview?: boolean;
 }) {
   return <article id={`song-post-${post.id}`} tabIndex={highlighted ? -1 : undefined}
     className={`border-b border-border py-3 transition-colors ${
@@ -18,6 +20,7 @@ export function SongPostRow({ post, owner, userId, lastUsedOn, onChanged, highli
         {post.keyTonic} {post.mode}</p>}
       <p className="text-xs text-muted-foreground">
         {owner ? "Your post" : `Posted by ${post.posterName}`}
+        {awaitingReview && " · Awaiting reviewer confirmation"}
         {lastUsedOn && ` · Last used ${lastUsedOn}`}
       </p>
     </SongRowLayout>

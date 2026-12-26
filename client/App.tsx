@@ -52,6 +52,7 @@ const App = () => {
                   <Route path="/whats-new" element={<WhatsNew />} />
                   <Route path="/analyze" element={<Analyze />} />
                   <Route path="/songs" element={<Songs />} />
+                  <Route path="/my-posts" element={<Songs mineOnly />} />
                   <Route path="/key-reviews" element={<KeyReviews />} />
                   <Route path="/saved-songs" element={<SavedSongs />} />
                   <Route

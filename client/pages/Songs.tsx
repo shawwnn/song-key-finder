@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { CommunityKeyControl } from "@/components/saved-songs/CommunityKeyControl";
@@ -17,14 +16,13 @@ function compareUsage(a: SongPost, b: SongPost, usage: Map<string, string>, late
   return latest ? right.localeCompare(left) : left.localeCompare(right);
 }
 
-export default function Songs() {
+export default function Songs({ mineOnly = false }: { mineOnly?: boolean }) {
   const { status, user } = useAuth();
   const [searchParams] = useSearchParams();
   const postId = searchParams.get("post");
   const scrolledPost = useRef<string | null>(null);
   const [posts, setPosts] = useState<SongPost[]>([]);
   const [usage, setUsage] = useState<Map<string, string>>(new Map());
-  const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("posted");
   const [descending, setDescending] = useState(true);
@@ -59,7 +57,7 @@ export default function Songs() {
     target.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [error, loading, postId, posts, status]);
   const visible = useMemo(() => posts
-    .filter((post) => post.id === postId || tab === "all" || post.posterId === user?.id)
+    .filter((post) => mineOnly ? post.posterId === user?.id : (verification.summaries?.get(post.id)?.count ?? 0) > 0)
     .filter((post) => post.id === postId || `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
       if (postId && a.id !== b.id) return a.id === postId ? -1 : b.id === postId ? 1 : 0;
@@ -68,23 +66,28 @@ export default function Songs() {
         a.createdAt.localeCompare(b.createdAt);
       return descending ? -result : result;
     }),
-  [posts, tab, user?.id, search, sortBy, descending, usage, postId]);
+  [posts, mineOnly, user?.id, search, sortBy, descending, usage, postId, verification.summaries]);
   if (status !== "signedIn") {
     const message = status === "loading" ? "Checking your sign-in…" :
       status === "unconfigured" ? "Songs are not configured in this environment." :
       status === "accessDenied" ? "This account cannot access shared songs." :
       "Sign in to browse and share songs.";
     return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-      <h1 className="font-display text-3xl font-semibold">Songs</h1>
+      <h1 className="font-display text-3xl font-semibold">{mineOnly ? "My Posts" : "Songs"}</h1>
       <p role={status === "loading" ? "status" : "note"}>{message}</p>
     </main>;
   }
   return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-    <h1 className="font-display text-3xl font-semibold">Songs</h1>
-    <Link to="/saved-songs" className="text-sm text-primary underline">Review older private saves</Link>
-    <Tabs value={tab} onValueChange={setTab}>
-      <TabsList><TabsTrigger value="all">All Songs</TabsTrigger><TabsTrigger value="mine">My Posts</TabsTrigger></TabsList>
-    </Tabs>
+    <h1 className="font-display text-3xl font-semibold">{mineOnly ? "My Posts" : "Songs"}</h1>
+    <p className="text-sm text-muted-foreground">{mineOnly
+      ? "Manage your submissions, including posts awaiting review."
+      : "Browse songs with at least one key reviewer confirmation."}</p>
+    <div className="flex flex-wrap gap-4 text-sm">
+      <Link to={mineOnly ? "/songs" : "/my-posts"} className="text-primary underline">
+        {mineOnly ? "Browse Songs" : "My Posts"}
+      </Link>
+      <Link to="/saved-songs" className="text-primary underline">Review older private saves</Link>
+    </div>
     <Input aria-label="Search title or artist" placeholder="Search title or artist" value={search}
       onChange={(event) => setSearch(event.target.value)} />
     <div className="flex items-center gap-2">
@@ -108,6 +111,10 @@ export default function Songs() {
     {postId && !loading && !error && !posts.some((post) => post.id === postId) ? (
       <p role="status" className="text-sm text-muted-foreground">That post is no longer available.</p>
     ) : null}
+    {postId && !mineOnly && verification.summaries?.get(postId)?.count === 0 &&
+      posts.some((post) => post.id === postId && post.posterId === user?.id) &&
+      <p role="status">This post is awaiting review. <Link className="text-primary underline"
+        to={`/my-posts?post=${postId}`}>Open My Posts</Link></p>}
     {visible.length ? (
       visible.map((post) => (
         <SongPostRow
@@ -120,13 +127,14 @@ export default function Songs() {
             post={post} posts={posts} owner={post.posterId === user?.id}
             summary={verification.summaries.get(post.id)!} context={verification.context} />}
           highlighted={post.id === postId}
+          awaitingReview={mineOnly && verification.summaries?.get(post.id)?.count === 0}
           onChanged={() => setReload((value) => value + 1)}
         />
       ))
-    ) : loading ? (
+    ) : loading || (!mineOnly && !verification.summaries && !verification.failed && posts.length > 0) ? (
       <p role="status">Loading songs…</p>
     ) : !error ? (
-      <p className="text-sm text-muted-foreground">No songs found.</p>
+      <p className="text-sm text-muted-foreground">{mineOnly ? "No posts found." : "No reviewed songs found."}</p>
     ) : null}
   </main>;
 }
