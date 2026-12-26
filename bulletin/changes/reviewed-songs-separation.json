@@ -1,0 +1,7 @@
+{
+  "id": "reviewed-songs-separation",
+  "feature": "songs",
+  "kind": "improved",
+  "title": "Review song keys in personal queues",
+  "description": "Browse confirmed songs and track your own pending key reviews."
+}

@@ -5,25 +5,30 @@
 The production reference contains the song_posts read model, private community reviewer registry,
 reviewer-context RPC, confirmation RPCs and the shared SongRowLayout used by Songs. The community
 release record reports that migrations through 202701010031 were applied to production Supabase.
-This feature reuses that foundation and adds no tables or permission registry. A migration
-updates the existing summary function to report review freshness.
+Personal reviews reuse the existing reviewer registry and add private review records.
+The queue RPC reads those records and the existing confirmation summaries.
 
 ## Experience
 
-The /key-reviews page checks the signed-in user's existing reviewer context before reading posts.
-A non-reviewer sees an access-required message and does not load the review list. A reviewer gets
-their personal Needs review list, All and Reviewed filters, title/artist search, oldest-first
-cursor pagination, sticky controls and an accessible Load more fallback. The page uses the shared
-SongRowLayout and existing community confirmation RPCs. Reviewers' own posts are read-only here.
+The /key-reviews page checks the signed-in user's reviewer context before reading the personal queue.
+Unconfirmed recordings come first, followed by confirmed recordings awaiting this reviewer's action.
+Within each group, the oldest pending reviews come first. Matched posts share one entry, and reviewers'
+own submissions are excluded. Search, pagination and a Reviewed view are available.
+
+Songs shows recordings with at least one active confirmation of the displayed key. Admin approval
+alone does not qualify. My Posts at /my-posts lets owners manage submissions before and after review.
+Songs and My Posts allow correction suggestions. Reviewers confirm keys in Key Reviews.
+
+Reviewers can complete a review by confirming a key, submitting a correction or acknowledging a new
+suggestion while keeping their own. A new suggestion from another person or a changed displayed key
+can reopen a review.
 
 ## Known contract limits
 
 - Existing post rows require a detected key. Analyses with no detected key cannot appear until the
   existing post contract supports them. This page does not change that contract.
-- The additive migration 202701020001 updates the existing private summary function to return
-  needsReview based on the reviewer's confirmation time and newer eligible suggestions. No
-  tables are added. Apply the migration before releasing the updated page for automatic reopening.
-  Older responses remain readable and use the active-confirmation status as a fallback.
+- Migrations 202701020002 through 202701020011 introduce personal review records and the queue RPC.
+  Verify the full migration sequence in a disposable database before any hosted rollout.
 - The page refreshes active queries every 60 seconds while visible. A newly published post or
   correction can take up to a refresh interval to appear.
 - Production rows and reviewer grants need an authenticated production session for live UI
@@ -38,7 +43,5 @@ deployment are part of this implementation.
 
 ## Local validation
 
-The full Vitest suite and TypeScript checks pass. All migrations and the review freshness
-checks passed in an isolated PGlite database. The Docker PostgreSQL suite requires a running
-Docker daemon. Apply the summary-function migration in the target project before deploying
-the page to enable automatic reopening.
+TypeScript validation passed for the current interface changes. The new migrations and RPC still
+need database execution and permission checks. No hosted migration or deployment was performed.
