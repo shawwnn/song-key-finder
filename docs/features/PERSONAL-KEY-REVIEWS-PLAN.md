@@ -63,6 +63,8 @@ Database verification remains pending.
 | 3.3 | Connect confirmation and correction actions | Successful actions refresh the queue. |
 | 3.4 | Add acknowledgment and Reviewed tab | Completed and reopened reviews appear in the right view. |
 
+Group 3 is committed locally. See the [Group 3 summary](./PERSONAL-KEY-REVIEWS-GROUP-3-SUMMARY.md).
+
 ## Group 4 — Songs and release preparation
 
 | Subphase | Scope | Exit check |
