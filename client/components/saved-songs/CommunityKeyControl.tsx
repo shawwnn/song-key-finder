@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import type { CommunityContext, CommunitySummary } from "@/lib/community-types";
 import type { SongPost } from "@/lib/song-post";
 import { useCommunityAction } from "@/lib/use-community-action";
-import { Button } from "@/components/ui/button";
 import { CommunityKeyPicker, keyDraft } from "./CommunityKeyPicker";
 import { CommunityReviewDialog } from "./CommunityReviewDialog";
 import { CommunitySuggestDialog } from "./CommunitySuggestDialog";
@@ -20,14 +19,7 @@ export function CommunityKeyControl({ post, posts, owner, summary, context }: {
   return <div className="space-y-1">
     <div className="flex flex-wrap items-center gap-2">
       <CommunityKeyPicker value={draft} onChange={setDraft} title={post.title} suggestions={summary.suggestions} />
-      {dirty && selected && context?.reviewer && !selected.mine && selected.id !== summary.mySuggestion &&
-        <Button size="sm" disabled={busy}
-          onClick={() => void act({
-            name: "confirm_community_key", args: { p_post: post.id, p_suggestion: selected.id },
-          })}>
-        Confirm key
-      </Button>}
-      {dirty && selected && (!context?.reviewer || selected.mine || selected.id === summary.mySuggestion) &&
+      {dirty && selected &&
         <span className="text-xs text-muted-foreground">
           {selected.id === summary.mySuggestion ? "Your confirmation" : "Already suggested"}
         </span>}
@@ -37,7 +29,8 @@ export function CommunityKeyControl({ post, posts, owner, summary, context }: {
           if (saved) setDraft(original);
           return saved;
         }} busy={busy} />}
-      <CommunityReviewDialog {...{ post, posts, owner, summary, context, act, busy, message }} />
+      <CommunityReviewDialog {...{ post, posts, owner, summary, act, busy, message }}
+        context={context && { ...context, reviewer: false }} />
     </div>
     {summary.keyChanges && <p className="text-xs text-muted-foreground">Key changes during song</p>}
     {dirty && <p className="text-xs text-muted-foreground">Unsaved key selection</p>}

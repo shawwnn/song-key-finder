@@ -15,6 +15,7 @@ export function useCommunityVerification(ids: string[], userId?: string, revisio
     enabled: Boolean(userId && ids.length),
     retry: false,
     staleTime: 15_000,
+    refetchInterval: 60_000,
   });
   return { context: context.data, summaries: summaries.data, failed: context.isError || summaries.isError };
 }
