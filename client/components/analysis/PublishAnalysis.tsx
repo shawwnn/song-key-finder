@@ -8,17 +8,17 @@ export function PublishAnalysis({ userId, posterName, song, onViewPost }: {
   userId: string; posterName: string; song: AnalysisSongToSave; onViewPost?: () => void;
 }) {
   const { state, publish, retry } = usePublishAnalysis(userId, posterName, song);
-  if (state.status === "loading") return <p role="status">Saving to Songs…</p>;
+  if (state.status === "loading") return <p role="status">Publishing your post…</p>;
   if (state.status === "error") return <div role="alert">
-    <p>Could not save to Songs.</p><Button onClick={retry}>Retry</Button>
+    <p>Could not publish your post.</p><Button onClick={retry}>Retry</Button>
   </div>;
   if (state.status === "name") return <NameAnalysisDialog onPublish={publish} suggestion={state.suggestion} />;
   if (state.status === "deleted") return <NameAnalysisDialog onPublish={publish} restore />;
   return <div role="status" className="space-y-3">
-    <p>{state.status === "existing" ? "Already in Songs" : "Analysis saved to Songs"}</p>
+    <p>{state.status === "existing" ? "Already in My Posts" : "Analysis published to My Posts"}</p>
     {"id" in state && <PublishedVerificationStatus postId={state.id} userId={userId} />}
     {"id" in state && <Button asChild variant="secondary">
-      <Link to={`/songs?post=${state.id}`} onClick={onViewPost}>View post</Link>
+      <Link to={`/my-posts?post=${state.id}`} onClick={onViewPost}>View post</Link>
     </Button>}
   </div>;
 }

@@ -50,6 +50,6 @@ describe("Analyze pending save restoration", () => {
       </AnalysisProvider>,
     );
     expect(await screen.findByText("F Minor")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Publish to Songs" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Publish post" })).toBeInTheDocument();
   });
 });

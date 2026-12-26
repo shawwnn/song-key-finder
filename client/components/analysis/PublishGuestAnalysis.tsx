@@ -16,7 +16,7 @@ export function PublishGuestAnalysis({ userId, song, onCancel }: {
   return <div className="space-y-3">
     <p>{song.keyTonic} {song.mode}</p>
     <p>Publish this analysis so other signed-in users can see it?</p>
-    <Button onClick={() => setConsent(true)}>Publish to Songs</Button>
+    <Button onClick={() => setConsent(true)}>Publish post</Button>
     <Button variant="ghost" onClick={onCancel}>Keep private</Button>
   </div>;
 }

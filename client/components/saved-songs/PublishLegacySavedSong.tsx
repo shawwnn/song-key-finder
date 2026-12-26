@@ -16,11 +16,11 @@ export function PublishLegacySavedSong({ song, userId, posterName }: {
         keyTonic: song.keyTonic, mode: song.mode,
       });
       setStatus(result.kind === "existing" ? "Already posted." :
-        result.kind === "deleted" ? "A deleted post needs review." : "Posted to Songs.");
+        result.kind === "deleted" ? "A deleted post needs review." : "Published to My Posts.");
     } catch { setStatus("Could not post this song."); }
   }
   return <span className="inline-flex items-center gap-2">
-    <Button size="sm" variant="outline" onClick={() => void publish()}>Post to Songs</Button>
+    <Button size="sm" variant="outline" onClick={() => void publish()}>Publish post</Button>
     {status && <span role="status" className="text-xs">{status}</span>}
   </span>;
 }
