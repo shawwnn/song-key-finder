@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 
 export type CommunityAction =
+  | { name: "acknowledge_community_review"; args: { p_post: string } }
   | { name: "suggest_community_key"; args: { p_post: string; p_key: string; p_mode: string } }
   | { name: "confirm_community_key"; args: { p_post: string; p_suggestion: string | null } }
   | { name: "withdraw_community_key"; args: { p_post: string } }
