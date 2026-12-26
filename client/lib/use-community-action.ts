@@ -12,7 +12,11 @@ export function useCommunityAction() {
     setMessage("");
     try {
       await runCommunityAction(action);
-      await client.invalidateQueries({ queryKey: ["community-verification"] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["community-verification"] }),
+        client.invalidateQueries({ queryKey: ["song-view"] }),
+        client.invalidateQueries({ queryKey: ["personal-key-reviews"] }),
+      ]);
       setMessage("Changes saved.");
       return true;
     } catch (error) {

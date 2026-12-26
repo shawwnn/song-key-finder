@@ -70,6 +70,16 @@ if ! { cat supabase/tests/community_fixture.sql supabase/tests/community_review_
   echo 'Community review freshness checks failed'; tail -30 "$tmp/log"; exit 1
 fi
 echo 'Community review freshness checks passed'
+if ! { cat supabase/tests/community_fixture.sql supabase/tests/personal_key_reviews.sql
+  printf '\nrollback;\n'; } | sql > "$tmp/log" 2>&1; then
+  echo 'Personal key review checks failed'; tail -30 "$tmp/log"; exit 1
+fi
+echo 'Personal key review checks passed'
+if ! { cat supabase/tests/community_fixture.sql supabase/tests/song_view_paging.sql
+  printf '\nrollback;\n'; } | sql > "$tmp/log" 2>&1; then
+  echo 'Song view checks failed'; tail -30 "$tmp/log"; exit 1
+fi
+echo 'Song view checks passed'
 bash scripts/test-song-postgres-saves.sh "$name"
 bash scripts/test-song-postgres-merge.sh "$name"
 

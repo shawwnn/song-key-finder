@@ -1,140 +1,110 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/auth/AuthProvider";
 import { Input } from "@/components/ui/input";
-import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { CommunityKeyControl } from "@/components/saved-songs/CommunityKeyControl";
-import { useCommunityVerification } from "@/lib/use-community-verification";
 import { SongPostRow } from "@/components/saved-songs/SongPostRow";
-import { listSongPosts, readVisibleSongUsage } from "@/lib/song-post-list";
-import type { SongPost } from "@/lib/song-post";
+import { useKeyReviewerAccess } from "@/lib/use-key-reviewer-access";
+import { listSongView, type SongSort } from "@/lib/song-post-list";
 
-function compareUsage(a: SongPost, b: SongPost, usage: Map<string, string>, latest: boolean) {
-  const left = usage.get(a.songId ?? "");
-  const right = usage.get(b.songId ?? "");
-  if (!left || !right) return left ? -1 : right ? 1 : 0;
-  return latest ? right.localeCompare(left) : left.localeCompare(right);
-}
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function Songs({ mineOnly = false }: { mineOnly?: boolean }) {
   const { status, user } = useAuth();
-  const [searchParams] = useSearchParams();
-  const postId = searchParams.get("post");
-  const scrolledPost = useRef<string | null>(null);
-  const [posts, setPosts] = useState<SongPost[]>([]);
-  const [usage, setUsage] = useState<Map<string, string>>(new Map());
+  const [params] = useSearchParams();
+  const postId = params.get("post");
+  const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState("posted");
+  const [sort, setSort] = useState<SongSort>("posted");
   const [descending, setDescending] = useState(true);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [reload, setReload] = useState(0);
-  const postIds = useMemo(() => posts.map((post) => post.id), [posts]);
-  const verification = useCommunityVerification(postIds, status === "signedIn" ? user?.id : undefined, reload);
+  const client = useQueryClient();
+  const access = useKeyReviewerAccess();
+  const enabled = status === "signedIn" && Boolean(user?.id);
+
   useEffect(() => {
-    if (status !== "signedIn") {
-      setPosts([]);
-      setUsage(new Map());
-      setError(false);
-      setLoading(status === "loading");
-      return;
-    }
-    setLoading(true);
-    setError(false);
-    void listSongPosts().then(async (items) => {
-      setPosts(items);
-      setUsage(await readVisibleSongUsage(items.flatMap((post) => post.songId ? [post.songId] : [])));
-    }).catch(() => setError(true)).finally(() => setLoading(false));
-  }, [reload, status]);
+    const timer = window.setTimeout(() => setSearch(input.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [input]);
+
+  const query = useInfiniteQuery({
+    queryKey: ["song-view", user?.id, mineOnly, search, sort, descending],
+    enabled, initialPageParam: 0,
+    queryFn: ({ pageParam }) => listSongView({ mine: mineOnly, search, sort, descending, offset: pageParam }),
+    getNextPageParam: (page) => page.next, retry: false, refetchInterval: 60_000,
+  });
+  const linked = useQuery({
+    queryKey: ["song-view", user?.id, mineOnly, "post", postId],
+    enabled: enabled && Boolean(postId && uuid.test(postId)),
+    queryFn: () => listSongView({ mine: mineOnly, search: "", sort: "posted",
+      descending: true, offset: 0, postId: postId! }),
+    retry: false,
+  });
+  const pinned = linked.data?.entries[0];
+  const entries = (query.data?.pages.flatMap((page) => page.entries) ?? []).filter((entry) =>
+    !pinned || (entry.post.id !== pinned.post.id &&
+      (mineOnly || !pinned.summary.recordingId || entry.summary.recordingId !== pinned.summary.recordingId)));
+  if (pinned) entries.unshift(pinned);
   useEffect(() => {
-    if (!postId) { scrolledPost.current = null; return; }
-    if (status !== "signedIn" || loading || error || scrolledPost.current === postId) return;
-    if (!posts.some((post) => post.id === postId)) return;
-    const target = document.getElementById(`song-post-${postId}`);
-    if (!target) return;
-    scrolledPost.current = postId;
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [error, loading, postId, posts, status]);
-  const visible = useMemo(() => posts
-    .filter((post) => mineOnly ? post.posterId === user?.id : (verification.summaries?.get(post.id)?.count ?? 0) > 0)
-    .filter((post) => post.id === postId || `${post.title} ${post.artist ?? ""}`.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => {
-      if (postId && a.id !== b.id) return a.id === postId ? -1 : b.id === postId ? 1 : 0;
-      const result = sortBy === "title" ? a.title.localeCompare(b.title) :
-        sortBy === "used" ? compareUsage(a, b, usage, descending) :
-        a.createdAt.localeCompare(b.createdAt);
-      return descending ? -result : result;
-    }),
-  [posts, mineOnly, user?.id, search, sortBy, descending, usage, postId, verification.summaries]);
-  if (status !== "signedIn") {
+    if (pinned) document.getElementById(`song-post-${pinned.post.id}`)?.scrollIntoView?.({ block: "center" });
+  }, [pinned?.post.id]);
+
+  const heading = mineOnly ? "My Posts" : "Songs";
+  if (!enabled) {
     const message = status === "loading" ? "Checking your sign-in…" :
       status === "unconfigured" ? "Songs are not configured in this environment." :
-      status === "accessDenied" ? "This account cannot access shared songs." :
-      "Sign in to browse and share songs.";
+      status === "accessDenied" ? "This account cannot access shared songs." : "Sign in to browse and share songs.";
     return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-      <h1 className="font-display text-3xl font-semibold">{mineOnly ? "My Posts" : "Songs"}</h1>
-      <p role={status === "loading" ? "status" : "note"}>{message}</p>
+      <h1 className="font-display text-3xl font-semibold">{heading}</h1>
+      <p role="status">{message}</p>
     </main>;
   }
+
   return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-    <h1 className="font-display text-3xl font-semibold">{mineOnly ? "My Posts" : "Songs"}</h1>
+    <h1 className="font-display text-3xl font-semibold">{heading}</h1>
     <p className="text-sm text-muted-foreground">{mineOnly
-      ? "Manage all your posts. They appear in Songs after a Key Reviewer confirms the displayed key."
-      : "Browse songs with at least one key reviewer confirmation."}</p>
+      ? "Manage all your posts, including those awaiting review."
+      : "Browse recordings with at least one key reviewer confirmation."}</p>
     <div className="flex flex-wrap gap-4 text-sm">
       <Link to={mineOnly ? "/songs" : "/my-posts"} className="text-primary underline">
         {mineOnly ? "Browse Songs" : "My Posts"}
       </Link>
       <Link to="/saved-songs" className="text-primary underline">Review older private saves</Link>
     </div>
-    <Input aria-label="Search title or artist" placeholder="Search title or artist" value={search}
-      onChange={(event) => setSearch(event.target.value)} />
+    <Input aria-label="Search title or artist" placeholder="Search title or artist" maxLength={100}
+      value={input} onChange={(event) => setInput(event.target.value)} />
     <div className="flex items-center gap-2">
       <label htmlFor="song-sort" className="text-sm">Sort</label>
-      <select id="song-sort" value={sortBy} onChange={(event) => {
-        setSortBy(event.target.value);
-        setDescending(event.target.value !== "title");
-      }}>
+      <select id="song-sort" value={sort} onChange={(event) => {
+        const value = event.target.value as SongSort;
+        setSort(value); setDescending(value !== "title");
+      }} className="min-h-10 rounded-md border border-input bg-background px-2">
         <option value="posted">Date posted</option><option value="title">Song title</option>
         <option value="used">Date used</option>
       </select>
-      <button type="button" onClick={() => setDescending((value) => !value)}
-        aria-label={descending ? "Reverse sort order" : "Restore sort order"}>
-        {descending ? "↓" : "↑"}
-      </button>
+      <Button variant="outline" size="icon" aria-label="Reverse sort order"
+        onClick={() => setDescending((value) => !value)}>{descending ? "↓" : "↑"}</Button>
     </div>
-    {verification.failed && <p role="status" className="text-sm text-muted-foreground">
-      Key verification is temporarily unavailable.
+    {postId && !uuid.test(postId) && <p role="status">That post is no longer available.</p>}
+    {postId && linked.isSuccess && !pinned && <p role="status">
+      That post is unavailable in this view. {!mineOnly && <Link className="text-primary underline"
+        to={`/my-posts?post=${encodeURIComponent(postId)}`}>Check My Posts</Link>}
     </p>}
-    {error ? <p role="alert">Could not load Songs. Refresh to try again.</p> : null}
-    {postId && !loading && !error && !posts.some((post) => post.id === postId) ? (
-      <p role="status" className="text-sm text-muted-foreground">That post is no longer available.</p>
-    ) : null}
-    {postId && !mineOnly && verification.summaries?.get(postId)?.count === 0 &&
-      posts.some((post) => post.id === postId && post.posterId === user?.id) &&
-      <p role="status">This post is awaiting review. <Link className="text-primary underline"
-        to={`/my-posts?post=${postId}`}>Open My Posts</Link></p>}
-    {visible.length ? (
-      visible.map((post) => (
-        <SongPostRow
-          key={post.id}
-          post={post}
-          owner={post.posterId === user?.id}
-          lastUsedOn={usage.get(post.songId ?? "")}
-          userId={user?.id}
-          verification={verification.summaries?.get(post.id) && <CommunityKeyControl
-            post={post} posts={posts} owner={post.posterId === user?.id}
-            summary={verification.summaries.get(post.id)!} context={verification.context} />}
-          highlighted={post.id === postId}
-          reviewCount={mineOnly ? verification.summaries?.get(post.id)?.count : undefined}
-          onChanged={() => setReload((value) => value + 1)}
-        />
-      ))
-    ) : loading || (!mineOnly && !verification.summaries && !verification.failed && posts.length > 0) ? (
-      <p role="status">Loading songs…</p>
-    ) : !error ? (
-      <p className="text-sm text-muted-foreground">{mineOnly ? "No posts found." : "No reviewed songs found."}</p>
-    ) : null}
+    {linked.isError && postId && <p role="alert">Could not open the linked post.</p>}
+    {query.isPending && <p role="status">Loading songs…</p>}
+    {query.isError && <div role="alert"><p>Could not load {heading}.</p>
+      <Button variant="outline" onClick={() => void query.refetch()}>Retry</Button></div>}
+    {entries.map(({ post, summary, lastUsedOn }) => <SongPostRow key={post.id} post={post}
+      owner={post.posterId === user.id} userId={user.id} lastUsedOn={lastUsedOn ?? undefined}
+      recordingLinked={Boolean(summary.recordingId)}
+      verification={<CommunityKeyControl post={post} owner={post.posterId === user.id}
+        summary={summary} context={access.data} />}
+      highlighted={post.id === postId} reviewCount={mineOnly ? summary.count : undefined}
+      onChanged={() => void client.invalidateQueries({ queryKey: ["song-view"] })} />)}
+    {!query.isPending && !query.isError && !entries.length && <p className="text-sm text-muted-foreground">
+      {mineOnly ? "No posts found." : "No reviewed songs found."}</p>}
+    {query.hasNextPage && <Button variant="outline" disabled={query.isFetchingNextPage}
+      onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? "Loading…" : "Load more"}</Button>}
   </main>;
 }

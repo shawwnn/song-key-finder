@@ -11,8 +11,10 @@ describe("community key picker", () => {
   it("reports note changes without changing the mode", () => {
     const change = vi.fn();
     render(<CommunityKeyPicker value={{ key: "G", minor: true }} onChange={change} title="Song" />);
-    expect(screen.getByRole("checkbox", { name: "Minor" }).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByRole("combobox", { name: "Mode for Song" }) as HTMLSelectElement).value).toBe("Minor");
     fireEvent.change(screen.getByRole("combobox", { name: "Key for Song" }), { target: { value: "D" } });
     expect(change).toHaveBeenCalledWith({ key: "D", minor: true });
+    fireEvent.change(screen.getByRole("combobox", { name: "Mode for Song" }), { target: { value: "Major" } });
+    expect(change).toHaveBeenCalledWith({ key: "G", minor: false });
   });
 });

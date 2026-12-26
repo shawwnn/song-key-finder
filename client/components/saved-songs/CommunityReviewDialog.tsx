@@ -8,8 +8,8 @@ import { CommunityHistory } from "./CommunityHistory";
 import { CommunityAvatars } from "./CommunityAvatars";
 import { CommunityMatchControls } from "./CommunityMatchControls";
 import { CommunityReviewChoices, type CommunityAct } from "./CommunityReviewChoices";
-export function CommunityReviewDialog({ post, posts, owner, summary, context, act, busy, message }: {
-  post: SongPost; posts: SongPost[]; owner: boolean; summary: CommunitySummary;
+export function CommunityReviewDialog({ post, owner, summary, context, act, busy, message }: {
+  post: SongPost; owner: boolean; summary: CommunitySummary;
   context?: CommunityContext; act: CommunityAct; busy: boolean; message: string;
 }) {
   return <Dialog>
@@ -41,7 +41,7 @@ export function CommunityReviewDialog({ post, posts, owner, summary, context, ac
       {context?.admin && summary.adminOverride && <Button variant="outline" disabled={busy} onClick={() => void act({
         name: "override_community_key", args: { p_post: post.id, p_suggestion: null, p_clear: true },
       })}>Clear admin approval</Button>}
-      {owner && <CommunityMatchControls {...{ post, posts, act, busy }} />}
+      {owner && <CommunityMatchControls {...{ post, act, busy }} />}
       {context?.admin && summary.recordingId && <Button variant="outline" disabled={busy}
         onClick={() => void act({ name: "unlink_community_recording", args: { p_post: post.id } })}>
         Unlink post</Button>}

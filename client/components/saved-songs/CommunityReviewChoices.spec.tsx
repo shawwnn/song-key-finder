@@ -14,7 +14,7 @@ describe("community review choices", () => {
   it("prevents reviewers confirming their own suggestion", () => {
     render(<CommunityReviewChoices postId="post" summary={summary}
       context={{ reviewer: true, admin: false }} act={vi.fn()} busy={false} />);
-    expect(screen.queryByRole("button", { name: "Confirm key" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Confirm G Major" })).toBeNull();
     expect(screen.getByText(/Your suggestion/)).toBeTruthy();
   });
 
@@ -22,7 +22,7 @@ describe("community review choices", () => {
     const act = vi.fn();
     render(<CommunityReviewChoices postId="post" summary={{ ...summary, recordingId: null, suggestions: [] }}
       context={{ reviewer: true, admin: false }} act={act} busy={false} />);
-    fireEvent.click(screen.getByRole("button", { name: "Confirm key" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm G Major" }));
     expect(act).toHaveBeenCalledWith({
       name: "confirm_community_key", args: { p_post: "post", p_suggestion: null },
     });

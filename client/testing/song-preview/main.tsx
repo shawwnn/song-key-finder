@@ -4,22 +4,25 @@ import { createRoot } from "react-dom/client";
 import { Button } from "@/components/ui/button";
 declare const __SONG_PREVIEW__: boolean;
 const SearchPreview = lazy(() => import("./SearchPreview").then((module) => ({ default: module.SearchPreview })));
+const ReviewPreview = lazy(() => import("./ReviewPreview").then((module) => ({ default: module.ReviewPreview })));
 const AdminPreview = lazy(() => import("./AdminPreview").then((module) => ({ default: module.AdminPreview })));
 
 function Preview() {
-  const [admin, setAdmin] = useState(false);
+  const [view, setView] = useState<"search" | "admin" | "reviews">("search");
   return <main className="mx-auto max-w-2xl space-y-4 p-4">
     <h1 className="text-2xl font-bold">Local song preview</h1>
     <p className="text-sm text-muted-foreground">Sample data only. Changes stay on this screen.</p>
     <nav className="flex flex-wrap gap-2" aria-label="Preview views">
-      <Button variant={admin ? "outline" : "default"} aria-pressed={!admin} onClick={() => setAdmin(false)}>
+      <Button variant={view === "search" ? "default" : "outline"} aria-pressed={view === "search"} onClick={() => setView("search")}>
         Song selection
       </Button>
-      <Button variant={admin ? "default" : "outline"} aria-pressed={admin} onClick={() => setAdmin(true)}>
+      <Button variant={view === "admin" ? "default" : "outline"} aria-pressed={view === "admin"} onClick={() => setView("admin")}>
         Admin review
       </Button>
+      <Button variant={view === "reviews" ? "default" : "outline"} aria-pressed={view === "reviews"}
+        onClick={() => setView("reviews")}>Key reviews</Button>
     </nav>
-    {admin ? <AdminPreview /> : <SearchPreview />}
+    {view === "admin" ? <AdminPreview /> : view === "reviews" ? <ReviewPreview /> : <SearchPreview />}
   </main>;
 }
 

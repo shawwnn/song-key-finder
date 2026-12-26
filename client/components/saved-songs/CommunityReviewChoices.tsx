@@ -19,7 +19,7 @@ export function CommunityReviewChoices({ postId, summary, context, act, busy }: 
       {context?.reviewer && !choice.mine && (choice.id === null || summary.mySuggestion !== choice.id || summary.needsReview === true) &&
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void act({
           name: "confirm_community_key", args: { p_post: postId, p_suggestion: choice.id },
-        })}>Confirm key</Button>}
+        })}>Confirm {choice.key} {choice.mode}</Button>}
       {context?.admin && <>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void act({
           name: "override_community_key", args: { p_post: postId, p_suggestion: choice.id, p_clear: false },

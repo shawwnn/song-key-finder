@@ -15,7 +15,8 @@ describing the recording or video.
 _Avoid_: Song Title when referring to the full video title
 
 **Catalog Song**:
-A shared song entry with a title and a stable identity used in weekly setlists.
+A shared song entry with a title and a stable identity used in weekly setlists and across performances.
+_Also called_: Shared song
 _Avoid_: Saved song, when referring to the shared catalog
 
 **Song Version**:
@@ -61,12 +62,6 @@ _Avoid_: Team Repertoire
 
 **Shared analysis queue**:
 The common capacity for queued analyses across users, processed sequentially. Each user can view and manage their own queue entries.
-
-**Personal Saved Song**:
-An individual's saved title, key and mode, with optional artist and reference information. It is separate from the shared **Catalog Song**.
-
-**Shared song**:
-A song in the shared catalog that can be referenced by multiple setlists. Its identity can remain the same across performances in different keys.
 
 **Posted analysis**:
 A song analysis shared for others to view, with an identified poster responsible for its content.

@@ -1,12 +1,8 @@
-import { Checkbox } from "@/components/ui/checkbox";
 import type { CommunitySummary } from "@/lib/community-types";
 import { COMMUNITY_NOTES } from "@/lib/community-types";
 
-const aliases: Record<string, string> = { Db: "C#", Eb: "D#", Gb: "F#", Ab: "G#", Bb: "A#" };
-export type KeyDraft = { key: string; minor: boolean };
-export function keyDraft(key: string, mode: string): KeyDraft {
-  return { key: aliases[key] ?? key, minor: mode === "Minor" };
-}
+import { keyDraft, type KeyDraft } from "@/lib/community-key-draft";
+export { keyDraft, type KeyDraft } from "@/lib/community-key-draft";
 
 export function CommunityKeyPicker({ value, onChange, title, suggestions = [] }: {
   value: KeyDraft; onChange: (value: KeyDraft) => void; title: string;
@@ -26,10 +22,11 @@ export function CommunityKeyPicker({ value, onChange, title, suggestions = [] }:
         </option>)}
       </optgroup>}
     </select>
-    {!value.minor && <span className="text-sm text-muted-foreground">Major</span>}
-    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm">
-      <Checkbox checked={value.minor} onCheckedChange={(checked) => onChange({ ...value, minor: checked === true })} />
-      Minor
-    </label>
+    <select aria-label={`Mode for ${title}`} value={value.minor ? "Minor" : "Major"}
+      onChange={(event) => onChange({ ...value, minor: event.target.value === "Minor" })}
+      className="min-h-10 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-primary">
+      <option value="Major">Major</option>
+      <option value="Minor">Minor</option>
+    </select>
   </div>;
 }

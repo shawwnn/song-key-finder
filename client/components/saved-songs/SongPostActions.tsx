@@ -12,13 +12,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { EditSongPostDialog } from "./EditSongPostDialog";
 
-export function SongPostActions({ post, userId, onChanged }: {
-  post: SongPost; userId: string; onChanged: () => void;
+export function SongPostActions({ post, userId, onChanged, recordingLinked = false }: {
+  post: SongPost; userId: string; onChanged: () => void; recordingLinked?: boolean;
 }) {
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const openingDialog = useRef(false);
   function openDialog(value: "edit" | "delete") {
+    setDeleteError("");
     openingDialog.current = true;
     setDialog(value);
   }
@@ -48,7 +51,7 @@ export function SongPostActions({ post, userId, onChanged }: {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-    <EditSongPostDialog post={post} userId={userId} onSaved={onChanged}
+    <EditSongPostDialog post={post} userId={userId} onSaved={onChanged} recordingLinked={recordingLinked}
       open={dialog === "edit"} onOpenChange={(open) => { if (!open) setDialog(null); }}
       onCloseAutoFocus={restoreFocus} />
     <AlertDialog open={dialog === "delete"} onOpenChange={(open) => { if (!open) setDialog(null); }}>
@@ -57,9 +60,20 @@ export function SongPostActions({ post, userId, onChanged }: {
           <AlertDialogTitle>Delete this post?</AlertDialogTitle>
           <AlertDialogDescription>Setlists using this song stay unchanged.</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={async () => { await deleteSongPost(post.id, userId); onChanged(); }}>
-            Delete post
+        {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
+        <AlertDialogFooter><AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+          <AlertDialogAction disabled={deleting} onClick={async (event) => {
+            event.preventDefault();
+            if (deleting) return;
+            setDeleting(true); setDeleteError("");
+            try {
+              await deleteSongPost(post.id, userId);
+              setDialog(null); onChanged();
+            } catch {
+              setDeleteError("Could not delete this post. Try again.");
+            } finally { setDeleting(false); }
+          }}>
+            {deleting ? "Deleting…" : "Delete post"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

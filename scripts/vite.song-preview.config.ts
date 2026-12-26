@@ -13,6 +13,7 @@ export default defineConfig({
   publicDir: false,
   plugins: [react()],
   resolve: { alias: [
+    { find: "@shared", replacement: path.resolve("shared") },
     { find: "@/lib/use-song-leader-options", replacement: path.join(client, "testing/song-preview/leader-options.ts") },
     { find: "@/lib/song-bulletin-actions", replacement: path.join(client, "testing/song-preview/bulletin-actions.ts") },
     { find: "@/lib/supabase", replacement: path.join(client, "testing/song-preview/supabase.ts") },
@@ -22,6 +23,6 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 4174,
     strictPort: true,
-    fs: { allow: [client, realpathSync("node_modules")] },
+    fs: { allow: [client, path.resolve("shared"), realpathSync("node_modules")] },
   },
 });

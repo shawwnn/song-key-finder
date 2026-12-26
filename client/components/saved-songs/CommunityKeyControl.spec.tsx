@@ -19,7 +19,7 @@ const summary: CommunitySummary = {
 describe("inline community verification", () => {
   it("shows overflow and submits a correction only after confirmation", async () => {
     render(<QueryClientProvider client={new QueryClient()}>
-      <CommunityKeyControl post={post} posts={[post]} owner={false} summary={summary}
+      <CommunityKeyControl post={post} owner={false} summary={summary}
         context={{ reviewer: false, admin: false }} />
     </QueryClientProvider>);
     expect(screen.getByText("+2")).toBeTruthy();

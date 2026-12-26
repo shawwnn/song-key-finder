@@ -45,13 +45,17 @@ export async function updateSongPost(id: string, poster: string, raw: unknown) {
     title: input.songTitle, artist: input.artist, source_url: input.sourceUrl,
     key_tonic: input.keyTonic, mode: input.mode, updated_at: new Date().toISOString(),
   }).eq("id", id).eq("poster_id", poster).select(POST_COLUMNS).single();
+  if (error?.code === "22023" && error.message.includes("unlink")) {
+    throw new Error("This recording is linked. Ask an admin to unlink it before changing the YouTube link.");
+  }
   if (error || !data) throw new Error("Could not update this post.");
   return data;
 }
 
 export async function deleteSongPost(id: string, poster: string) {
   if (!supabase) throw new Error("Songs is unavailable.");
-  const { error } = await supabase.from("song_posts")
-    .update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("poster_id", poster);
-  if (error) throw new Error("Could not delete this post.");
+  const { data, error } = await supabase.from("song_posts")
+    .update({ deleted_at: new Date().toISOString() }).eq("id", id).eq("poster_id", poster)
+    .select("id").maybeSingle();
+  if (error || !data) throw new Error("Could not delete this post.");
 }
