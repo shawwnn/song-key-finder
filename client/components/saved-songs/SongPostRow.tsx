@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
+import { CheckCircle2, Clock3 } from "lucide-react";
 import type { SongPost } from "@/lib/song-post";
 import { SongRowLayout } from "@/components/song-selection/SongRowLayout";
 import { SongPostActions } from "./SongPostActions";
 
 export function SongPostRow({
-  post, owner, userId, lastUsedOn, onChanged, highlighted = false, verification, awaitingReview,
+  post, owner, userId, lastUsedOn, onChanged, highlighted = false, verification, reviewCount,
 }: {
   verification?: ReactNode; post: SongPost; owner: boolean; userId?: string;
-  lastUsedOn?: string; onChanged: () => void; highlighted?: boolean; awaitingReview?: boolean;
+  lastUsedOn?: string; onChanged: () => void; highlighted?: boolean; reviewCount?: number;
 }) {
   return <article id={`song-post-${post.id}`} tabIndex={highlighted ? -1 : undefined}
     className={`border-b border-border py-3 transition-colors ${
@@ -18,9 +19,15 @@ export function SongPostRow({
       {post.artist && <p className="break-words text-sm text-muted-foreground">{post.artist}</p>}
       {verification ?? <p className="font-display text-lg font-semibold text-primary">
         {post.keyTonic} {post.mode}</p>}
+      {reviewCount !== undefined && (reviewCount > 0
+        ? <span className="inline-flex items-center gap-1.5 rounded-md bg-success/10 px-2 py-1 text-xs text-success">
+          <CheckCircle2 className="size-3.5" aria-hidden="true" /> Confirmed
+        </span>
+        : <span className="inline-flex items-center gap-1.5 rounded-md bg-warning/10 px-2 py-1 text-xs text-warning">
+          <Clock3 className="size-3.5" aria-hidden="true" /> Awaiting review
+        </span>)}
       <p className="text-xs text-muted-foreground">
         {owner ? "Your post" : `Posted by ${post.posterName}`}
-        {awaitingReview && " · Awaiting reviewer confirmation"}
         {lastUsedOn && ` · Last used ${lastUsedOn}`}
       </p>
     </SongRowLayout>

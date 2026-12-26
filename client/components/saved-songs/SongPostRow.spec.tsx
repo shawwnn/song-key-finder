@@ -12,6 +12,15 @@ const post = {
 };
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
+it("shows personal review status when confirmation data is available", () => {
+  const { rerender } = render(<SongPostRow post={post} owner onChanged={vi.fn()} reviewCount={0} />);
+  expect(screen.getByText("Awaiting review")).toBeTruthy();
+  rerender(<SongPostRow post={post} owner onChanged={vi.fn()} reviewCount={1} />);
+  expect(screen.getByText("Confirmed")).toBeTruthy();
+  rerender(<SongPostRow post={post} owner onChanged={vi.fn()} />);
+  expect(screen.queryByText("Confirmed")).toBeNull();
+});
+
 it("shows a leading video and limits actions to the owner", () => {
   const { rerender } = render(<SongPostRow post={post} owner={false} onChanged={vi.fn()} />);
   expect(screen.getByRole("link", { name: /Open YouTube video for The Shade/ })).toBeTruthy();

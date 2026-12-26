@@ -80,7 +80,7 @@ export default function Songs({ mineOnly = false }: { mineOnly?: boolean }) {
   return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
     <h1 className="font-display text-3xl font-semibold">{mineOnly ? "My Posts" : "Songs"}</h1>
     <p className="text-sm text-muted-foreground">{mineOnly
-      ? "Manage your submissions, including posts awaiting review."
+      ? "Manage all your posts. They appear in Songs after a Key Reviewer confirms the displayed key."
       : "Browse songs with at least one key reviewer confirmation."}</p>
     <div className="flex flex-wrap gap-4 text-sm">
       <Link to={mineOnly ? "/songs" : "/my-posts"} className="text-primary underline">
@@ -127,7 +127,7 @@ export default function Songs({ mineOnly = false }: { mineOnly?: boolean }) {
             post={post} posts={posts} owner={post.posterId === user?.id}
             summary={verification.summaries.get(post.id)!} context={verification.context} />}
           highlighted={post.id === postId}
-          awaitingReview={mineOnly && verification.summaries?.get(post.id)?.count === 0}
+          reviewCount={mineOnly ? verification.summaries?.get(post.id)?.count : undefined}
           onChanged={() => setReload((value) => value + 1)}
         />
       ))
