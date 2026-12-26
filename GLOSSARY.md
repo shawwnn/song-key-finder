@@ -74,6 +74,34 @@ A song analysis shared for others to view, with an identified poster responsible
 **Recording**:
 A particular recorded performance of a song or **Mashup / medley**. Different performances can have different keys and confirmations.
 
+## Key review
+
+**Key Reviewer**:
+A person authorized to confirm the key of a **Recording**.
+
+**Key Confirmation**:
+A **Key Reviewer**'s confirmation of a key and mode for a **Recording**.
+
+**Confirmed Recording**:
+A **Recording** whose displayed key and mode have at least one active **Key Confirmation**.
+Admin approval alone does not make it a **Confirmed Recording**.
+
+**Personal Review Queue**:
+The **Recording** entries that an individual **Key Reviewer** still needs to review. Another reviewer's confirmation does not remove an entry. A reviewer leaves their own submissions out of this queue.
+
+The queue lists recordings without confirmations first, followed by **Confirmed Recordings**.
+Within each group, the oldest pending reviews come first. A reopened review becomes pending when the new suggestion arrives. Posts explicitly matched to the same **Recording** share one queue entry.
+Reviewers also leave out recordings they submitted through any matched post. A change to the displayed key can reopen a completed review.
+
+**Completed Review**:
+A **Key Reviewer**'s review of a **Recording** completed through a **Key Confirmation**, a **Key Suggestion**, or a **Review Acknowledgment**.
+
+**Key Suggestion**:
+A proposed key and mode for a **Recording**. A **Key Reviewer** can complete their review by submitting a correction. A new suggestion from another person can reopen a completed review in a **Personal Review Queue**.
+
+**Review acknowledgment**:
+A **Key Reviewer**'s acknowledgment of a new **Key Suggestion** while retaining their own suggestion. It completes the reopened review without confirming the reviewer's own suggestion.
+
 **Mashup / medley**:
 A combined performance of multiple songs treated as one song entry, with the song titles separated by ` & `.
 
