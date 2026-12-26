@@ -188,11 +188,11 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-8">
         <Link
           to="/"
           className={cn(
-            "flex items-center gap-2.5 rounded-md text-foreground",
+            "flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md text-foreground",
             focusRing,
           )}
         >
@@ -213,7 +213,7 @@ function Header() {
               badge={
                 !queue?.enabled && link.to === "/analyze" && activeAnalysis?.status === "complete"
               }
-              className="px-2 py-2 sm:px-3"
+              className={cn("px-2 py-2", teamLinks.some((item) => item.to === link.to) && "hidden xl:inline-flex")}
             />
           ))}
           {accessDenied ? null : <AuthControl />}

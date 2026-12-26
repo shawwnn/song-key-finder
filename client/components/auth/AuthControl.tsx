@@ -54,7 +54,7 @@ export function AuthControl() {
 
   return (
     <div
-      className="relative flex w-full max-w-full flex-wrap items-center"
+      className="relative flex w-full max-w-full flex-wrap items-center lg:w-auto lg:flex-nowrap"
       style={{ columnGap: "0.5rem", rowGap: "0.25rem" }}
     >
       {signedIn ? (
