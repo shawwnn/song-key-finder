@@ -13,7 +13,7 @@ import Index from "./pages/Index";
 import WhatsNew from "./pages/WhatsNew";
 import NotFound from "./pages/NotFound";
 import Songs from "./pages/Songs";
-import KeyReviews from "./pages/KeyReviews";
+import KeyReviews from "./pages/PersonalKeyReviews";
 import SavedSongs from "./pages/SavedSongs";
 import AdminSavedSongs from "./pages/AdminSavedSongs";
 import Admin from "./pages/Admin";
