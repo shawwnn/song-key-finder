@@ -76,3 +76,5 @@ Group 3 is committed locally. See the [Group 3 summary](./PERSONAL-KEY-REVIEWS-G
 
 The boundaries are estimates. Measure each diff and split further when necessary. No hosted migration
 or deployment is included.
+
+Group 4 is committed locally. See the [Group 4 summary](./PERSONAL-KEY-REVIEWS-GROUP-4-SUMMARY.md).
