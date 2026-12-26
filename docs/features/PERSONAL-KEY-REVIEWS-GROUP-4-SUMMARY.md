@@ -30,5 +30,8 @@ The full Vitest suite passed 375 tests across 130 files. The existing Key Review
 the older unused page. A local browser preview with fixture data verified the new page, confirmation
 and Reviewed view. This preview did not use a hosted Supabase session.
 
-Docker was unavailable. The Docker PostgreSQL suite and live authenticated browser checks remain
-pending. No hosted migrations or production deployment were performed.
+The isolated Docker PostgreSQL suite subsequently passed 49 SQL checks, community checks,
+legacy audit upgrade and concurrency checks. Focused personal queue checks also passed on PostgreSQL.
+
+The hosted page remained on Render's startup screen. Live authenticated verification remains pending.
+No hosted migrations or production deployment were performed.

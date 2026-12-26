@@ -45,5 +45,20 @@ deployment are part of this implementation.
 
 TypeScript validation, the production build and 375 Vitest tests passed. All 217 migrations replayed
 in isolated PGlite, and focused personal queue checks passed. A fixture browser preview covered
-confirmation and the Reviewed view. Docker and hosted authenticated checks remain pending.
+confirmation and the Reviewed view. The Docker PostgreSQL suite and focused personal queue checks
+also passed. Hosted authenticated verification remains pending after Render's startup screen.
 No hosted migration or deployment was performed.
+
+## Local visual review
+
+The desktop Key Reviews page and confirmation dialog were inspected in a local browser using
+fixture reviewer data. The Dark Studio colors and typography fit the existing interface.
+The shared /key-reviews route shows each authorized reviewer's personal queue.
+
+Recommended improvements remain open
+
+- Align the key and Review key action across rows to make recordings easier to scan.
+- Distinguish unconfirmed recordings from recordings confirmed by another reviewer.
+- Give Major and Minor explicit choices and clarify how to suggest a correction in the dialog.
+
+Mobile visual review and keyboard interaction review remain pending.
