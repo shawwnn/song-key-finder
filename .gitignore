@@ -18,6 +18,7 @@ docs/ui-reference/*
 !docs/ui-reference/
 !docs/ui-reference/portfolio/
 docs/ui-reference/portfolio/*
+!docs/ui-reference/portfolio/published/
 !docs/ui-reference/portfolio/older-deprecated/
 docs/ui-reference/portfolio/older-deprecated/*
 !docs/ui-reference/portfolio/older-deprecated/song-key-finder-showcase.jpg
