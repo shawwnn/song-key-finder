@@ -2,7 +2,7 @@
 
 SongKeyFinder is a React and Express web app that estimates the musical key and mode of a song from a public YouTube video link.
 
-![SongKeyFinder live showcase](docs/ui-reference/song-key-finder-showcase.jpg)
+![SongKeyFinder live showcase](docs/ui-reference/portfolio/older-deprecated/song-key-finder-showcase.jpg)
 
 The implemented journeys are:
 
