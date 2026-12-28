@@ -159,3 +159,17 @@ deployment review.
 - Supabase Auth rate limits: https://supabase.com/docs/guides/auth/rate-limits
 - Supabase anonymous sign-in abuse prevention: https://supabase.com/docs/guides/auth/auth-anonymous
 
+# Sign-in verification recovery
+
+The Google redirect and the application access check are separate steps. After Google returns,
+the browser sends the Supabase session to `/api/auth/access`. A sleeping Render service, a gateway
+page, or a temporary network failure can interrupt this check. The client retries transient
+failures up to three times and retains the session for the Retry action. Access still requires an
+explicit approval from the API. A denied account is signed out locally.
+
+If the message persists, check the browser network response for `/api/auth/access`, the API's
+CORS configuration for the frontend origin, the Render service logs, and Supabase Auth and
+`claim_app_access` availability. A 401 indicates an invalid session, a 403 indicates a denied
+account, and a 503 indicates verification is unavailable. Never share tokens or private allowlists
+in diagnostics. Analysis and setlist operations also depend on verification for signed-in users.
+

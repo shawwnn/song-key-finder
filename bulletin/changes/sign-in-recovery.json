@@ -1,0 +1,7 @@
+{
+  "id": "sign-in-recovery",
+  "feature": "sign-in",
+  "kind": "improved",
+  "title": "More reliable sign-in recovery",
+  "description": "Sign-in now retries temporary connection failures and keeps your session available for a manual retry."
+}

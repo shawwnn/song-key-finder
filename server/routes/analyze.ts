@@ -64,7 +64,13 @@ function sendProviderError(res: Parameters<RequestHandler>[1], error: unknown) {
   );
 }
 
-function authError(res: Parameters<RequestHandler>[1]) {
+function authError(res: Parameters<RequestHandler>[1], auth: UserVerification) {
+  if (auth.status === "unavailable") {
+    return sendError(res, 503, "AUTH_UNAVAILABLE", "Sign-in verification is temporarily unavailable. Please retry.");
+  }
+  if (auth.status === "forbidden") {
+    return sendError(res, 403, "AUTH_FORBIDDEN", "This account does not have access.");
+  }
   return sendError(
     res,
     401,
@@ -100,7 +106,7 @@ export function createAnalyzeHandlers(
     }
 
     const auth = await verifyUser(req);
-    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res);
+    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res, auth);
     const ownerUserId = auth.status === "authenticated" ? auth.user.id : null;
     if (ownerUserId && !tokens.reserveUser(ownerUserId)) {
       return sendError(
@@ -137,7 +143,7 @@ export function createAnalyzeHandlers(
         "The analysis is no longer available.",
       );
     const auth = await verifyUser(req);
-    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res);
+    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res, auth);
     if (!ownerMatches(auth, record.ownerUserId)) {
       return sendError(
         res,
@@ -190,7 +196,7 @@ export function createAnalyzeHandlers(
         "The analysis is no longer available.",
       );
     const auth = await verifyUser(req);
-    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res);
+    if (auth.status !== "anonymous" && auth.status !== "authenticated") return authError(res, auth);
     if (!ownerMatches(auth, record.ownerUserId)) {
       return sendError(
         res,

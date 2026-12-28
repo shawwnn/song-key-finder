@@ -1,4 +1,4 @@
-import { sendQueueRouteError } from "../analysis/queue-route-error";
+import { sendQueueAuthFailure, sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler } from "express";
 import { verifyRequestUser } from "../auth/verify-user";
 import { hashGuestToken } from "../analysis/queue-owner";
@@ -14,7 +14,7 @@ export function queueTransferHandler(repository: Pick<QueueRepository, "transfer
       const auth = await verifyRequestUser(req);
       const hash = hashGuestToken(req.header("x-analysis-guest"));
       if (auth.status !== "authenticated" || !hash) {
-        res.status(401).json({ error: { code: "AUTH_UNAUTHORIZED", message: "Queue access is unavailable." } });
+        sendQueueAuthFailure(res, auth.status === "unavailable", "Queue access is unavailable.");
         return;
       }
       res.json({ transferred: await repository.transferGuest(hash, auth.user.id) });

@@ -2,7 +2,7 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { comparisonApplySchema } from "../../shared/setlist-comparison-request";
 import { verifyRequestUser } from "../auth/verify-user";
-import { sendQueueRouteError } from "../analysis/queue-route-error";
+import { sendQueueAuthFailure, sendQueueRouteError } from "../analysis/queue-route-error";
 import { SetlistQueueAccessError, type SetlistQueueRepository } from "../analysis/setlist-queue-repository";
 
 export function comparisonApplyHandler(repository: Pick<SetlistQueueRepository, "apply">): RequestHandler {
@@ -16,7 +16,7 @@ export function comparisonApplyHandler(repository: Pick<SetlistQueueRepository, 
     try {
       const auth = await verifyRequestUser(req);
       if (auth.status !== "authenticated") {
-        res.status(401).json({ error: { code: "AUTH_UNAUTHORIZED", message: "Sign in to edit this setlist." } });
+        sendQueueAuthFailure(res, auth.status === "unavailable", "Sign in to edit this setlist.");
         return;
       }
       res.json(await repository.apply(auth.user.id, item.data, input.data));

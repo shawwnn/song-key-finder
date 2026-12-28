@@ -3,8 +3,10 @@ import type { RequestHandler } from "express";
 
 import type { AuthAccessResponse } from "@shared/api";
 import { checkAppAccess } from "../auth/app-access";
+import { authServiceFetch, isAuthServiceUnavailable } from "../auth/service-fetch";
 
 export const handleAuthAccess: RequestHandler = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const authorization = req.header("authorization");
@@ -29,16 +31,11 @@ export const handleAuthAccess: RequestHandler = async (req, res) => {
   try {
     const supabase = createClient(supabaseUrl, supabaseKey, {
       auth: { autoRefreshToken: false, persistSession: false },
+      global: { fetch: authServiceFetch },
     });
     const { data, error } = await supabase.auth.getUser(token);
     if (error) {
-      if (
-        error.name === "AuthRetryableFetchError" ||
-        error.status === 0 ||
-        error.status === 408 ||
-        error.status === 429 ||
-        (error.status ?? 0) >= 500
-      ) {
+      if (isAuthServiceUnavailable(error)) {
         respond(503, "AUTH_UNAVAILABLE");
       } else {
         respond(401, "AUTH_UNAUTHORIZED");

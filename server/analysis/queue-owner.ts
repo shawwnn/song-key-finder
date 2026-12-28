@@ -5,7 +5,8 @@ import type { QueueOwner } from "./queue-repository";
 
 type OwnerResolution =
   | { status: "ready"; owner: QueueOwner; guestToken?: string }
-  | { status: "unauthorized" };
+  | { status: "unauthorized" }
+  | { status: "unavailable" };
 
 export function hashGuestToken(token: string | undefined): string | null {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
@@ -18,6 +19,7 @@ export async function resolveQueueOwner(
   verify = verifyRequestUser,
 ): Promise<OwnerResolution> {
   const auth = await verify(req);
+  if (auth.status === "unavailable") return { status: "unavailable" };
   if (auth.status !== "anonymous" && auth.status !== "authenticated") return { status: "unauthorized" };
   if (auth.status === "authenticated") return { status: "ready", owner: { userId: auth.user.id } };
 

@@ -1,4 +1,4 @@
-import { sendQueueRouteError } from "../analysis/queue-route-error";
+import { sendQueueAuthFailure, sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler } from "express";
 import { queueRequestSchema } from "../../shared/analysis-queue-request";
 import { resolveQueueOwner } from "../analysis/queue-owner";
@@ -18,7 +18,7 @@ export function queueSubmitHandler(
     try {
       const access = await resolveQueueOwner(req, true);
       if (access.status !== "ready") {
-        res.status(401).json({ error: { code: "AUTH_UNAUTHORIZED", message: "Sign in again to continue." } });
+        sendQueueAuthFailure(res, access.status === "unavailable", "Sign in again to continue.");
         return;
       }
       const metadata = parsed.data.metadata

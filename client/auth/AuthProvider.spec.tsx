@@ -59,7 +59,7 @@ describe("AuthProvider", () => {
   it("restores the session and clears private query state when the user changes", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ json: async () => ({ allowed: true }) }),
+      vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ allowed: true }) }),
     );
     authMocks.getSession.mockResolvedValue({
       data: { session: null },
@@ -86,6 +86,7 @@ describe("AuthProvider", () => {
 
     const session = {
       user: { id: "00000000-0000-4000-8000-000000000001" },
+      access_token: "token",
     } as Session;
     act(() => authMocks.callback?.("SIGNED_IN", session));
 
@@ -147,10 +148,36 @@ describe("AuthProvider", () => {
     expect(screen.queryByText("signedOut:none")).not.toBeInTheDocument();
   });
 
+  it("shares verification for duplicate events and ignores a response after sign-out", async () => {
+    let finish: ((response: unknown) => void) | undefined;
+    const fetchMock = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+    vi.stubGlobal("fetch", fetchMock);
+    authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    authMocks.onAuthStateChange.mockImplementation((callback) => {
+      authMocks.callback = callback;
+      return { data: { subscription: { unsubscribe: authMocks.unsubscribe } } };
+    });
+    const queryClient = new QueryClient();
+    const removeQueries = vi.spyOn(queryClient, "removeQueries");
+    render(<QueryClientProvider client={queryClient}><AuthProvider><AuthState /></AuthProvider></QueryClientProvider>);
+    await screen.findByText("signedOut:none");
+    const session = { user: { id: "user" }, access_token: "token" } as Session;
+    act(() => {
+      authMocks.callback?.("SIGNED_IN", session);
+      authMocks.callback?.("INITIAL_SESSION", session);
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    act(() => authMocks.callback?.("SIGNED_OUT", null));
+    await act(async () => finish?.({ ok: true, status: 200, json: async () => ({ allowed: true }) }));
+    expect(screen.getByText("signedOut:none")).toBeInTheDocument();
+    expect(removeQueries).toHaveBeenCalledWith({ queryKey: ["personal-key-reviews"] });
+    expect(removeQueries).toHaveBeenCalledWith({ queryKey: ["admin-saved-songs"] });
+  });
+
   it("loads admin status without changing the normal auth decision", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ json: async () => ({ allowed: true }) }),
+      vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ allowed: true }) }),
     );
     authMocks.getSession.mockResolvedValue({
       data: { session: null },
@@ -251,21 +278,12 @@ describe("authentication failures", () => {
       data: { subscription: { unsubscribe: authMocks.unsubscribe } },
     });
     authMocks.rpc.mockResolvedValue({ data: false, error: null });
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValueOnce({
+    const fetchMock = vi.fn().mockResolvedValue({
           ok: false,
           status: 503,
           json: async () => ({ allowed: false, code: "AUTH_UNAVAILABLE" }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          json: async () => ({ allowed: true }),
-        }),
-    );
+        });
+    vi.stubGlobal("fetch", fetchMock);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <AuthProvider>
@@ -273,10 +291,11 @@ describe("authentication failures", () => {
         </AuthProvider>
       </QueryClientProvider>,
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toHaveTextContent(
       "sign-in service is unavailable",
     );
     expect(authMocks.signOut).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ allowed: true }) });
     screen.getByRole("button", { name: "Retry auth" }).click();
     await screen.findByText("signedIn:user");
     expect(screen.queryByRole("alert")).toBeNull();
@@ -289,23 +308,14 @@ describe("authentication failures", () => {
       data: { subscription: { unsubscribe: authMocks.unsubscribe } },
     });
     authMocks.rpc.mockResolvedValue({ data: false, error: null });
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValueOnce({
+    const fetchMock = vi.fn().mockResolvedValue({
           ok: true,
           status: 200,
           json: async () => {
             throw new SyntaxError("Unexpected '<'");
           },
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          json: async () => ({ allowed: true }),
-        }),
-    );
+        });
+    vi.stubGlobal("fetch", fetchMock);
 
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -315,11 +325,12 @@ describe("authentication failures", () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toHaveTextContent(
       "sign-in service could not be reached",
     );
     expect(screen.queryByText(/Unexpected/)).toBeNull();
     expect(authMocks.signOut).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ allowed: true }) });
     screen.getByRole("button", { name: "Retry auth" }).click();
     await screen.findByText("signedIn:user");
   });

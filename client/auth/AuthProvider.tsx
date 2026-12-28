@@ -11,10 +11,9 @@ import {
 } from "react";
 
 import { supabase } from "@/lib/supabase";
-import { apiUrl } from "@/lib/api-url";
-import type { AuthAccessResponse } from "@shared/api";
 import { buildAuthRedirectUrl } from "./auth-redirect";
 import { consumeAuthCallbackError } from "./auth-callback-error";
+import { verifyAccess } from "./verify-access";
 
 export type AuthStatus =
   "unconfigured" | "loading" | "signedOut" | "signedIn" | "accessDenied";
@@ -75,6 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     let revision = 0;
     let hasSession = false;
+    let pendingToken: string | null = null;
+    let verifiedToken: string | null = null;
+    let verification: AbortController | null = null;
     const url = new URL(window.location.href);
     const isAuthReturn =
       url.searchParams.has("code") ||
@@ -83,14 +85,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (callbackError) setAuthError(callbackError);
 
     const applySession = async (session: Session | null) => {
-      const request = ++revision;
       if (!active) return;
       hasSession = Boolean(session?.user);
+      const token = session?.access_token ?? null;
+      // Supabase can emit INITIAL_SESSION and return the same session from getSession.
+      if (token && (token === pendingToken || token === verifiedToken)) return;
+      const request = ++revision;
+      verification?.abort();
+      verification = null;
+      pendingToken = null;
+      verifiedToken = null;
       const nextUserId = session?.user?.id ?? null;
       if (previousUserId.current !== nextUserId) {
-        queryClient.removeQueries({ queryKey: ["saved-songs"] });
-        queryClient.removeQueries({ queryKey: ["community-verification"] });
-        queryClient.removeQueries({ queryKey: ["key-reviews"] });
+        for (const key of [
+          "saved-songs", "community-verification", "key-reviews", "personal-key-reviews",
+          "song-view", "song-post-matches", "admin-saved-songs", "admin-song-leaders",
+          "admin-bulletin-draft-count", "song-audit", "song-audit-entry", "song-bulletin", "song-preview",
+        ]) queryClient.removeQueries({ queryKey: [key] });
         previousUserId.current = nextUserId;
       }
       if (!session?.user) {
@@ -104,24 +115,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthError(null);
       setAuthState({ status: "loading", user: null, isAdmin: false });
       const controller = new AbortController();
+      verification = controller;
+      pendingToken = token;
       const timeout = window.setTimeout(() => controller.abort(), 65_000);
       try {
-        const response = await fetch(apiUrl("/api/auth/access"), {
-          headers: { authorization: `Bearer ${session.access_token}` },
-          signal: controller.signal,
-        });
-        const access = (await response.json()) as AuthAccessResponse;
+        const access = await verifyAccess(session.access_token, controller.signal);
         if (!active || request !== revision) return;
-        if (response.ok !== false && access.allowed === true) {
+        if (access === "allowed") {
+          verifiedToken = token;
           // Admin lookup must not block a verified user's sign-in.
           setAuthState(stateFromSession(session));
           const isAdmin = await readAdminStatus();
           if (active && request === revision)
             setAuthState(stateFromSession(session, isAdmin));
-        } else if (
-          response.status === 403 &&
-          access.code === "AUTH_FORBIDDEN"
-        ) {
+        } else if (access === "denied") {
           deniedSession.current = true;
           setAuthState({ status: "accessDenied", user: null, isAdmin: false });
           try {
@@ -132,9 +139,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setAuthState({ status: "signedOut", user: null, isAdmin: false });
           setAuthError(
-            response.status === 401
+            access === "unauthorized"
               ? "Your session could not be verified. Sign in again or retry."
-              : "The sign-in service is unavailable. Please retry.",
+              : access === "unavailable"
+              ? "The sign-in service is unavailable. Please retry."
+              : "The sign-in service could not be reached. Please retry.",
           );
         }
       } catch {
@@ -146,6 +155,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } finally {
         window.clearTimeout(timeout);
+        if (request === revision) {
+          pendingToken = null;
+          verification = null;
+        }
       }
     };
 
@@ -186,6 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
     }
     retryRef.current = () => {
+      setAuthError(null);
       void restore();
     };
     void restore();
@@ -195,6 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       revision++;
+      verification?.abort();
       retryRef.current = () => {};
       data.subscription.unsubscribe();
     };

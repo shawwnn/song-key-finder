@@ -1,4 +1,4 @@
-import { sendQueueRouteError } from "../analysis/queue-route-error";
+import { sendQueueAuthFailure, sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler } from "express";
 import { ANALYSIS_QUEUE_CAPACITY, type QueueActivityResponse } from "../../shared/analysis-queue-response";
 import { resolveQueueOwner } from "../analysis/queue-owner";
@@ -15,7 +15,7 @@ export function queueListHandler(repository: Pick<QueueRepository, "list" | "occ
     try {
       const access = await resolveQueueOwner(req, false);
       if (access.status !== "ready") {
-        res.status(401).json({ error: { code: "AUTH_UNAUTHORIZED", message: "Queue access is unavailable." } });
+        sendQueueAuthFailure(res, access.status === "unavailable", "Queue access is unavailable.");
         return;
       }
       const [page, occupied] = await Promise.all([repository.list(access.owner, offset), repository.occupied()]);

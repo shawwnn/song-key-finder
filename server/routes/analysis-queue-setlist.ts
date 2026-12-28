@@ -1,4 +1,4 @@
-import { sendQueueRouteError } from "../analysis/queue-route-error";
+import { sendQueueAuthFailure, sendQueueRouteError } from "../analysis/queue-route-error";
 import type { RequestHandler, Response } from "express";
 import { z } from "zod";
 import { queueRequestSchema } from "../../shared/analysis-queue-request";
@@ -23,7 +23,7 @@ export function setlistQueueHandler(
     }
     try {
       const auth = await verifyRequestUser(req);
-      if (auth.status !== "authenticated") return fail(res, 401, "AUTH_UNAUTHORIZED", "Sign in to edit this setlist.");
+      if (auth.status !== "authenticated") return sendQueueAuthFailure(res, auth.status === "unavailable", "Sign in to edit this setlist.");
       if (req.method === "GET") {
         const row = await repository.read(auth.user.id, item.data);
         const comparison = row ? presentSetlistComparison(row) : null;

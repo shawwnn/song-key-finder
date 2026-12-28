@@ -31,4 +31,9 @@ describe("queue ownership", () => {
     const invalid = vi.fn().mockResolvedValue({ status: "invalid" });
     expect(await resolveQueueOwner(request(), true, invalid)).toEqual({ status: "unauthorized" });
   });
+
+  it("preserves verification outages for a retryable response", async () => {
+    const unavailable = vi.fn().mockResolvedValue({ status: "unavailable" });
+    expect(await resolveQueueOwner(request(), true, unavailable)).toEqual({ status: "unavailable" });
+  });
 });

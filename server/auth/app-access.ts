@@ -1,5 +1,6 @@
 import { createClient, type User } from "@supabase/supabase-js";
 import { allowedEmails, isAllowedEmail } from "./access-policy";
+import { authServiceFetch } from "./service-fetch";
 
 export type AppAccessDecision = "allowed" | "denied" | "unavailable";
 
@@ -8,11 +9,11 @@ export async function checkAppAccess(token: string, user: Pick<User, "email">): 
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return "unavailable";
-  const client = createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
   try {
+    const client = createClient(url, key, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` }, fetch: authServiceFetch },
+    });
     const { data, error } = await client.rpc("claim_app_access");
     const requireRegistry = process.env.REQUIRE_SUPABASE_APP_ACCESS === "true";
     if (requireRegistry && (error || !data?.enforced)) return "unavailable";

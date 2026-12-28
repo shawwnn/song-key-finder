@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 async function call(token = "Bearer test-token") {
-  const res = { status: vi.fn(), json: vi.fn() };
+  const res = { status: vi.fn(), json: vi.fn(), setHeader: vi.fn() };
   res.status.mockReturnValue(res);
   await handleAuthAccess({ header: () => token } as any, res as any, vi.fn());
   return res;
@@ -40,6 +40,7 @@ describe("auth access", () => {
       allowed: false,
       code: "AUTH_UNAVAILABLE",
     });
+    expect(res.setHeader).toHaveBeenCalledWith("Cache-Control", "no-store");
   });
 
   it("distinguishes invalid sessions, denied accounts and approved users", async () => {

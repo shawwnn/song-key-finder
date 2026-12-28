@@ -73,6 +73,21 @@ describe("mocked analysis API", () => {
   });
 
   it.each([
+    ["unavailable", 503, "AUTH_UNAVAILABLE"],
+    ["forbidden", 403, "AUTH_FORBIDDEN"],
+    ["invalid", 401, "AUTH_UNAUTHORIZED"],
+  ] as const)("reports %s verification accurately", async (status, expectedStatus, code) => {
+    const handlers = createAnalyzeHandlers(
+      new (await import("../providers/mock")).MockAnalysisProvider(),
+      new AnalysisTokenStore(),
+      async () => ({ status }),
+    );
+    const response = await invoke(handlers.submit, { body: { url: "https://youtu.be/first01" } });
+    expect(response.statusCode).toBe(expectedStatus);
+    expect(response.body.error.code).toBe(code);
+  });
+
+  it.each([
     "http://www.youtube.com/watch?v=abc123",
     "https://www.youtube.com/channel/abc123",
     "https://www.youtube.com.evil.example/watch?v=abc123",
